@@ -2,6 +2,8 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
 import { launchBrowser } from './browser-engine.js'
+import { cardinal } from '../public/layout.js'
+import { alongCurve } from '../public/paths.js'
 import { makeLand, bakeLand } from '../public/terrain.js'
 
 const server = spawn(process.execPath, ['server.js'], {
@@ -23,7 +25,11 @@ try {
   assert.ok(Buffer.from(bytes).equals(Buffer.from(bakeLand(plan))), 'Compressed download changed the terrain')
   assert.throws(() => makeLand(plan, new ArrayBuffer(16)), /Incomplete/)
   const island = makeLand(plan, bytes)
-  const samples = island.profiles.map(({ path }) => path[Math.floor(path.length / 2)].y)
+  const midpoints = plan.arcs.map((road) => {
+    const p = alongCurve(road, cardinal[road.d], road.length / 2)
+    return { x: road.x + p.x, z: road.z + p.z }
+  })
+  const samples = midpoints.map((p) => island.ground(p.x, p.z))
   assert.equal(samples.length, 327)
   console.log(
     'Verified terrain bytes and paths with ' + response.headers.get('content-length') + ' compressed bytes.',
@@ -74,12 +80,12 @@ try {
     await page.waitForSelector('#cover', { state: 'hidden' })
     await page.waitForSelector('#online.connected')
     if (branch !== 'retry') assert.equal(downloads, 1, branch)
-    const measurements = await page.evaluate(async () => {
+    const measurements = await page.evaluate(async (points) => {
       const { island } = await import('/island.js')
-      return island.profiles.map(({ path }) => path[Math.floor(path.length / 2)].y)
-    })
+      return points.map((p) => island.heightAt(p))
+    }, midpoints)
     assert.equal(measurements.length, samples.length)
-    for (const [i, y] of measurements.entries()) assert.ok(Math.abs(y - samples[i]) < 0.00001, 'Bridge ' + i)
+    for (const [i, y] of measurements.entries()) assert.ok(Math.abs(y - samples[i]) < 0.00001, 'Trail ' + i)
     assert.deepEqual(errors, [])
     await page.close()
   }

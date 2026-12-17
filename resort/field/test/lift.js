@@ -15,8 +15,13 @@ await session(
     const p = await open(0, 1080, 710)
     const watcher = await open(1, 390, 844, true)
     const receiver = await open(2, 860, 570)
-    await p.act('#audio')
-    await receiver.act('#audio')
+    const heard = new Set()
+    p.on('response', (res) => {
+      const voice = new URL(res.url()).pathname.match(/^\/voice\/(\w+)\.mp3$/)
+      if (voice && res.ok()) heard.add(voice[1])
+    })
+    await p.wake()
+    await receiver.wake()
     const state = (page) => page.evaluate(() => window.inspectLift())
     const enter = (page) => page.waitForSelector('#passage:not([hidden])')
     const meter = (page) => page.evaluate(() => document.querySelector('#passage progress').value)
@@ -73,13 +78,15 @@ await session(
     assert((await state(receiver)).room === 293)
     assert(!inside(293, await state(p)))
     await p.snap('CityLanding')
+    for (const cue of ['arriving', 'closing', 'citydeck'])
+      assert(heard.has(cue), 'Missing lift announcement ' + cue)
     console.log(
       'Manual walk in, back out, touch cancel, early departure and independent landing views passed',
     )
     for (const page of [p, watcher, receiver]) await page.close()
 
     const a = await open(3, 390, 844, true)
-    await a.act('#audio')
+    await a.wake()
     await a.evaluate(() => window.dropOnce('room', 316))
     await a.command('aim #1 up')
     await enter(a)

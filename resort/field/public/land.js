@@ -281,7 +281,10 @@ function arch(p) {
 function wall(p, door, field) {
   if (!door) {
     for (let j = -4; j <= 4; j++) {
-      const x = j * 3.12
+      // One-way arrivals can step straight through the energy screen.
+      if (j === 0) continue
+      const shift = Math.abs(j) === 1 ? Math.sign(j) * 0.59 : 0
+      const x = j * 3.12 + shift
       box(p, bone, x, 0.26, -11.86, 2.912, 0.52, 0.95)
       box(p, steel, x, 0.625, -11.79, 3.04, 0.163, 0.55)
       if (j % 2 === 0) beacon(p, x, -11.81, 0.886)
@@ -348,7 +351,7 @@ function crate(p, x, z, s) {
 function landing(p, rand) {
   // Port gantry, baggage racks, side gardens and a parked survey shuttle.
   for (const s of [-1, 1]) {
-    const side = group(p, -4.613, 0, -s * 7.48)
+    const side = group(p, -6.04, 0, -s * 7.48)
     side.rotation.y = s > 0 ? 0 : PI
     for (let i = 0; i < 3; i++) {
       const x = (i - 1) * 2.54
@@ -357,10 +360,10 @@ function landing(p, rand) {
       plant(side, rand, x, -0.66, i === 1 ? 5.96 + rand() * 1.72 : 1.72, i === 1)
     }
     for (let j = 0; j < 4; j++) beacon(side, -4.4 + j * 2.93, 2.04, 0.666)
-    const palm = group(p, -9, 0, s * 8.6)
+    const palm = group(p, -10.4, 0, s * 8.6)
     plant(palm, rand, 0, 0, 7.2, true)
     plant(palm, rand, 0.69, -0.91, 2.55)
-    for (const x of [1.41, 2.64, 7.26]) crate(side, x, rand() + 0.497, rand() * 0.42 + 0.9)
+    for (const x of [1.41, 2.64, 8.68]) crate(side, x, rand() + 0.497, rand() * 0.42 + 0.9)
   }
   const craft = group(p, 5.64, 0.02, 8.4)
   craft.rotation.y = 1.01

@@ -20,6 +20,6 @@ Fazuul · Meridian © 2026 its contributors. This program is free software. You 
 | IBM Plex Mono via Fontsource | [SIL Open Font License](licenses/IBMPlexMono.txt) |
 | Playwright, a development dependency | [Apache 2.0](https://github.com/microsoft/playwright/blob/main/LICENSE) |
 
-The bundled score is synthesized by the included music program. The included robot performances use [eSpeak NG](https://github.com/espeak-ng/espeak-ng) to read fixed puzzle lines. The landing animation is captured from the game. Optional alternate music and voices in the hosted game were generated using ElevenLabs. These studio files remain separate and are not licensed for redistribution by this source package. No one needs an ElevenLabs account to run this game.
+The bundled score is synthesized by the included music program. The included robot performances use [eSpeak NG](https://github.com/espeak-ng/espeak-ng) to read fixed puzzle lines and travel announcements. The landing animation is captured from the game. Optional alternate music and voices in the hosted game were generated using ElevenLabs. These studio files remain separate and are not licensed for redistribution by this source package. No one needs an ElevenLabs account to run this game.
 
 The toolchain, fonts, libraries and upstream materials retain their respective notices. This release grants no endorsement or trademark rights.

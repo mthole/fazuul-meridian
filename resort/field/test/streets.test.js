@@ -10,6 +10,7 @@ import {
   cardinal,
   side,
   constrain,
+  crossing,
   dist,
   worldPoint,
   flight,
@@ -164,5 +165,49 @@ test('the four-crossing cache streams deltas and forgets a closing passage', () 
   g.touch(304)
   g.flush()
   assert.ok(!last.area.some((b) => b.id === 304))
+  db.close()
+})
+
+test('forest bends have smooth tangents and follow the same ground from both ends', () => {
+  let tested = 0
+  for (const r of rooms)
+    for (const [d, road] of Object.entries(r.roads)) {
+      if (!road.curve) continue
+      tested++
+      const other = rooms[road.id],
+        back = cardinal[d].back,
+        reverse = other.roads[back]
+      const shared = reverse?.id === r.id && other.id !== r.id
+      const tag = r.id + ' ' + d
+      if (shared) assert(Math.abs(reverse.length - road.length) < 0.001, tag)
+      let turn = 0
+      for (let t = 0; t < road.length; t += 0.2) {
+        const p = worldPoint(r, side(d, t))
+        const delta = (p.turn ?? 0) - turn
+        assert(Math.abs(Math.atan2(Math.sin(delta), Math.cos(delta))) < 0.05, tag)
+        turn = p.turn ?? 0
+        if (shared) assert(dist(p, worldPoint(other, side(back, road.length - t))) < 0.001, tag)
+      }
+    }
+  assert.equal(tested, 327)
+})
+
+test('resuming on a retired ramp cannot cross a shortened trail by standing still', () => {
+  const { g, pilot, db } = crew()
+  const { p, d } = pilot()
+  g.enter(p, 141)
+  const road = rooms[141].roads.E
+  d.x = road.length + 10
+  d.z = 0.7
+  g.leave(p)
+  const next = g.join(() => {}, p.key)
+  assert.equal(next.d.room, 141)
+  assert.equal(next.d.z, 0.7)
+  assert.equal(crossing(next.d, rooms[141].roads), undefined)
+  assert(Math.abs(next.d.x - boundary(road)) < 0.2)
+  g.receive(next, { t: 'move', token: next.token, x: next.d.x, z: 0.7, angle: 0 })
+  assert.equal(next.d.room, 141)
+  g.receive(next, { t: 'move', token: next.token, x: next.d.x + 0.5, z: 0.7, angle: 0 })
+  assert.equal(next.d.room, 147)
   db.close()
 })

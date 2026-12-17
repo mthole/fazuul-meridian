@@ -17,11 +17,11 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const kit = new URL('./kit/', import.meta.url)
-const media = 'arrival canopy vault vesper'
+const media = 'arrival canopy vault vesper atrium storm understory'
 const tests =
-  'arcade.test atlas audio browser-engine browser clearance coop encounters game.test guide inspector interface journey.test lift lift.test motion mouse passage performers reel reliefmap salience.test scenes signals.test solve startup streets.test survey transfer transporter transporter.test visions walk'
+  'arcade.test atlas audio browser-engine browser clearance coop encounters game.test guide inspector interface journey.test jungle lift lift.test motion mouse passage performers reel reliefmap salience.test scenes signals.test solve startup streets.test survey transfer transporter transporter.test visions walk'
 const client =
-  'acting arcade atelier bake bazaar boot bridges chart city controls decks echoes elevator fauna fixtures flora foley forms gestures halls island labels land landmarks layout lift light look main menus meridian mechanisms passage paths performance props relic relief response routes sculpt shrines sky sound sparks speech stream terrain threshold view visions wonders'
+  'acting arcade atelier bake bazaar boot chart city controls decks echoes elevator fauna fixtures flora foley forms gestures halls island labels land landmarks layout lift light look main menus meridian mechanisms passage paths performance props relic relief response routes sculpt shrines sky sound soundtrack sparks speech stream terrain threshold view visions wonders'
 const field =
   'assets catalog descriptions devices elevator engine geography outcomes places server signals sites'
 const host = 'accounts bundle health island publication robot service snapshots start tunnel restore'
@@ -42,7 +42,11 @@ export const manifest = [
   ...from('resort/field/public', client, '.js'),
   ...from('resort/field/public', 'index.html controls.css screen.css sun.svg'),
   ...from('resort/field/test', tests, '.js'),
-  ...from('resort/field/robot', 'bilge moolkoo quorum rommus ruckus wapple', '.mp3'),
+  ...from(
+    'resort/field/robot',
+    'bilge moolkoo quorum rommus ruckus wapple snuge drivel snaack kwish arriving closing citydeck lowerdeck coildeck transport cleared beacon',
+    '.mp3',
+  ),
   ...from('resort/alpha', host, '.js'),
   ...from(
     'resort/alpha',

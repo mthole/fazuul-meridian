@@ -1,3 +1,4 @@
+import { tracks, soundtrack } from './soundtrack.js'
 import { speakers } from './speech.js'
 import { foley } from './foley.js'
 // Only local files. Playback starts with an explicit gesture.
@@ -11,42 +12,58 @@ let ctx,
   effects,
   mix,
   dialogue,
-  current,
+  player,
+  zone,
+  wanted = localStorage.meridianSound !== 'off',
+  choice = Object.hasOwn(tracks, localStorage.meridianTrack) ? localStorage.meridianTrack : 'auto',
   on = false
 let volume = setting('meridianVolume', 0.45),
   level = setting('meridianEffects', 0.69)
 // The mastered tracks are much louder than a short synthesized click.
 const effectScale = 1.82
-const players = new Map()
-const tracks = {
-  port: 'arrival',
-  jungle: 'canopy',
-  storm: 'canopy',
-  city: 'arrival',
-  spark: 'vault',
-  lab: 'vesper',
-  spire: 'vesper',
-  coils: 'vault',
-  void: 'vesper',
-}
 function adjust(g, n) {
   if (g) g.gain.setTargetAtTime(n, ctx.currentTime, 0.039)
 }
 export function tune(n, group = 'music') {
-  const music = group === 'music'
+  const isMusic = group === 'music'
   if (Number.isFinite(n)) {
-    if (music) {
+    if (isMusic) {
       localStorage.meridianVolume = volume = clamp(n)
       adjust(master, volume)
+      music(zone)
     } else {
       localStorage.meridianEffects = level = clamp(n)
       adjust(effects, level * effectScale)
       if (!level) dialogue?.clear()
     }
   }
-  return music ? volume : level
+  return isMusic ? volume : level
 }
-export async function switchSound(zone) {
+
+export function music(place) {
+  zone = place
+  player?.(zone, choice, on && volume > 0 && !document.hidden)
+}
+export function song(name) {
+  if (name === 'auto' || Object.hasOwn(tracks, name)) {
+    localStorage.meridianTrack = choice = name
+    music(zone)
+  }
+  return choice
+}
+let epoch = 0
+function pause() {
+  ++epoch
+  on = false
+  mix?.clear()
+  dialogue?.clear()
+  music(zone)
+  if (ctx?.state !== 'closed') return ctx?.suspend()
+}
+// Start from the gesture itself. A mobile browser can revoke activation
+// before the next network response or game event.
+export async function startSound() {
+  if (!wanted || document.hidden) return false
   if (!ctx) {
     ctx = new AudioContext()
     const limit = ctx.createDynamicsCompressor()
@@ -65,38 +82,66 @@ export async function switchSound(zone) {
     effects.connect(limit)
     mix = foley(ctx, effects)
     dialogue = speakers(ctx, effects, duck)
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        dialogue.clear()
-        mix.clear()
-      }
-    })
+
+    player = soundtrack(ctx, master)
   }
-  if (on) {
-    on = false
-    mix.clear()
-    dialogue.clear()
-    await ctx.suspend()
-  } else {
-    // Accept the next action as soon as the user opts in. WebKit can
-    // finish resuming the graph after the first physical kick arrives.
-    on = true
-    nextRain = nextBell = 0
-    const resume = ctx.resume()
-    dialogue.load('ruckus')
-    try {
-      await resume
-    } catch (e) {
-      on = false
-      mix.clear()
-      dialogue.clear()
-      throw e
-    }
-    if (!on) return false
-    playCue('ready')
-    music(zone)
+  const starting = !on
+  const ticket = epoch
+  on = true
+  if (starting) nextRain = nextBell = 0
+  if (ctx.state !== 'running') await ctx.resume()
+  if (!on || !wanted || document.hidden || ticket !== epoch) return false
+  if (starting && level > 0) dialogue.load('ruckus')
+  music(zone)
+  return true
+}
+export async function switchSound() {
+  wanted = !wanted
+  localStorage.meridianSound = wanted ? 'on' : 'off'
+  if (!wanted) {
+    await pause()
+    return false
   }
-  return on
+  if (await startSound()) playCue('ready')
+  return wanted
+}
+// Remember mute across reloads, reconnects and iOS interruptions. A
+// click on the speaker itself is only ever a toggle.
+export function armSound(button, show, fail) {
+  show(wanted)
+  const error = () => {
+    wanted = false
+    pause()?.catch(() => {})
+    show(false)
+    fail()
+  }
+  const wake = (e) => {
+    if (!wanted || document.hidden || button.contains(e.target)) return
+    if (e.type === 'pointerdown' && e.pointerType !== 'mouse') return
+    if (e.type === 'keydown' && (e.repeat || e.metaKey || e.altKey || e.ctrlKey)) return
+    if (!on || ctx?.state !== 'running') startSound().catch(error)
+  }
+  for (const name of ['keydown', 'pointerdown', 'pointerup', 'touchend', 'click'])
+    document.addEventListener(name, wake, { capture: true, passive: true })
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause()?.catch(() => {})
+    else if (wanted && ctx)
+      startSound().catch(() => {
+        on = false
+      })
+  })
+  button.onclick = () => {
+    const task = switchSound()
+    show(wanted)
+    task.catch(error)
+  }
+}
+let lastAnnouncement
+export function announce(clip, delay = 0) {
+  if (!on || !level || document.hidden || !clip) return
+  lastAnnouncement?.stop()
+  const voice = (lastAnnouncement = dialogue.play({ clip, delay }, 0, 1))
+  return voice.stop
 }
 export function playCue(what) {
   if (on && level > 0) return mix.play(typeof what === 'string' ? { what } : what)
@@ -190,47 +235,4 @@ export function environment(room, avatars, me, eye) {
     )
     nextRain = t + (distant ? 1.67 : 0.776)
   }
-}
-export async function music(zone) {
-  const key = tracks[zone] || 'arrival'
-  if (!on || current === key) return
-  current = key
-  if (!players.has(key)) {
-    const level = ctx.createGain()
-    level.gain.value = 0
-    level.connect(master)
-    players.set(key, level)
-    try {
-      const res = await fetch('/' + key + '.mp3')
-      const buf = await ctx.decodeAudioData(await res.arrayBuffer())
-      const src = ctx.createBufferSource()
-      if (key !== 'vault') {
-        const len = Math.floor(buf.sampleRate * 3.2)
-        for (let i = 0; i < buf.numberOfChannels; i++) {
-          const a = buf.getChannelData(i)
-          for (let j = 0; j < len; j++) {
-            const at = a.length - len + j,
-              phase = (j / (len - 1)) * Math.PI * 0.5
-            a[at] = a[at] * Math.cos(phase) + a[j] * Math.sin(phase)
-          }
-        }
-        src.loopStart = len / buf.sampleRate
-      }
-      src.loop = true
-      src.buffer = buf
-      src.connect(level)
-      src.start(0, src.loopStart)
-    } catch {
-      players.delete(key)
-      level.disconnect()
-      if (current === key) current = null
-      return
-    }
-  }
-  for (const [k, l] of players)
-    l.gain.setTargetAtTime(
-      k === current ? (k === 'vault' ? 0.68 : k === 'vesper' ? 0.29 : 0.38) : 0,
-      ctx.currentTime,
-      0.71,
-    )
 }

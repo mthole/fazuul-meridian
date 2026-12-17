@@ -22,7 +22,7 @@ import {
 import { pool, halo, glass, lettering } from './atelier.js'
 import { ease, duration } from './acting.js'
 import { artifact } from './relic.js'
-import { playCue } from './sound.js'
+import { playCue, announce } from './sound.js'
 import { cardinal, portalSide } from './layout.js'
 
 import { floorName as deck, cycle, opened, transit, liftButtons } from './lift.js'
@@ -448,6 +448,10 @@ export function passages(engine, eye, players, reduced) {
       first,
       elapsed,
       sound,
+      announcement:
+        m.trip === 'lift'
+          ? deckVoice[m.to]
+          : { sail: 'transport', flight: 'cleared', beacon: 'beacon' }[m.trip],
       lift,
       up: m.up,
       quiet,
@@ -505,7 +509,12 @@ export function passages(engine, eye, players, reduced) {
     }
     if (a.elapsed >= 0 && !a.started) {
       a.started = true
-      a.stop = playCue({ what: a.sound, up: a.up, quiet: a.quiet })
+      const stopCue = playCue({ what: a.sound, up: a.up, quiet: a.quiet })
+      const stopVoice = a.quiet ? null : announce(a.announcement, a.lift ? 0.83 : 0.29)
+      a.stop = () => {
+        stopCue?.()
+        stopVoice?.()
+      }
     }
     a.u = Math.min(1, Math.max(0, a.elapsed / a.total))
     progress(a.u, !ready && a.u >= 0.48)
@@ -682,20 +691,28 @@ export function boarding(room, pack) {
 
 // Only the landing the listener occupies is audible. Pack refreshes, the
 // cached street around the corner and incoming player frames stay silent.
-let stopMotor
+const deckVoice = { 293: 'citydeck', 335: 'lowerdeck', 340: 'coildeck' }
+let stopMotor, stopVoice
 export function landingSound(room, previous, riding) {
   const c = room.device.cab,
     old = previous?.device.cab
   if (!c || room.id !== previous?.id || c.phase !== old?.phase) {
     stopMotor?.()
+    if (!c || room.id !== previous?.id) stopVoice?.()
     stopMotor = null
   }
   if (!c || document.hidden || riding || room.id !== previous?.id) return
   if (c.at === room.id) {
     if (c.phase !== old?.phase) {
       if (c.phase === 'calling') stopMotor = playCue('liftCall')
-      if (c.phase === 'opening') playCue('liftOpen')
-      if (c.phase === 'closing') playCue('liftShut')
+      if (c.phase === 'opening') {
+        playCue('liftOpen')
+        stopVoice = announce('arriving')
+      }
+      if (c.phase === 'closing') {
+        playCue('liftShut')
+        stopVoice = announce('closing')
+      }
       if (c.phase === 'moving') stopMotor = playCue('liftAway')
     }
     if (c.phase === 'boarding') {
@@ -704,6 +721,9 @@ export function landingSound(room, previous, riding) {
     }
   } else if (c.to === room.id && c.phase !== old?.phase) {
     if (c.phase === 'moving') stopMotor = playCue('liftAway')
-    if (c.phase === 'landed') playCue('liftOpen')
+    if (c.phase === 'landed') {
+      playCue('liftOpen')
+      stopVoice = announce(deckVoice[room.id])
+    }
   }
 }

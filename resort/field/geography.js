@@ -178,15 +178,15 @@ export function survey(rooms) {
       // Some exits double back, wrap a maze edge or have no reverse exit.
       // Keep the table authoritative. Use a continuous, independently
       // traversable trail with the requested compass heading at either end.
-      const overpass =
+      const detour =
         (r.id === 263 && n === 280) ||
         (r.id === 280 && n === 263) ||
         (r.id === 206 && n === 251) ||
         (r.id === 251 && n === 206)
       const inverse = rooms[n].exits[c.back] === r.id || (r.id === 304 && n === 299)
-      if (level === 'surface' && (lateral !== 0 || length < block || !inverse || overpass)) {
+      if (level === 'surface' && (lateral !== 0 || length < block || !inverse || detour)) {
         const turn = (r.id * 43 + n * 117 + (d === 'N' || d === 'W' ? 1 : 0)) % 2 ? 1 : -1
-        r.roads[d] = { ...arcRoad(n, length, lateral, turn), arc: nextArc++ }
+        r.roads[d] = { ...arcRoad(n, length, lateral, turn, inverse), arc: nextArc++ }
         continue
       }
       if (dx * c.z !== dz * c.x || length < block)

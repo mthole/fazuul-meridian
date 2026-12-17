@@ -8,7 +8,7 @@ await session(
   async ({ open, url }) => {
     const a = await open(0, 2016, 900),
       b = await open(1, 390, 844, true)
-    for (const p of [a, b]) await p.act('#audio')
+    for (const p of [a, b]) await p.wake()
     const near = async (id) => {
       const box = await a.locator('dialog').boundingBox()
       const center = 2016 * 0.5

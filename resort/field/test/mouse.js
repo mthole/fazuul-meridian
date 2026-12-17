@@ -28,6 +28,7 @@ try {
       body:
         (await response.text()) +
         `
+    window.gateHit = () => pick(591,328,S.room,true)?.kind
     window.controls = () => ({
       yaw:S.yaw,pitch:S.pitch,room:S.room?.id,x:S.pos?.x,z:S.pos?.z,forward:look.forward,auto:Boolean(walking),first:S.first
     })`,
@@ -72,8 +73,17 @@ try {
   }
   await load()
   await mouse.move(591, 328)
+  await page.waitForFunction(() => window.gateHit() === 'gate')
+  assert.equal(await page.evaluate(() => document.querySelector('#scene').style.cursor), 'grab')
+  await mouse.click(591, 328)
+  await stop()
   await mouse.click(591, 328, { button: 'right' })
   await stop()
+  await page.keyboard.press('e')
+  await page.waitForFunction(() => window.controls().auto)
+  await page.click('#interact')
+  await stop()
+  await mouse.move(591, 328)
   for (const [a, b] of [
     ['left', 'right'],
     ['right', 'left'],
@@ -111,6 +121,8 @@ try {
   await stop()
   await turn('right', 1, 1)
   await page.keyboard.press('h')
+  assert(!(await page.isChecked('#clickWalk')))
+  await page.check('#clickWalk')
   await page.check('#invertX')
   assert(!(await page.isChecked('#invertY')))
   await page.screenshot({ path: join(tmpdir(), 'resort-fieldInvert.jpg'), quality: 93 })
@@ -126,9 +138,27 @@ try {
   await page.click('#help')
   assert(await page.isChecked('#invertX'))
   assert(await page.isChecked('#invertY'))
+  assert(await page.isChecked('#clickWalk'))
   await page.uncheck('#invertX')
   await page.click('#close')
   await turn('right', 1, -1)
+  await page.evaluate(() => {
+    window.localStorage.removeItem('meridian')
+    window.sessionStorage.removeItem('meridian')
+  })
+  await load()
+  await page.waitForFunction(() => window.gateHit() === 'gate')
+  await mouse.move(591, 328)
+  await mouse.click(591, 328)
+  await page.waitForFunction(() => window.controls().auto)
+  await page.keyboard.press('Escape')
+  await stop()
+  await page.click('#help')
+  await page.uncheck('#clickWalk')
+  await page.click('#close')
+  await mouse.click(591, 328)
+  await stop()
+  console.log('Click-to-walk off by default, opt-in remembered, Escape and live toggle passed.')
   assert.deepEqual(errors, [])
   console.log(
     'First/third person look, separate axes, persistence, blur and Escape passed on ' +

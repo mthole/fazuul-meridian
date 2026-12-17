@@ -134,7 +134,7 @@ export function ramparts(p, rng) {
   }
 }
 function hulk(p, sign) {
-  const q = group(p, sign > 0 ? 20.46 : -13.45, sign > 0 ? -8.1 : -3.48, sign > 0 ? -16.53 : -13.58)
+  const q = group(p, sign > 0 ? -21 : -19, sign > 0 ? -8.1 : -3.48, sign > 0 ? 16 : 12)
   q.rotation.set(-0.814, sign * 0.384, -sign * 0.321)
   q.scale.setScalar(sign > 0 ? 0.51 : 0.729)
   cyl(q, 0xb2976e, 0, 4.84, 0, 4.22, 15.76, 3.39, 14)
@@ -159,7 +159,7 @@ function hulk(p, sign) {
     ring(frame, bone, 0, 0, 0, 0.61, 0.119)
     orb(frame, ink, 0, 0, 0.093, 0.535, 0.536, 0.129)
   }
-  const breakage = group(p, sign > 0 ? -5.1 : -sign * 12.88, -0.76, sign > 0 ? 16.214 : 12.878)
+  const breakage = group(p, sign > 0 ? -5.1 : -8.6, -0.76, sign > 0 ? 16.214 : 18.88)
   breakage.rotation.y = sign * 1.037
   breakage.scale.setScalar(0.776)
   for (let i = 0; i < 5; i++) {

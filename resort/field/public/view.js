@@ -12,11 +12,11 @@ import { wonders } from './wonders.js'
 import { forest } from './flora.js'
 import * as T from './three.js'
 import { group, add, pilot, ring, ion, destroy } from './forms.js'
-import { crossings } from './bridges.js'
 import { meridian } from './meridian.js'
 import { relief } from './relief.js'
 import { ground, altitude, island } from './island.js'
-import { regionAt, regions } from './terrain.js'
+import { lead } from './paths.js'
+import { ramp, regionAt, regions } from './terrain.js'
 import { heavens } from './sky.js'
 import { roomArt, looseArt } from './land.js'
 import { artifact } from './relic.js'
@@ -31,7 +31,6 @@ const world = new T.Scene(),
 const sky = heavens(world)
 const topography = relief(world)
 const cityLife = meridian(world)
-const bridges = crossings(world)
 const trees = forest(world),
   flutter = butterflies(world)
 const places = wonders(world)
@@ -291,7 +290,13 @@ export function district(near) {
 }
 function density() {
   if (roomData?.center.level === 'surface')
-    return sceneZone === 'storm' ? 0.0716 : roomId === 251 ? 0.034 : visibility.mist + lightLevel * 0.0035
+    return sceneZone === 'storm'
+      ? 0.0716
+      : roomId === 251
+        ? 0.034
+        : sceneZone === 'jungle' && !['vista', 'glint'].includes(roomData.cue?.type)
+          ? 0.027
+          : visibility.mist + lightLevel * 0.0035
   if (sceneZone === 'unlit') return 0.0863
   if (roomId === 350) return 0.092
   if (roomId === 352) return 0.006
@@ -404,6 +409,22 @@ function streets(t, x, z, eyeX, eyeZ, lookX, lookZ) {
 }
 // Hold the camera inside the street instead of retracting at an imaginary
 // box boundary. March a short boom back from the player to the first wall.
+function treeLine(x, z, dist) {
+  return (
+    dist > 1 &&
+    Math.min(island.sample(island.trail, x, z), island.sample(island.brush, x, z)) > 3.53 &&
+    island.sample(island.nodes, x, z) > 7.36
+  )
+}
+function trailBehind(p, curve, sn, cs, zoom) {
+  // Tuck the camera into the bend gradually, without a jump at the
+  // boundary. March the boom in physical coordinates, not save space.
+  const depth = Math.min(curve.t, curve.road.length - curve.t) - lead
+  const arm = zoom - Math.max(0, zoom - 5.7) * ramp(0, 5.9, depth)
+  for (let d = 0.14; d < arm; d += 0.14)
+    if (treeLine(p.x - sn * d, p.z + cs * d, d)) return Math.max(0, d - 0.21)
+  return arm
+}
 function roomBehind(p, sn, cs, zoom) {
   const { roads } = roomData,
     station = stationFor(roomData),
@@ -433,9 +454,9 @@ function roomBehind(p, sn, cs, zoom) {
       const a = x + roomData.center.x,
         b = z + roomData.center.z
       if (
-        island.sample(island.trail, a, b) > 4.73 &&
-        island.sample(island.nodes, a, b) > (roomData.id >= 285 ? 10.06 : 7.36) &&
-        dist > 1
+        roomData.id < 285
+          ? treeLine(a, b, dist)
+          : island.sample(island.trail, a, b) > 4.73 && island.sample(island.nodes, a, b) > 10.06 && dist > 1
       )
         return Math.max(0, dist - 0.21)
     }
@@ -528,7 +549,7 @@ export function bubble(from, text) {
 const raycaster = new T.Raycaster(),
   sphere = new T.Sphere(),
   point = new T.Vector3()
-export function pick(x, y, room) {
+export function pick(x, y, room, allowTravel = false) {
   if (!sceneArt || roomId !== room?.id) return
   raycaster.setFromCamera({ x: (2 * x) / w - 1, y: 1 - (2 * y) / h }, eye)
   const ray = raycaster.ray
@@ -597,6 +618,9 @@ export function pick(x, y, room) {
     }
     if (nearest) return nearest
   }
+  // Mouse clicks are for things and people. A path's broad touch hit
+  // plane must never hide a real target or launch an accidental walk.
+  if (result || !allowTravel) return result
   for (const d of Object.keys(room.exits)) {
     const u = cardinal[d]
     const dot = ray.direction.x * u.x + ray.direction.z * u.z
@@ -684,7 +708,11 @@ export function draw(t, dt, state) {
     !panel?.open
   const nearCar = facingCar && (state.pack.guide === 'board' || state.pack.riding)
   const boom = nearCar && w < h ? Math.max(zoom, 8.25) : zoom
-  const clear = first ? 0 : twist ? Math.min(zoom, 5.7) : roomBehind(pos, sn, cs, boom - dolly)
+  const clear = first
+    ? 0
+    : twist
+      ? trailBehind(pilotAt, twist, sn, cs, boom - dolly)
+      : roomBehind(pos, sn, cs, boom - dolly)
   armLength =
     armLength == null || first || clear < armLength - 0.23
       ? clear
@@ -709,7 +737,7 @@ export function draw(t, dt, state) {
     low + (first ? 0 : 1.43 + arm * Math.sin(tilt)),
     z + cs * arm + sn * shoulder,
   )
-  const incline = twist ? 0 : surfaceY(x + sn * 5, z - cs * 5) - foot
+  const incline = surfaceY(x + sn * 5, z - cs * 5) - foot
   eye.position.y = Math.max(eye.position.y, surfaceY(eye.position.x, eye.position.z) + 0.82)
   eye.lookAt(
     x + sn * 6 + shoulder * cs,
@@ -746,13 +774,6 @@ export function draw(t, dt, state) {
   places(roomData.center.level, x, z)
   trees(t, roomData.center.level, x, z)
   flutter(t, roomData, x, z)
-  bridges(
-    dt,
-    roomData.center.level,
-    roomData,
-    pilotAt,
-    [...players.values()].filter((a) => a.p.id !== id).map((a) => a.p),
-  )
   streets(t, x, z, eye.position.x, eye.position.z, sn, -cs)
   const origin = roomData.center
   if (floors.includes(roomId)) {

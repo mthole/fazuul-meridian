@@ -294,7 +294,7 @@ try {
           /export function playCue\(what\)\s*\{/,
           (part) => part + "\n if(typeof what!=='string')window.notes.push([window.playhead,what,{}]);",
         )
-        .replace('dialogue.play(', 'window.speech(')
+        .replace('dialogue.play(m.outcome', 'window.speech(m.outcome')
       await r.fulfill({ response, body: recorded })
     })
     await p.addInitScript((k) => {
@@ -362,7 +362,7 @@ try {
       },
       { first: !!take.first, panel: !!take.panel, ruckus: take.title === 'Ruckus', lift: liftPreview },
     )
-    await p.locator('#audio').evaluate((el) => el.click())
+    await p.evaluate(async () => (await import('/sound.js')).startSound())
     await p.waitForFunction(() => document.querySelector('#audio').classList.contains('on'), null, {
       polling: 50,
       timeout: 5000,

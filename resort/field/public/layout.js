@@ -33,8 +33,8 @@ export function entersPortal(from, to, d) {
   return forward > entryDepth && across < entryWidth && (change > 0.001 || (change >= -0.0001 && wasOutside))
 }
 export const colors = ['#f6793f', '#37cdb5', '#ebba3a', '#ad97ff', '#ed6171', '#4593df', '#c8e477', '#f1eddd']
-export const block = 26,
-  radius = 9.62,
+export { block } from './paths.js'
+export const radius = 9.62,
   pace = 7.1,
   speed = 10.5
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
@@ -211,7 +211,7 @@ export function constrain(p, room, prior) {
   if (room?.id === 1) {
     // The baggage stands and parked shuttle leave a wide central runway.
     keepClear(p, 5.64, 8.4, 3.55)
-    for (const x of [-7.15, -4.61, -2.07]) for (const z of [-8.14, 8.14]) keepClear(p, x, z, 1.78)
+    for (const x of [-8.58, -6.04, -3.5]) for (const z of [-8.14, 8.14]) keepClear(p, x, z, 1.78)
   }
   if (room?.id >= 313) {
     const [w, h] = limits(room.id)

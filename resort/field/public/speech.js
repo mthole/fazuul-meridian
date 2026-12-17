@@ -1,6 +1,30 @@
 // Recordings are small, local, fixed takes. The live game never needs a
 // credential or a round trip to a speech service. Never read player text.
-const gainFor = { bilge: 0.73, moolkoo: 1.17, quorum: 1.47, rommus: 0.68, ruckus: 1.52, wapple: 1.09 }
+// The cab and transporter only announce their own state. The names are
+// also the allowlist for the server and the input to the offline renderer.
+export const announcements = {
+  arriving: 'Lift arriving.',
+  closing: 'Doors closing.',
+  citydeck: 'City level.',
+  lowerdeck: 'Lower level.',
+  coildeck: 'Coil level.',
+  transport: 'Transporter engaged.',
+  cleared: 'Departure confirmed.',
+  beacon: 'Emergency beacon.',
+}
+const gainFor = {
+  ...Object.fromEntries(Object.keys(announcements).map((k) => [k, 0.88])),
+  snuge: 1,
+  kwish: 1,
+  drivel: 1,
+  snaack: 1,
+  bilge: 0.73,
+  moolkoo: 1.17,
+  quorum: 1.47,
+  rommus: 0.68,
+  ruckus: 1.52,
+  wapple: 1.09,
+}
 
 export function speakers(ctx, bus, duck) {
   const cache = new Map(),

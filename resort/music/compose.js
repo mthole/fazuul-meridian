@@ -77,8 +77,33 @@ const motifs = [
     [12, 11],
     [14, 14],
   ],
+  [
+    [0.5, 0],
+    [2, 4],
+    [3.5, 7],
+    [5, 14],
+    [10, 9],
+    [13, 4],
+    [14.5, 2],
+  ],
+  [
+    [1, 7],
+    [3.5, 10],
+    [4.75, 14],
+    [7, 12],
+    [11.5, 5],
+    [13, 7],
+  ],
+  [
+    [0, 2],
+    [2.5, 9],
+    [5, 14],
+    [8.25, 12],
+    [10.5, 7],
+    [13.5, 3],
+  ],
 ]
-for (const [z, name] of ['arrival', 'canopy', 'vault', 'vesper'].entries()) {
+for (const [z, name] of ['arrival', 'canopy', 'vault', 'vesper', 'atrium', 'storm', 'understory'].entries()) {
   if (process.argv[2] && process.argv[2] !== name) continue
   audio.fill(0)
   const chords = [
@@ -106,6 +131,24 @@ for (const [z, name] of ['arrival', 'canopy', 'vault', 'vesper'].entries()) {
       [33, 52, 55, 59, 62],
       [38, 54, 57, 61, 64],
     ],
+    [
+      [38, 54, 57, 61, 64],
+      [35, 54, 59, 62, 66],
+      [31, 54, 57, 62, 66],
+      [33, 52, 57, 61, 62],
+    ],
+    [
+      [35, 50, 54, 59, 61],
+      [30, 52, 54, 57, 61],
+      [33, 52, 55, 59, 62],
+      [35, 50, 54, 57, 61],
+    ],
+    [
+      [35, 50, 54, 59, 64],
+      [40, 52, 55, 59, 66],
+      [31, 54, 57, 59, 62],
+      [30, 52, 57, 59, 61],
+    ],
   ][z]
   for (let bar = 0; bar < 12; bar++) {
     const [root, ...notes] = chords[(bar + (bar >= 8 ? 2 : 0)) % 4],
@@ -123,17 +166,28 @@ for (const [z, name] of ['arrival', 'canopy', 'vault', 'vesper'].entries()) {
         if (j === 0) voice(at + 1, 7, root + 19, 0.03, -0.36, 'glass')
       }
     if (z === 2) voice(at + 2.5, 9, root + 24, 0.033, 0.56, 'glass')
+    if (z === 4) {
+      for (const [i, b] of [0, 1.5, 3, 5.5].entries()) voice(at + b, 4, notes[i], 0.047, 0.33, 'wood')
+    }
+    if (z === 5) {
+      voice(at + 0.5, 4, root + 12, 0.065, -0.32, 'wood')
+      voice(at + 3.5, 3, root + 19, 0.036, 0.45, 'wood')
+    }
+    if (z === 6) {
+      for (const b of [1.25, 3.5, 4, 6.25])
+        voice(at + b, 1.5, root + 12 + (b > 4 ? 14 : 7), 0.042, Math.sin(b + bar) * 0.72, 'wood')
+    }
     if (bar % 2 === 0)
       motifs[z].forEach(([t, n], i) => {
         const harmony = bar === 4 || bar === 10 ? 12 : 0
-        const base = z === 3 ? 55 : z ? 59 : 62
+        const base = [62, 59, 59, 55, 62, 47, 59][z]
         voice(
           at + t,
           5,
           base + n + (i % 3 === 0 ? harmony : 0),
           0.079 - i * 0.003,
           Math.sin(i + bar) * 0.54,
-          z === 1 ? 'wood' : 'glass',
+          [1, 4, 6].includes(z) ? 'wood' : 'glass',
         )
       })
   }

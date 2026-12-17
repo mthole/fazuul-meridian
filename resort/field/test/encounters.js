@@ -85,6 +85,13 @@ export async function session(prepare, run) {
             '\nwindow.stands=()=>sceneArt.parts.floats.map(o=>({index:o.i,k:o.k,show:o.q.visible}));window.resources=()=>({...engine.info.memory})',
         })
       })
+      p.wake = async () => {
+        assert.equal(await p.getAttribute('#audio', 'aria-pressed'), 'true')
+        if (touch) {
+          await p.tap('#help')
+          await p.tap('#close')
+        } else await p.keyboard.press('Shift')
+      }
       p.act = async (sel) => (touch ? p.tap(sel) : p.click(sel))
       p.command = async (text) => {
         await p.keyboard.press('Enter')

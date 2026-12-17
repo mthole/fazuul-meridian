@@ -1,12 +1,17 @@
-// Regenerate the six built-in robot performances with eSpeak NG and FFmpeg.
+// Regenerate the built-in robot performances with eSpeak NG and FFmpeg.
 // Only prewritten game lines go into the local synthesizer.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { outcome } from '../field/outcomes.js'
+import { announcements } from '../field/public/speech.js'
 const dir = resolve(process.argv[2] || '../field/robot')
 mkdirSync(dir, { recursive: true })
 const cast = [
+  [3, 'en-us+m5', 65],
+  [39, 'en-gb+m1', 37],
+  [53, 'en-us+m3', 64],
+  [66, 'en-gb+m2', 40],
   [7, 'en-us+m2', 50],
   [13, 'en-gb+f3', 40],
   [24, 'en-us+m3', 15],
@@ -15,7 +20,18 @@ const cast = [
   [45, 'en-gb+f4', 65],
 ]
 for (const [index, voice, pitch] of cast) {
-  const { clip, lines, delay, end } = outcome(index)
+  if (process.argv[3] && process.argv[3] !== outcome(index).clip) continue
+  render(outcome(index), voice, pitch)
+}
+for (const [clip, text] of Object.entries(announcements)) {
+  if (process.argv[3] && process.argv[3] !== clip) continue
+  render(
+    { clip, lines: [[0, text]], delay: 0, end: clip === 'transport' || clip === 'cleared' ? 1.44 : 1.12 },
+    'en-gb+f3',
+    48,
+  )
+}
+function render({ clip, lines, delay, end }, voice, pitch) {
   const rate = 22050,
     length = end - delay
   const audio = Buffer.alloc(Math.ceil(length * rate) * 2)

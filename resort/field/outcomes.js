@@ -10,7 +10,7 @@ function cuts(line, marks) {
 }
 const parts = {
   0: { end: 2.85 },
-  3: { end: 4.86, delay: 1, lines: [[0, quote(1300)]] },
+  3: { end: 4.86, delay: 1, clip: 'snuge', lines: [[0, quote(1300)]] },
   7: {
     end: 8.91,
     delay: 0.97,
@@ -35,14 +35,15 @@ const parts = {
   26: { end: 5.87 },
   33: { end: 5.43 },
   39: {
-    end: 9.37,
+    end: 20.25,
+    clip: 'kwish',
     delay: 1.05,
     lines: scenes[1305]
       .split(': ')
       .at(-1)
       .split(' ')
       .reduce((acc, d, i) => {
-        if (i % 7 === 0) acc.push([acc.length * 1.93, d])
+        if (i % 7 === 0) acc.push([acc.length * 4.8, d])
         else acc.at(-1)[1] += ' ' + d
         return acc
       }, []),
@@ -71,9 +72,15 @@ const parts = {
       [5.72, 'South but one'],
     ]),
   },
-  53: { end: 7.86, delay: 1.57, lines: scenes[1312].match(/[A-Z]{8,}!/g).map((w, i) => [i * 1.9, w]) },
+  53: {
+    end: 7.86,
+    delay: 1.57,
+    clip: 'drivel',
+    lines: scenes[1312].match(/[A-Z]{8,}!/g).map((w, i) => [i * 1.9, w]),
+  },
   66: {
     end: 15.61,
+    clip: 'snaack',
     delay: 1.04,
     lines: cuts(quote(1318), [
       [3.46, 'West again'],

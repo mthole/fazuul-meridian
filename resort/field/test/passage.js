@@ -12,7 +12,7 @@ await session(
     const a = await open(0, 1160, 755),
       b = await open(1, 390, 844, true),
       c = await open(2, 750, 520)
-    for (const p of [a, b, c]) await p.act('#audio')
+    for (const p of [a, b, c]) await p.wake()
     const checkDock = async (p, name, direction) => {
       await p.waitForSelector('#boarding.docked button')
       assert.equal(await p.innerText('#boarding b'), name)

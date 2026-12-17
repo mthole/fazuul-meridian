@@ -1,6 +1,7 @@
 // Render the shipped synthesizer via the browser's real audio graph.
 // Headless CI can detect a silent cue without a microphone or sound card.
 import { chromium } from 'playwright'
+import { announcements } from '../public/speech.js'
 import { recordings } from '../outcomes.js'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -139,32 +140,35 @@ try {
         last: b.last.toFixed(2),
       })),
     )
-  const takes = await p.evaluate(async (clips) => {
-    const { speakers } = await import('/speech.js')
-    const ctx = new OfflineAudioContext(2, 44100 * 6, 44100)
-    const voices = speakers(ctx, ctx.destination, ctx.createGain())
-    const lengths = {}
-    for (const clip of clips) {
-      const take = await voices.load(clip)
-      if (!take || take.buf.duration < 0.5 || Math.max(...take.beats) < 0.39)
-        throw Error('Silent or missing ' + clip)
-      lengths[clip] = take.buf.duration
-    }
-    voices.play({ clip: 'ruckus', delay: 1.37 }, 0.64, 0.47)
-    await Promise.resolve()
-    const output = await ctx.startRendering()
-    const energy = (i, a, b) =>
-      output
-        .getChannelData(i)
-        .subarray(Math.round(a * 44100), Math.round(b * 44100))
-        .reduce((s, v) => s + v * v, 0)
-    if (energy(1, 0, 1.31) > 0 || energy(1, 1.39, 2.26) < 1 || energy(1, 2.91, 3.94) < 1)
-      throw Error('Voice missed its cue')
-    if (energy(1, 1.4, 4.1) < 2 * energy(0, 1.4, 4.1)) throw Error('No voice panning')
-    return lengths
-  }, recordings)
-  assert.equal(Object.keys(takes).length, 6)
-  console.log('Decoded all six local voices. Ruckus delay, setup, punchline and panning passed.')
+  const takes = await p.evaluate(
+    async (clips) => {
+      const { speakers } = await import('/speech.js')
+      const ctx = new OfflineAudioContext(2, 44100 * 6, 44100)
+      const voices = speakers(ctx, ctx.destination, ctx.createGain())
+      const lengths = {}
+      for (const clip of clips) {
+        const take = await voices.load(clip)
+        if (!take || take.buf.duration < 0.5 || Math.max(...take.beats) < 0.39)
+          throw Error('Silent or missing ' + clip)
+        lengths[clip] = take.buf.duration
+      }
+      voices.play({ clip: 'ruckus', delay: 1.37 }, 0.64, 0.47)
+      await Promise.resolve()
+      const output = await ctx.startRendering()
+      const energy = (i, a, b) =>
+        output
+          .getChannelData(i)
+          .subarray(Math.round(a * 44100), Math.round(b * 44100))
+          .reduce((s, v) => s + v * v, 0)
+      if (energy(1, 0, 1.31) > 0 || energy(1, 1.39, 2.26) < 1 || energy(1, 2.91, 3.94) < 1)
+        throw Error('Voice missed its cue')
+      if (energy(1, 1.4, 4.1) < 2 * energy(0, 1.4, 4.1)) throw Error('No voice panning')
+      return lengths
+    },
+    [...recordings, ...Object.keys(announcements)],
+  )
+  assert.equal(Object.keys(takes).length, 18)
+  console.log('Decoded all 18 local voice clips. Ruckus delay, setup, punchline and panning passed.')
   const settings = await p.evaluate(async () => {
     const a = await import('/sound.js')
     const events = []
@@ -177,22 +181,23 @@ try {
       }
     }
     a.playCue('ready')
-    if (events.length) throw Error('Started before opt-in')
+    if (events.length) throw Error('Started before a gesture')
     a.tune(0.14)
     a.tune(0.72, 'effects')
-    await a.switchSound('city')
+    a.music('city')
+    await a.startSound()
     await new Promise((r) => setTimeout(r, 400))
     const ctx = events.length
     if (!ctx) throw Error('Audio was not enabled')
-    await a.switchSound('city')
+    await a.switchSound()
     a.playCue('win')
     if (events.length !== ctx) throw Error('Playing while muted')
-    await a.switchSound('city')
+    await a.switchSound()
     a.tune(0, 'effects')
     const count = events.length
     a.playCue('win')
     if (events.length !== count) throw Error('Effects disabled')
-    await a.switchSound('city')
+    await a.switchSound()
     a.tune(0.72, 'effects')
     return [a.tune(), a.tune(undefined, 'effects')]
   })
@@ -205,7 +210,82 @@ try {
     }),
     settings,
   )
-  console.log('Audio opt-in, mute, resume and independent volume settings passed')
+  console.log('Audio activation, mute, resume and independent volume settings passed')
+  const listen = await browser.newPage()
+  await listen.route('**/main.js', (r) => r.fulfill({ body: '', contentType: 'text/javascript' }))
+  const fetched = []
+  listen.on('request', (r) => {
+    const song = new URL(r.url()).pathname.match(/^\/(\w+)\.mp3$/)
+    if (song) fetched.push(song[1])
+  })
+  const prepare = async () => {
+    await listen.goto(url)
+    await listen.evaluate(async () => {
+      document.querySelector('#cover').remove()
+      const a = (window.audioTest = await import('/sound.js'))
+      const button = document.querySelector('#audio')
+      window.loops = []
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        if (this.loop) window.loops.push({ source: this, at: this.context.currentTime })
+        return start.apply(this, args)
+      }
+      a.music('jungle')
+      a.armSound(
+        button,
+        (b) => button.setAttribute('aria-pressed', String(b)),
+        () => {
+          throw Error('Audio failed')
+        },
+      )
+    })
+  }
+  const played = (n) => listen.waitForFunction((n) => window.loops.length === n, n)
+  const speaker = () => listen.evaluate(() => document.querySelector('#audio').click())
+  const enabled = () => listen.getAttribute('#audio', 'aria-pressed')
+  await prepare()
+  assert.equal(await enabled(), 'true')
+  assert.deepEqual(fetched, [])
+  await listen.keyboard.press('Shift')
+  await played(1)
+  for (let i = 0; i < 4; i++) await listen.keyboard.press('w')
+  await listen.evaluate(() => {
+    for (let i = 0; i < 40; i++) window.audioTest.music('jungle')
+  })
+  assert.deepEqual(fetched, ['canopy'])
+  // Choose a score, change zones, then mute and reload.
+  await listen.evaluate(() => {
+    window.audioTest.song('storm')
+    window.audioTest.music('port')
+  })
+  await played(2)
+  await speaker()
+  assert.equal(await enabled(), 'false')
+  await listen.waitForFunction(() => window.loops[1].source.context.state === 'suspended')
+  await prepare()
+  assert.equal(await enabled(), 'false')
+  await listen.keyboard.press('Shift')
+  await listen.waitForTimeout(180)
+  assert.deepEqual(fetched, ['canopy', 'storm'])
+  await speaker()
+  await played(1)
+  assert.equal(await enabled(), 'true')
+  assert.deepEqual(fetched, ['canopy', 'storm', 'storm'])
+  await listen.evaluate(() => window.audioTest.tune(0))
+  await prepare()
+  await listen.keyboard.press('Shift')
+  await listen.waitForTimeout(190)
+  assert.deepEqual(fetched, ['canopy', 'storm', 'storm'])
+  await listen.evaluate(() => {
+    window.audioTest.song('auto')
+    window.audioTest.tune(0.3)
+  })
+  await played(1)
+  assert.deepEqual(fetched, ['canopy', 'storm', 'storm', 'canopy'])
+  await listen.close()
+  console.log(
+    'First gesture, repeated clearings, score override, mute and silent music across reloads passed.',
+  )
 } finally {
   await browser?.close()
   proc.kill()

@@ -1,5 +1,6 @@
 // Touch drags the scenery. A mouse steers the camera. Keep the two axes
 // independent and leave inventory rotation and the touch stick alone.
+let clickToWalk = localStorage.meridianClickWalk === 'true'
 const inverted = {
   X: localStorage.meridianInvertX === 'true',
   Y: localStorage.meridianInvertY === 'true',
@@ -17,10 +18,19 @@ export function mouseOptions() {
     '<fieldset class="mouse-options"><legend>Mouse look</legend>' +
     option('X', 'horizontal') +
     option('Y', 'vertical') +
+    '<label><input type="checkbox" id="clickWalk"' +
+    (clickToWalk ? ' checked' : '') +
+    '>Click paths to walk</label>' +
     '<p>Hold both mouse buttons to walk. Move the mouse to steer. Release either button to stop.</p></fieldset>'
   )
 }
 export function bindMouseOptions(panel) {
+  const paths = panel.querySelector('#clickWalk')
+  if (paths)
+    paths.onchange = () => {
+      clickToWalk = paths.checked
+      localStorage.meridianClickWalk = String(clickToWalk)
+    }
   for (const axis of ['X', 'Y']) {
     const checkbox = panel.querySelector('#invert' + axis)
     if (checkbox)
@@ -63,7 +73,10 @@ export function lookControls({ canvas, tags, S, pick, select, toast, start, walk
       mouse: e.pointerType === 'mouse',
       grab,
       label,
-      hit: !label && e.button === 0 ? pick(e.clientX, e.clientY, S.room) : null,
+      hit:
+        !label && e.button === 0
+          ? pick(e.clientX, e.clientY, S.room, e.pointerType !== 'mouse' || clickToWalk)
+          : null,
       floor: S.room.items.join(),
       x: e.clientX,
       y: e.clientY,
@@ -77,7 +90,7 @@ export function lookControls({ canvas, tags, S, pick, select, toast, start, walk
   }
   function move(e) {
     if (!drag && e.pointerType === 'mouse' && e.target === canvas)
-      canvas.style.cursor = pick(e.clientX, e.clientY, S.room) ? 'pointer' : 'grab'
+      canvas.style.cursor = pick(e.clientX, e.clientY, S.room, clickToWalk) ? 'pointer' : 'grab'
     if (e.pointerId !== drag?.id) return
     if (drag.mouse && !e.buttons) return reset()
     buttons(e)

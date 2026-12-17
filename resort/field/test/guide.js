@@ -149,16 +149,11 @@ export function guide(r, record) {
     return 'Wind drives rain across the trail. Low visibility obscures the next clearing, so the near edge of the trail and the landing need to stay clear.'
   if (n !== 120) throw Error('Unreviewed room ' + r.id)
   const loop = Object.values(r.exits).includes(r.id)
-  const raised = Object.values(r.roads).filter((road) => road.curve).length
   const pick = record.objects.some((k) => k < 5)
   return (
     (loop
-      ? 'At least one path winds back to this clearing. The raised trail returns on foot.'
-      : raised
-        ? 'Pale timber marks the raised path' +
-          (raised > 1 ? 's' : '') +
-          ' through the canopy. The turns follow the original maze.'
-        : 'Ground paths branch through the trees. The archive deliberately repeats the same jungle description.') +
+      ? 'At least one path returns to this clearing. Keep the sightline short and give all the branches the same worn earth.'
+      : 'Ground paths branch through the trees. The archive deliberately repeats the same jungle description.') +
     ' ' +
     (pick
       ? 'Leave a patch of open ground and a small glimmer for the loose part.'

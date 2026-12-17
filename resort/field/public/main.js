@@ -21,7 +21,7 @@ import {
 import { boarding, landingSound } from './passage.js'
 import { lookIn, lookOut, liftButtons } from './lift.js'
 import { ride, sync, pick, district, rebuild, draw, flash, bubble, thumbnail, inspect } from './view.js'
-import { switchSound, playCue, music, tune } from './sound.js'
+import { armSound, playCue, music, tune } from './sound.js'
 import { menus } from './menus.js'
 
 const $ = (s) => document.querySelector(s),
@@ -678,16 +678,17 @@ dlg.addEventListener('click', (e) => {
     if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dlg.close()
   }
 })
-$('#audio').onclick = async () => {
-  try {
-    const sound = await switchSound(S.room?.zone)
-    $('#audio').innerHTML = icon(sound ? 'sound' : 'mute')
-    $('#audio').classList.toggle('on', sound)
-    $('#audio').setAttribute('aria-pressed', String(sound))
-  } catch {
-    toast('Sound could not start. Tap again.')
-  }
-}
+armSound(
+  $('#audio'),
+  (enabled) => {
+    const button = $('#audio')
+    button.innerHTML = icon(enabled ? 'sound' : 'mute')
+    button.classList.toggle('on', enabled)
+    button.setAttribute('aria-pressed', String(enabled))
+    button.title = enabled ? 'Mute sound' : 'Enable sound'
+  },
+  () => toast('Sound could not start. Tap the speaker to try again.'),
+)
 $('#prompt').onsubmit = (e) => {
   e.preventDefault()
   const text = field.value.trim()
@@ -859,8 +860,8 @@ function interact() {
     return
   }
   const lift = liftButtons(S.room.id, S.room.device.cab, S.pack)
-  if (!a && lift.command === 'lift join') return cmd(lift.command)
   const a = currentAction
+  if (!a && lift.command === 'lift join') return cmd(lift.command)
   if (!a || a.room !== S.room.id || a.type === 'room') return ui.open('room')
   if (a.type === 'take') cmd('take #' + (a.i + 1))
   if (a.type === 'go') travel(a.d)
@@ -918,7 +919,9 @@ function hint() {
     a = { type: 'go', d: 'W' }
     desc = 'Go west'
     if (!signal && S.pack.places === 1 && !S.pack.bag.length)
-      signal = touch ? 'Drag to look · Tap a path to walk' : 'WASD to walk · Shift to run · Drag to look'
+      signal = touch
+        ? 'Drag to look · Tap a path to walk'
+        : 'Hold both mouse buttons or use WASD to walk · Drag to look'
   } else if (r.id === 352) {
     a = { type: 'site' }
     desc = 'Set coordinates'

@@ -16,7 +16,9 @@ npm run field
 
 Open [the spaceport](http://127.0.0.1:4210). This guest server binds to loopback and stores its world in `resort/field/meridian.sqlite`. It is for local play. Keep it private. The host below provides a separate world, accounts and access controls.
 
-Walk west through the circular gate. Tap on objects to inspect them. Try actions, combine parts and check your notebook for clues. Tap the speaker for sound. On a phone, use the left stick and drag to look. On a computer, use WASD or both mouse buttons and press E to interact. H opens Help. Tap the player count for profile settings.
+Walk west through the circular gate. On a computer, hold both mouse buttons to walk and move the mouse to steer. Release either button to stop. You can also use WASD. Click objects, machines or travelers to interact, or press E for the nearby action. To walk by clicking a path, turn on **Help → Mouse look → Click paths to walk**. On a phone, use the left stick, drag to look or tap a path to walk. The compass works on both. Tap the player count for profile settings.
+
+Audio starts on your first interaction. Tap the speaker to mute. Help (**H**) lets you adjust music and effects or pick one of seven scores. **By location** follows the current region. Jungle tracks alternate over time, so a change in music gives away nothing about your route. The browser remembers these settings.
 
 ## Host an invitation-only island
 
@@ -81,6 +83,8 @@ npm test
 cd alpha
 npm run check
 cd ../field
+npm run mouse
+npm run jungle
 npm run lift
 npm run passage
 npm run audio
@@ -90,7 +94,9 @@ The browser tests use Playwright with a local installation of Chrome. Set `WEBKI
 
 The JavaScript client renders the world in Three.js. The Node server runs the rules and sends WebSocket updates. The editable tables under `data/` include spoilers. The maps and messages were transcribed from a user-supplied MajorBBS archive, with earlier reference tables from the published GALFAZ work. The game does not run legacy binaries. The optional historical importer `source-material/read-map.mjs` documents the table format and requires the specific original archive and its extracted files. They are unnecessary to play or modify this release.
 
-The four instrumental scores can be regenerated from `resort` with `node music/compose.js` and FFmpeg. Six robot voice clips can be rebuilt from `resort/alpha` with `node robot.js`, eSpeak NG and FFmpeg. They use fixed game lines. No player text is synthesized. The hosted edition can use separate studio audio files placed at `resort/music/{arrival,canopy,vesper}-eleven.mp3` and `resort/field/voices/*.mp3`. These optional recordings are excluded from the public package. Generate the raw spaceport film using `npm run trailer` from `resort/alpha`. The script uses the actual game, Chrome and FFmpeg. Supply a fresh output directory as an argument to record another take.
+Rebuild the seven instrumental scores from `resort` with `node music/compose.js` and FFmpeg. Rebuild the eighteen robot voices from `resort/alpha` with `node robot.js`, eSpeak NG and FFmpeg. They use fixed game lines. No player text is synthesized. Optional studio recordings go in `resort/field/studio/music/` and `resort/field/studio/voices/`, using the bundled MP3 filenames. In Docker, use the corresponding folders in the read-only studio mount. These recordings stay outside the public package.
+
+Generate the spaceport film using `npm run trailer` from `resort/alpha`. The script uses the actual game, Chrome and FFmpeg. Supply a fresh output directory as an argument to record another take.
 
 ## Source and license
 

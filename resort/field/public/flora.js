@@ -357,6 +357,36 @@ const kinds = {
 }
 // Keep a tapered view between the branches on the six hills. The same
 // trees are omitted at every level of detail, even on a reverse approach.
+// Grow in the narrow spaces between paths, including on ordinary trails.
+// High branches meet over the walkers. Keep their sightline to the ground
+// open and respect the clearings reserved for the original directional clues.
+function grove(s, p, x, y, z, rng, rich) {
+  const t = rng() * tau
+  const h = 7.7 + rng() * 5
+  const tip = [x + Math.sin(t) * 0.62, y + h, z + Math.cos(t) * 0.62]
+  s.stem([x, y - 1.25, z], tip, 0.62, 0.21, p[5], p[0], 6)
+  for (let i = 0; i < 4; i++) {
+    const a = t + 2.4 * i,
+      u = Math.sin(a),
+      v = Math.cos(a)
+    const x1 = tip[0] + u * 2.17,
+      y1 = tip[1] - i * 0.62,
+      z1 = tip[2] + v * 2.17
+    s.stem([x, y + h * 0.54, z], [x1, y1, z1], 0.32, 0.15, p[5], p[1])
+    s.pod(x1, y1, z1, 3.4, 1.37, 2.94, p[i % 2], p[1 + (i % 2)], 6, 0.104)
+    if (rich) {
+      s.stem([x + u * 1.76, y - 0.39, z + v * 1.76], [x, y + 2.32, z], 0.32, 0.21, p[0], p[5])
+      if (i % 2)
+        for (let j = 0; j < 3; j++) {
+          const b = x1 + 0.48 * j,
+            tall = Math.min(1.63 + j * 0.65, y1 - y - 4.4)
+          s.stem([b, y1, z1], [b - 0.11, y1 - tall, z1], 0.062, 0.027, p[0], p[2], 3, 0.16)
+          s.pod(b - 0.11, y1 - tall, z1, 0.113, 0.27, 0.124, p[2], p[4], 4, 0.15)
+        }
+    }
+  }
+  if (rich) s.cluster(x, y - 0.21, z, 2.3, p, t, 10)
+}
 function breaksInCanopy(x, z) {
   if (Math.abs(x + 104) < 5.92 && ((z > -162 && z < -144) || (z > 92 && z < 112))) return true
   for (const [a, b, u, v, wide] of island.plan.vistas ?? []) {
@@ -399,7 +429,8 @@ export function stand(a, b, kind) {
     if (zone === 'port' && (civic < 10.75 || (x >= 10 && x < 42 && Math.abs(z) < 17))) continue
     const shade = island.sample(island.verdure, x, z)
     const rng = seeded(key + i * 175133)
-    const space = island.sample(island.crown, x, z)
+    const bend = island.sample(island.brush, x, z),
+      space = (bend - 1.84) * 1.62
     if (floor) {
       if (space < 0.94 || dist < 5.46 || way < 1.364 || civic < 7.9) continue
       const v = rng(),
@@ -439,6 +470,14 @@ export function stand(a, b, kind) {
           const v = h * 0.411
           s.pod(x, y + h * 0.931, z, v, v * 0.81, v * 0.84, p[4], 0xffefb0, 5, 0.038)
         }
+      }
+      continue
+    }
+    if (way < 6.72 && dist > 8.47 && civic > 16 && !breaksInCanopy(x, z)) {
+      const margin = Math.min(way, bend)
+      if (margin > 4.62 && rng() < 0.71) grove(s, p, x, y, z, rng, rich)
+      else if (rich && margin > 3.39) {
+        s.cluster(x, y - 0.19, z, Math.min(margin - 2.17, 1.85 + rng() * 1.41), p, rng() * tau, 10)
       }
       continue
     }

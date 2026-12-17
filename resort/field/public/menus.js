@@ -1,3 +1,5 @@
+import { song } from './sound.js'
+import { tracks } from './soundtrack.js'
 import { mouseOptions, bindMouseOptions } from './look.js'
 import { instrument, toolStrip, keypad, dial, formatCoordinate } from './controls.js'
 import { spots, syllables, field, sweep } from './arcade.js'
@@ -860,6 +862,11 @@ export function menus({
           '<div class="mix">' +
           levelControl('volume', 'Music') +
           levelControl('effects', 'Effects') +
+          '<label>Score<select id="track" aria-label="Soundtrack"><option value="auto">By location</option>' +
+          Object.entries(tracks)
+            .map(([key, label]) => '<option value="' + key + '">' + esc(label) + '</option>')
+            .join('') +
+          '</select></label>' +
           '</div>' +
           ($('#audio').getAttribute('aria-pressed') === 'false'
             ? para('Sound is off. Close Help and tap the speaker to hear the game.')
@@ -874,7 +881,7 @@ export function menus({
           para(
             touch
               ? 'Tap a path or a compass direction to walk. Steer or tap Stop walking to take over. Tap the compass center for the map.'
-              : 'Click a path or compass direction to walk. Steer or press Escape to stop. Click the compass center for the map.',
+              : 'Click an object or a player to interact. Click a compass direction to walk, or its center for the map. Steer or press Escape to stop.',
           ) +
           para(
             touch
@@ -973,6 +980,8 @@ export function menus({
       inspect(page === 'robot' ? 116 : page === 'item' ? bag[payload] : room.items[payload], $('#viewer'))
     if ($('#volume')) {
       bindMouseOptions(panel)
+      $('#track').value = song()
+      $('#track').onchange = (e) => song(e.target.value)
       for (const [slider, channel] of [
         [$('#volume'), 'music'],
         [$('#effects'), 'effects'],

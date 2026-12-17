@@ -30,12 +30,11 @@ try {
       const T = await import('/three.js')
       const { island } = await import('/island.js')
       const { worldPoint, offset, cardinal } = await import('/layout.js')
-      const { boundary } = await import('/paths.js')
+      const { boundary, lead } = await import('/paths.js')
       const { roomArt } = await import('/land.js')
       const { meridian } = await import('/meridian.js')
       const { skyline } = await import('/city.js')
       const { wonders } = await import('/wonders.js')
-      const { crossings } = await import('/bridges.js')
       const { stand } = await import('/flora.js')
       let count = 0,
         roads = 0
@@ -52,19 +51,23 @@ try {
           roads++
           const steps = Math.ceil(end / 0.41)
           for (let k = 0; k <= steps; k++) {
-            const n = (k / steps) * end,
-              dx = offset(road, n)
-            const point = worldPoint(r, { x: c.x * n - c.z * dx, z: c.z * n + c.x * dx })
-            const { x, z } = point
-            const y = level === 'surface' ? island.heightAt(point) : 0
-            const id = ndx(cell(x), cell(z))
-            const a = grid.get(id) ?? []
-            const bounds = new T.Box3(
-              new T.Vector3(x - 0.314, y + 0.417, z - 0.314),
-              new T.Vector3(x + 0.314, y + 1.857, z + 0.314),
-            )
-            a.push({ id: r.id, d, x, z, y, bounds, arc: road.arc, i: count++ })
-            grid.set(id, a)
+            const n = (k / steps) * end
+            // In a clearing the furniture collision rules apply. Check both
+            // shoulders of the constrained bends as well as the centre line.
+            for (const lateral of road.curve && n > lead ? [-road.width, 0, road.width] : [0]) {
+              const dx = offset(road, n) + lateral
+              const point = worldPoint(r, { x: c.x * n - c.z * dx, z: c.z * n + c.x * dx })
+              const { x, z } = point
+              const y = level === 'surface' ? island.heightAt(point) : 0
+              const id = ndx(cell(x), cell(z))
+              const a = grid.get(id) ?? []
+              const bounds = new T.Box3(
+                new T.Vector3(x - 0.314, y + 0.417, z - 0.314),
+                new T.Vector3(x + 0.314, y + 1.857, z + 0.314),
+              )
+              a.push({ id: r.id, d, x, z, y, bounds, arc: road.arc, i: count++ })
+              grid.set(id, a)
+            }
           }
         }
       }
@@ -117,7 +120,7 @@ try {
         })
       }
       if (mode !== 'trees') {
-        for (const [k, make] of Object.entries({ meridian, skyline, wonders, crossings })) {
+        for (const [k, make] of Object.entries({ meridian, skyline, wonders })) {
           const root = new T.Group()
           const update = make(root)
           if (k === 'meridian') update(2.23, 'surface', 0, 0)

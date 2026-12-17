@@ -18,6 +18,7 @@ import {
   worldPoint,
 } from './public/layout.js'
 import { objects, items, rooms, mapPublic, label, combinations, pair, initialFloor } from './catalog.js'
+import { boundary } from './public/paths.js'
 import { openRoads } from './geography.js'
 import { patrol, startSites, siteView, siteAction, onEntry, updateSites, paths, describe } from './sites.js'
 import { inscription, statues, landing } from './catalog.js'
@@ -221,8 +222,18 @@ export class Game {
       } while (this.named(d.name))
     if (!d.seen.includes(d.room)) d.seen.push(d.room)
     if (!resumeLift(this, d, key)) {
-      constrain(d, this.layout(d.room))
+      const layout = this.layout(d.room)
+      constrain(d, layout)
       this.spaceFor(d)
+      // A saved position on an older, longer trail must still be on this
+      // side of the crossing. Only actual travel should advance the game.
+      const gate = crossing(d, layout.roads)
+      if (gate && layout.roads[gate].curve) {
+        const { x, z } = cardinal[gate]
+        const over = d.x * x + d.z * z - boundary(layout.roads[gate]) + 0.12
+        d.x -= x * over
+        d.z -= z * over
+      }
     }
     const p = { send, key, d, id: rnd(6), energy: 1, last: this.now(), social: 0, token: 0 }
     this.people.set(p.id, p)

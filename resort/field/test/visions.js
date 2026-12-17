@@ -46,7 +46,8 @@ try {
     )
     await p.goto(url)
     await p.waitForSelector('#cover', { state: 'hidden' })
-    await p.tap('#audio')
+    await p.tap('#help')
+    await p.tap('#close')
     await p.waitForSelector('#audio.on')
     return p
   }

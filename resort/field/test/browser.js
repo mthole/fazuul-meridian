@@ -83,7 +83,9 @@ try {
   const a = await guest()
   await a.at(1)
   await shot(a.p, 'Plaza')
-  await a.act('#audio')
+  assert.equal(await a.p.getAttribute('#audio', 'aria-pressed'), 'true')
+  assert.equal(await a.p.evaluate(() => window.loops.length), 0)
+  await a.p.keyboard.press('Shift')
   await a.p.waitForFunction(() => window.loops.length > 0)
   assert.ok((await a.p.evaluate(() => window.loops[0])) > 30)
   await a.p.keyboard.press('v')
@@ -102,7 +104,12 @@ try {
   await shot(b.p, 'PhoneArrival')
   await b.p.setViewportSize({ width: 320, height: 568 })
   await b.act('#help')
-  await b.p.getByText(/Sound is off/).waitFor()
+  await b.p.waitForFunction(() => window.loops.length === 1)
+  assert.equal(await b.p.inputValue('#track'), 'auto')
+  assert.equal(await b.p.locator('#track option').count(), 8)
+  await b.p.selectOption('#track', 'understory')
+  await b.p.waitForFunction(() => window.loops.length === 2)
+  assert(!(await b.p.innerText('#panel')).includes('Sound is off'))
   assert((await b.p.innerText('#panel')).includes('Push the stick'))
   assert(!(await b.p.innerText('#panel')).includes('WASD'))
   await b.act('#close')
@@ -110,7 +117,14 @@ try {
   assert.equal(await b.p.innerText('#notice'), 'First person')
   await b.act('#view')
   await b.act('#audio')
-  await b.p.waitForFunction(() => window.loops.length > 0)
+  assert.equal(await b.p.getAttribute('#audio', 'aria-pressed'), 'false')
+  await b.act('#help')
+  await b.p.getByText(/Sound is off/).waitFor()
+  assert.equal(await b.p.inputValue('#track'), 'understory')
+  await b.p.selectOption('#track', 'auto')
+  await b.act('#close')
+  await b.act('#audio')
+  assert.equal(await b.p.getAttribute('#audio', 'aria-pressed'), 'true')
   await b.act('#help')
   const levels = {}
   for (const [id, initial, fraction] of [
@@ -139,7 +153,8 @@ try {
     .getByText(/· wave/)
     .waitFor()
   console.log(
-    'Touch mixer, opt-in, gestures and small-screen toolbar passed on ' + browser.browserType().name(),
+    'Touch mixer, auto-start and mute, gestures and small-screen toolbar passed on ' +
+      browser.browserType().name(),
   )
   await b.act('#online')
   await b.p.fill('[name=alias]', 'Kestrel')
