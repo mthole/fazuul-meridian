@@ -30,7 +30,7 @@ try {
     return { x: road.x + p.x, z: road.z + p.z }
   })
   const samples = midpoints.map((p) => island.ground(p.x, p.z))
-  assert.equal(samples.length, 327)
+  assert.equal(samples.length, plan.physicalJungle ? 1 : 327)
   console.log(
     'Verified terrain bytes and paths with ' + response.headers.get('content-length') + ' compressed bytes.',
   )

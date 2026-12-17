@@ -871,10 +871,12 @@ export function menus({
           ($('#audio').getAttribute('aria-pressed') === 'false'
             ? para('Sound is off. Close Help and tap the speaker to hear the game.')
             : '') +
-          '<fieldset class="mouse-options crossings"><legend>Jungle crossings</legend>' +
-          '<div><label><input type="radio" name="crossing" value="manual" id="manualCrossing"><span>Manual</span></label>' +
-          '<label><input type="radio" name="crossing" value="straight" id="straightCrossing"><span>Straight</span></label></div>' +
-          '<p id="crossingHelp" aria-live="polite"></p></fieldset>' +
+          (S.physicalJungle
+            ? ''
+            : '<fieldset class="mouse-options crossings"><legend>Jungle crossings</legend>' +
+              '<div><label><input type="radio" name="crossing" value="manual" id="manualCrossing"><span>Manual</span></label>' +
+              '<label><input type="radio" name="crossing" value="straight" id="straightCrossing"><span>Straight</span></label></div>' +
+              '<p id="crossingHelp" aria-live="polite"></p></fieldset>') +
           (!touch || matchMedia('(any-pointer: fine)').matches ? mouseOptions() : '') +
           '<details open><summary>Move and explore</summary>' +
           para(
@@ -991,7 +993,7 @@ export function menus({
           ? 'Walk straight through the mist. Stop or turn back at any point.'
           : 'Steer around bends yourself or choose Follow trail for automatic turns.'
       }
-      chooseCrossing()
+      if (!S.physicalJungle) chooseCrossing()
       for (const button of panel.querySelectorAll('input[name="crossing"]')) {
         button.onchange = () => {
           S.straight = button.value === 'straight'

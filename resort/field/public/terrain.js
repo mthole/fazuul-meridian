@@ -270,6 +270,13 @@ export function bakeLand(plan) {
           delta = f - t
         const dist = Math.sqrt(delta * delta + w * w)
         if (dist < trail[m]) trail[m] = dist
+        // On a physical forest road the tread can meander. Keep the
+        // direct line between clearings free of camera-blocking trunks
+        // too. Both plant placement and the chase camera sample brush.
+        if (plan.physicalJungle && !town && bend && dist < 18) {
+          const axis = v * c - u * s
+          brush[m] = Math.min(brush[m], Math.sqrt(axis * axis + delta * delta))
+        }
         if (town && dist < civic[m]) civic[m] = dist
       }
     }

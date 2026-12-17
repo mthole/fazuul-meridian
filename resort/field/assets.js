@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import { gameAudio } from './audio/pack.js'
-import { items, rooms } from './catalog.js'
+import { items, rooms, physicalJungle } from './catalog.js'
 import { landSurvey, bakeLand } from './public/terrain.js'
 
-const plan = landSurvey(rooms)
+const plan = { ...landSurvey(rooms), physicalJungle }
 const relief = Buffer.from(JSON.stringify(plan))
 // Generated only from the public survey, never from a player's map or save.
 // The content address invalidates the cache when the island geometry changes.

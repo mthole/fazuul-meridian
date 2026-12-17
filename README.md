@@ -18,7 +18,7 @@ Open [the spaceport](http://127.0.0.1:4210). This guest server binds to loopback
 
 Walk west through the circular gate. On a computer, hold both mouse buttons to walk and move the mouse to steer. Release either button to stop. You can also use WASD. Click objects, machines or travelers to interact, or press E for the nearby action. To walk by clicking a path, turn on **Help → Mouse look → Click paths to walk**. On a phone, use the left stick, drag to look or tap a path to walk. The compass works on both. Tap the player count for profile settings.
 
-Press **H** or tap **?** and find **Jungle crossings**. In **Manual** (the default), steer around each bend. In **Straight**, line up with a trail and hold forward through the leaves and mist. You can stop, turn back or switch views along the way. Both modes follow the same routes, including loops back to the clearing you left. This browser remembers your choice. For automatic walking in either mode, select **Follow trail** or a compass direction.
+Follow the trail through the jungle or steer freely. Forks reconnect, and you can walk back the way you came. Repeated names and a blank map make it easy to get lost. Try remembering a patch of red trees, the sound of rain or the shape of the city wall.
 
 Boots leave short-lived prints in wet earth. Listen for the rustle of nearby pilots brushing past the fronds. The game respects reduced motion and the Effects volume setting.
 
@@ -79,6 +79,14 @@ Back up the game before updating. Stop the existing game before attaching anothe
 - To restore, stop the server, then run `cd alpha` from `resort` and `node restore.js BACKUP_FILENAME.sqlite --confirm` with a filename from your own backups directory. The tool checks the copy, saves the current world, invalidates sessions and unused invites in the restored data, and restores the old world and account records. Passwords and suspensions also roll back. Check access before reopening.
 - Pilot IDs, password verifiers (scrypt), hashed sessions, recent play times, progress and in-game state are stored locally. The application does not keep a chat log. Cloudflare handles remote connections. Give players a way to contact you if they need assistance.
 
+## Jungle layouts
+
+The default **physical jungle** joins 284 outdoor locations with 403 two-way trails. They form 120 independent circuits. Paths in the forest can differ from old walkthroughs. Nine previously empty clearings moved. Every landmark, puzzle site and starting item stays in place. The three approaches to the spaceport converge at one entrance. The force field still allows travel only toward the tarmac.
+
+To use the historical compass table, start the server with `FAZUUL_JUNGLE=original`. For Docker Compose, set it in the stack environment and redeploy. All players share the same layout. Keep the same database and refresh open tabs when switching. Pilots on a retired trail resume at its mouth in their saved clearing. The original layout also offers **Manual** and **Straight** views in Help.
+
+For a quick walk near the derelict, run `npm run preview:jungle` from `resort/field` and open [the wreck](http://127.0.0.1:4230). This uses a disposable in-memory island.
+
 ## Development
 
 ```sh
@@ -88,6 +96,7 @@ cd alpha
 npm run check
 cd ../field
 npm run mouse
+npm run trails
 npm run jungle
 npm run crossings
 npm run underfoot

@@ -1,3 +1,4 @@
+import { physicalTrails } from './trails.js'
 import { arcRoad } from './public/paths.js'
 import { cardinal, block } from './public/layout.js'
 
@@ -120,9 +121,10 @@ export function outerSurvey() {
   return at
 }
 const point = (x, z, level) => ({ x: x * block, z: z * block, level })
-export function survey(rooms) {
+export function survey(rooms, physical = false) {
   const occupied = new Map()
   const landscape = outerSurvey()
+  if (physical) physicalTrails(rooms, landscape)
   function place(id, center) {
     const r = rooms[id],
       slot = [center.level, center.x, center.z].join()
@@ -205,7 +207,9 @@ export function survey(rooms) {
         last = Math.max(r.id, n)
       const hash = Math.imul(first + 7383, 17539) ^ Math.imul(last + 43, 79247)
       const deflection =
-        wild && (first > 11 || last > 40) ? ((hash % 103) / 51 - 1) * Math.min(5.7, length * 0.098) : 0
+        wild && (first > 11 || last > 40)
+          ? ((hash % 103) / 51 - 1) * Math.min(physical ? 3.26 : 5.7, length * 0.098)
+          : 0
       const bend = r.id === first ? deflection : -deflection
       const width = wild
         ? 5.4 + (hash % 18) * 0.096

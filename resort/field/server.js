@@ -4,9 +4,13 @@ import { WebSocketServer } from 'ws'
 import { Game } from './engine.js'
 import { gameAsset } from './assets.js'
 
-const port = Number(process.env.PORT || 4210)
-const db = new DatabaseSync(process.env.DB || new URL('./meridian.sqlite', import.meta.url))
-const game = new Game(db)
+// The local walking preview always has its own empty, in-memory island.
+const demo = process.argv.includes('--derelict')
+const port = Number(process.env.PORT || (demo ? 4230 : 4210))
+const db = new DatabaseSync(
+  demo ? ':memory:' : process.env.DB || new URL('./meridian.sqlite', import.meta.url),
+)
+const game = new Game(db, Date.now, demo ? { room: 262, x: 0, z: -0.65, angle: Math.PI } : null)
 const server = http.createServer(gameAsset)
 const io = new WebSocketServer({
   server,

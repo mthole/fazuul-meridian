@@ -3,7 +3,16 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { Game } from '../engine.js'
-import { initialFloor, objects, items, rooms, pair, combinations, shortest } from '../catalog.js'
+import {
+  physicalJungle,
+  initialFloor,
+  objects,
+  items,
+  rooms,
+  pair,
+  combinations,
+  shortest,
+} from '../catalog.js'
 import { readFileSync } from 'node:fs'
 import { cardinal } from '../public/layout.js'
 function island() {
@@ -37,11 +46,11 @@ test('supplied table counts, route consistency and the one-way wall seam', () =>
   assert.equal(rooms.length, 353)
   assert.equal(rooms.filter((r) => r.mapped).length, 353)
   const baseline = JSON.parse(readFileSync(new URL('../../../data/majorbbs.json', import.meta.url), 'utf8'))
-  assert.equal(rooms.flatMap((r) => Object.keys(r.exits)).length, 1274)
-  assert.equal(rooms.slice(12, 285).flatMap((r) => Object.keys(r.exits)).length, 1077)
+  assert.equal(rooms.flatMap((r) => Object.keys(r.exits)).length, physicalJungle ? 970 : 1274)
+  assert.equal(rooms.slice(12, 285).flatMap((r) => Object.keys(r.exits)).length, physicalJungle ? 773 : 1077)
   assert.equal(
     rooms.slice(0, 285).flatMap((r) => Object.values(r.exits).filter((n) => n === r.id)).length,
-    72,
+    physicalJungle ? 0 : 72,
   )
   assert.equal(initialFloor().flat().length, 173)
   assert.equal(objects.length, 154)
@@ -49,8 +58,9 @@ test('supplied table counts, route consistency and the one-way wall seam', () =>
   for (const r of rooms) {
     if (r.id < 304) assert.ok(shortest(1, r.id))
     if (r.id < 285) assert.ok(shortest(r.id, 1))
-    for (const d of Object.keys(cardinal))
-      assert.equal(r.exits[d] ?? null, baseline.rooms[r.id].exits[d], r.id + ' ' + d)
+    if (!physicalJungle || r.id === 1 || r.id >= 285)
+      for (const d of Object.keys(cardinal))
+        assert.equal(r.exits[d] ?? null, baseline.rooms[r.id].exits[d], r.id + ' ' + d)
     assert.equal(r.message, baseline.rooms[r.id].message)
     assert.deepEqual(
       r.props,

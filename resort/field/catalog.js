@@ -4,7 +4,7 @@ import { survey } from './geography.js'
 import { readFileSync } from 'node:fs'
 import { cardinal, directions } from './public/layout.js'
 
-// The user's tables are the authority for identity, components and known exits.
+// The supplied tables define the items, room identities and historical exits.
 // Nothing from another server, external game repository or upstream binary is loaded.
 const file = (name) => readFileSync(new URL('../../data/' + name, import.meta.url), 'utf8')
 const table = (name) => JSON.parse(file(name + '.json'))
@@ -62,8 +62,8 @@ for (const s of [...raw.first_states, ...raw.city_states]) {
     mapped: true,
   }
 }
-// A compass entry belongs to the supplied game even if it is one-way
-// or returns to its origin. Never create links from the drawing coordinates.
+// Read the complete historical compass table first. The physical survey
+// replaces only outdoor paths, after identifying fixtures and puzzle sites.
 const special = new Map(raw.special_states.filter((r) => r.id < 285).map((r) => [r.id, clean(r.name)]))
 const monoliths = [214, 239, 218, 226, 148, 237, 215, 234, 48]
 export const storms = new Set(original.rooms.filter((r) => r.message === 'FAZ160').map((r) => r.id))
@@ -204,7 +204,10 @@ for (const [id, caption] of Object.entries({
 }))
   devices[id] = [caption, 'observe']
 for (const r of rooms) r.site = devices[r.id] || null
-survey(rooms)
+// The terrain, commands, neighbor updates and collision rules must all
+// agree. Choose the layout once for this island, before a client joins.
+export const physicalJungle = process.env.FAZUUL_JUNGLE !== 'original'
+survey(rooms, physicalJungle)
 namePlaces(rooms, original.rooms)
 export const mapPublic = (r) => ({
   id: r.id,

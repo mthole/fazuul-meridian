@@ -18,6 +18,7 @@ services:
     environment:
       FAZUUL_PUBLIC_ORIGIN: ${FAZUUL_PUBLIC_ORIGIN:?Set the exact HTTPS player origin}
       FAZUUL_REPOSITORY: ${FAZUUL_REPOSITORY:-}
+      FAZUUL_JUNGLE: ${FAZUUL_JUNGLE:-physical}
       FAZUUL_REQUIRE_SAVE: ${FAZUUL_REQUIRE_SAVE:-1}
     volumes:
       - ${FAZUUL_DIR:?Set the absolute data root}/island:/var/lib/fazuul

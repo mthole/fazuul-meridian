@@ -6,6 +6,7 @@ import { observations, recorded, channelFor } from './descriptions.js'
 import {
   wilderness,
   cardinal,
+  blockSide,
   colors,
   constrain,
   crossing,
@@ -18,10 +19,10 @@ import {
   worldPoint,
 } from './public/layout.js'
 import { objects, items, rooms, mapPublic, label, combinations, pair, initialFloor } from './catalog.js'
-import { boundary } from './public/paths.js'
+import { boundary, lead } from './public/paths.js'
 import { openRoads } from './geography.js'
 import { patrol, startSites, siteView, siteAction, onEntry, updateSites, paths, describe } from './sites.js'
-import { inscription, statues, landing } from './catalog.js'
+import { inscription, statues, landing, physicalJungle } from './catalog.js'
 import { activate, advanceHeld } from './devices.js'
 
 const rnd = (n) => randomBytes(n).toString('hex')
@@ -127,7 +128,8 @@ const directions = { n: 'N', s: 'S', e: 'E', w: 'W', north: 'N', south: 'S', eas
 const direction = (str) => (Object.hasOwn(directions, str) ? directions[str] : null)
 
 export class Game {
-  constructor(db, now = Date.now) {
+  constructor(db, now = Date.now, spawn = null) {
+    this.spawn = spawn
     this.db = db
     this.now = now
     db.exec('CREATE TABLE IF NOT EXISTS field (id TEXT PRIMARY KEY, value TEXT NOT NULL)')
@@ -176,12 +178,13 @@ export class Game {
     const fresh = !d
     if (fresh) {
       key = rnd(24)
-      const n = this.inRoom(1).length
+      const n = this.inRoom(this.spawn?.room ?? 1).length
       d = {
         room: 1,
         x: 3.75,
         z: n ? (n % 2 ? -1 : 1) * (1 + (n % 4) * 0.55) : 0,
         angle: -Math.PI / 2,
+        ...this.spawn,
         bag: [],
         seen: [],
         learned: [],
@@ -223,18 +226,32 @@ export class Game {
     if (!d.seen.includes(d.room)) d.seen.push(d.room)
     if (!resumeLift(this, d, key)) {
       const layout = this.layout(d.room)
+      // Pre-trial saves have no layout flag. A retired trail may now
+      // lead somewhere else or end in trees. Resume at its old mouth,
+      // keeping the pilot's clearing, facing and lateral offset.
+      if (Boolean(d.physicalJungle) !== physicalJungle && d.room < 285 && d.room !== 1) {
+        const dir = blockSide(d.x, d.z),
+          road = layout.roads[dir]
+        if (!road || road.curve || (physicalJungle && rooms[d.room].archivedExits[dir] !== road.id)) {
+          const { x, z } = cardinal[dir]
+          const over = Math.max(0, d.x * x + d.z * z - (lead - 0.5))
+          d.x -= x * over
+          d.z -= z * over
+        }
+      }
       constrain(d, layout)
       this.spaceFor(d)
       // A saved position on an older, longer trail must still be on this
       // side of the crossing. Only actual travel should advance the game.
       const gate = crossing(d, layout.roads)
-      if (gate && layout.roads[gate].curve) {
+      if (gate && (layout.roads[gate].curve || (d.room < 285 && layout.roads[gate].id < 285))) {
         const { x, z } = cardinal[gate]
         const over = d.x * x + d.z * z - boundary(layout.roads[gate]) + 0.12
         d.x -= x * over
         d.z -= z * over
       }
     }
+    d.physicalJungle = physicalJungle
     const p = { send, key, d, id: rnd(6), energy: 1, last: this.now(), social: 0, token: 0 }
     this.people.set(p.id, p)
     send({ t: 'hello', id: p.id, key, fresh })

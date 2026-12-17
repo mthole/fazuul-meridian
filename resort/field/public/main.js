@@ -1,3 +1,4 @@
+import { island } from './island.js'
 import { lookControls } from './look.js'
 import { directManipulation } from './gestures.js'
 import { boundary, lead } from './paths.js'
@@ -62,7 +63,8 @@ const S = {
   yaw: 0,
   pitch: 0.03,
   first: false,
-  straight: localStorage.meridianJungle === 'straight',
+  physicalJungle: island.plan.physicalJungle,
+  straight: !island.plan.physicalJungle && localStorage.meridianJungle === 'straight',
   zoom: 7.1,
   visitors: [],
   log: [],
@@ -920,7 +922,10 @@ function hint() {
     if (n.type === 'take') desc = 'Take ' + catalog[n.k].name
     if (n.type === 'go') {
       const dir = cardinal[n.d]
-      desc = r.roads?.[n.d]?.curve && p.x * dir.x + p.z * dir.z > lead ? 'Follow trail' : bearing(r, n.d)
+      // Crossing the halfway point mustn't immediately invite the pilot
+      // to turn around and re-enter the clearing they've just left.
+      if (!S.physicalJungle || !wilderness(r.id) || Math.cos(S.yaw - dir.angle) > 0.3)
+        desc = r.roads?.[n.d]?.curve && p.x * dir.x + p.z * dir.z > lead ? 'Follow trail' : bearing(r, n.d)
     }
     if (n.type === 'site' && !r.device.cab) desc = r.site[0]
   } else if (r.id === 1) {
