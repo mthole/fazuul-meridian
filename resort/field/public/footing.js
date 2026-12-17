@@ -133,18 +133,19 @@ export function footprints(world) {
   mesh.visible = false
   mesh.receiveShadow = true
   world.add(mesh)
-  function press(m, index) {
+  function press(m, index, path) {
     const { x, z, heading, foot } = m
-    const cx = minX + pitch * Math.round((x - minX) / pitch),
-      cz = minZ + pitch * Math.round((z - minZ) / pitch)
+    const span = path ? 1 : pitch
+    const cx = path ? Math.round(x) : minX + pitch * Math.round((x - minX) / pitch),
+      cz = path ? Math.round(z) : minZ + pitch * Math.round((z - minZ) / pitch)
     const s = Math.sin(heading),
       c = Math.cos(heading)
     let i = index * 9
     for (let v = -1; v <= 1; v++)
       for (let u = -1; u <= 1; u++) {
-        const X = cx + u * pitch,
-          Z = cz + v * pitch
-        points.setXYZ(i, X, island.ground(X, Z), Z)
+        const X = cx + u * span,
+          Z = cz + v * span
+        points.setXYZ(i, X, path ? path.height(X * path.c.x + Z * path.c.z) : island.ground(X, Z), Z)
         uv.setXY(
           i,
           0.5 + ((c * (X - x) + s * (Z - z)) * (foot ? 1 : -1)) / 0.665,
@@ -154,25 +155,43 @@ export function footprints(world) {
       }
     points.needsUpdate = uv.needsUpdate = true
   }
-  return (t, room, players, blocks, listener, active) => {
+  let previous
+  return (t, room, players, blocks, listener, active, path) => {
+    // Keep the impressions in the same moving frame as the straight
+    // forest floor. Rebase once when it joins either clearing.
+    const ox = path?.ox ?? 0,
+      oz = path?.oz ?? 0
+    if (previous !== path?.road.arc)
+      for (const m of marks) {
+        m.x += mesh.position.x - ox
+        m.z += mesh.position.z - oz
+        m.slot = -1
+      }
+    previous = path?.road.arc
+    mesh.position.set(ox, 0, oz)
     if (!active || room.center.level !== 'surface') marks.length = 0
     else
       for (const [id, a] of players) {
         const hit = a.contact
-        if (!hit || a.zleen || Math.hypot(hit.x - listener.x, hit.z - listener.z) > 16) continue
-        const wet = moisture(a.p.afar ? blocks.get(a.p.room)?.room : room, hit.x, hit.z)
+        if (!hit || a.zleen || a.obscured || Math.hypot(hit.x - listener.x, hit.z - listener.z) > 16) continue
+        const ground = path ? path.at(hit.x, hit.z) : hit
+        const wet = moisture(a.p.afar ? blocks.get(a.p.room)?.room : room, ground.x, ground.z)
         if (wet < 0.13) continue
         hit.wet = true
         if (marks.length === capacity) marks.shift()
-        marks.push({ ...hit, id, wet, start: t, life: 2.1 + wet * 2.14 })
+        marks.push({ ...hit, x: hit.x - ox, z: hit.z - oz, id, wet, start: t, life: 2.1 + wet * 2.14 })
       }
     let count = 0
     for (const m of marks) {
       const age = (t - m.start) / m.life
-      if (age >= 1 || players.get(m.id)?.ghost || Math.hypot(m.x - listener.x, m.z - listener.z) > 23)
+      if (
+        age >= 1 ||
+        players.get(m.id)?.ghost ||
+        Math.hypot(m.x + ox - listener.x, m.z + oz - listener.z) > 23
+      )
         continue
       marks[count] = m
-      if (m.slot !== count) press(m, (m.slot = count))
+      if (m.slot !== count) press(m, (m.slot = count), path)
       const alpha = (0.34 + 0.57 * m.wet) * (1 - ramp(0.16, 1, age))
       for (let i = count * 9; i < count * 9 + 9; i++) ink.setXYZW(i, 1, 1, 1, alpha)
       count++

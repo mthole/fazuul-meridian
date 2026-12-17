@@ -9,6 +9,7 @@ import { butterflies } from './fauna.js'
 import { stationFor, obstructions, solidSite, passive, limits } from './fixtures.js'
 import { visibility } from './stream.js'
 import { wonders } from './wonders.js'
+import { thicket } from './thicket.js'
 import { footprints, stride } from './footing.js'
 import { forest } from './flora.js'
 import * as T from './three.js'
@@ -30,16 +31,19 @@ engine.shadowMap.type = T.PCFShadowMap
 const world = new T.Scene(),
   eye = new T.PerspectiveCamera(54, 1, 0.05, 650)
 const sky = heavens(world)
-const topography = relief(world)
-const cityLife = meridian(world)
+const landscape = group(world)
+const grove = thicket(engine, world, landscape, eye)
+let crossing
+const topography = relief(landscape)
+const cityLife = meridian(landscape)
 const tracks = footprints(world),
-  trees = forest(world),
-  flutter = butterflies(world)
-const places = wonders(world)
+  trees = forest(landscape),
+  flutter = butterflies(landscape)
+const places = wonders(landscape)
 const stormTint = new T.Color(0x626783),
   terrainTint = new T.Color(),
   paleMist = new T.Color(0xbde2f0)
-world.fog = new T.FogExp2(0xffdcad, 0.022)
+landscape.fog = world.fog = new T.FogExp2(0xffdcad, 0.022)
 const ambient = add(world, new T.HemisphereLight(0xfff6df, 0xd2bcb2, 1.91))
 const sun = add(world, new T.DirectionalLight(0xffefcc, 2.15), 9, 16, 11)
 sun.castShadow = true
@@ -220,7 +224,7 @@ function dropBlock(entry) {
 function makeBlock(room) {
   let entry = blocks.get(room.id)
   if (!entry) {
-    const root = group(world, room.center.x, altitude(room.center), room.center.z)
+    const root = group(landscape, room.center.x, altitude(room.center), room.center.z)
     entry = { root }
     blocks.set(room.id, entry)
   }
@@ -427,6 +431,11 @@ function trailBehind(p, curve, sn, cs, zoom) {
     if (treeLine(p.x - sn * d, p.z + cs * d, d)) return Math.max(0, d - 0.21)
   return arm
 }
+function crossingBoom(frame, side, sn, cs, zoom) {
+  const across = frame.c.z * sn + frame.c.x * cs
+  const verge = (3.53 - side * Math.sign(across)) / Math.max(0.01, Math.abs(across))
+  return Math.min(zoom, verge, zoom - Math.max(0, zoom - 5.7) * ramp(0, 5.9, frame.depth))
+}
 function roomBehind(p, sn, cs, zoom) {
   const { roads } = roomData,
     station = stationFor(roomData),
@@ -571,14 +580,22 @@ export function pick(x, y, room, allowTravel = false) {
   }
   const { x: ox, z: oz } = room.center
   const base = sceneArt.root.position.y
-  for (const o of sceneArt.parts.floats) {
-    if (!o.q.visible) continue
-    const u = o.q.position
-    hit(o, ox + u.x, base + u.y, oz + u.z, o.kind === 'robot' ? 0.862 : 0.758)
-  }
+  const enclosed = crossing?.enclosed
+  if (!enclosed)
+    for (const o of sceneArt.parts.floats) {
+      if (!o.q.visible) continue
+      const u = o.q.position
+      hit(o, ox + u.x, base + u.y, oz + u.z, o.kind === 'robot' ? 0.862 : 0.758)
+    }
   for (const [pid, p] of players)
-    if (p.el && !p.p.afar)
+    if (p.el && !p.p.afar && !p.obscured && (!enclosed || !p.el.hidden))
       hit({ kind: 'guest', pid }, p.root.position.x, p.root.position.y + 1.18, p.root.position.z, 0.81)
+  if (enclosed) {
+    if (result || !allowTravel) return result
+    const { c, d } = crossing
+    if (ray.direction.x * c.x + ray.direction.z * c.z > 0.31) return { kind: 'gate', d }
+    return
+  }
   if (room.site) {
     const action = { kind: 'site' },
       s = stationFor(room)
@@ -675,27 +692,46 @@ export function draw(t, dt, state) {
   const { pos, id, pitch, zoom, first } = state
   if (!pos || !sceneArt) return
   const flat = Math.hypot
-  const pilotAt = { ...pos, ...worldPoint(roomData, pos) }
+  const twist = curvePosition(roomData, pos)
+  if (state.straight && roomData.center.level === 'surface') grove.prepare()
+  const previous = crossing
+  const physical = worldPoint(roomData, pos)
+  crossing = grove.frame(
+    roomData,
+    state.straight && !ride.active ? twist : null,
+    twist && blocks.get(twist.road.id)?.room,
+  )
+  const pilotAt = { ...pos, ...(crossing?.pilot ?? physical) }
+  const localGround = crossing?.surface ?? surfaceY
+  const sameStrip = crossing && previous?.road.arc === crossing.road.arc
+  const enclosed = crossing?.enclosed
   theater.begin(t, state, roomData, sceneArt, panel?.open && active?.el.isConnected ? active : null)
   reframe(id)
   const baseYaw = state.yaw + (pilotAt.turn || 0)
   const yaw = baseYaw + focusOffset(pilotAt, baseYaw, dt, state)
-  const twist = curvePosition(roomData, pos)
   const live = !ride.active && !document.hidden
   for (const [pid, a] of players) {
     const self = pid === id,
-      p = self ? pilotAt : a.p,
+      p = self ? pilotAt : crossing ? { ...a.p, ...crossing.project(a.p) } : a.p,
       r = a.root.position
+    // The strip moves between survey origins under cover. Move the last
+    // pose with it before measuring stride or interpolating a guest.
+    if (sameStrip && a.strip === crossing.road.arc) {
+      r.x += crossing.ox - previous.ox
+      r.z += crossing.oz - previous.oz
+    }
+    a.strip = crossing?.road.arc
+    a.obscured = !!p.hidden
     const len = flat(p.x - r.x, p.z - r.z)
     const f = self || len > 3.2 ? 1 : 1 - Math.exp(-dt * 16)
     const dx = (p.x - r.x) * f,
       dz = (p.z - r.z) * f
     r.x += dx
     r.z += dz
-    const targetHeight = roomData.center.level === 'surface' ? island.heightAt(p) : 0
+    const targetHeight = localGround(p.x, p.z)
     r.y += (targetHeight - r.y) * f
-    a.root.visible = !self || !first
-    stride(a, dx, dz, dt, live)
+    a.root.visible = (!self || !first) && !a.obscured
+    stride(a, dx, dz, dt, live && !a.obscured)
     theater.perform(a, pid, p.angle + (p.turn || 0), self, dt, yaw)
   }
   const sn = Math.sin(yaw),
@@ -713,15 +749,17 @@ export function draw(t, dt, state) {
   const boom = nearCar && w < h ? Math.max(zoom, 8.25) : zoom
   const clear = first
     ? 0
-    : twist
-      ? trailBehind(pilotAt, twist, sn, cs, boom - dolly)
-      : roomBehind(pos, sn, cs, boom - dolly)
+    : crossing
+      ? crossingBoom(crossing, twist.side, sn, cs, boom - dolly)
+      : twist
+        ? trailBehind(pilotAt, twist, sn, cs, boom - dolly)
+        : roomBehind(pos, sn, cs, boom - dolly)
   armLength =
     armLength == null || first || clear < armLength - 0.23
       ? clear
       : armLength + Math.max(-dt * 9, (clear - armLength) * (1 - Math.exp(-dt * (twist ? 5.2 : 9.5))))
   const arm = armLength
-  const foot = roomData.center.level === 'surface' ? island.heightAt(pilotAt) : 0
+  const foot = localGround(pilotAt.x, pilotAt.z)
   const low = foot + (first ? 1.69 : 1.21),
     tilt = first ? pitch - 0.046 : pitch
   const { x, z } = pilotAt
@@ -740,8 +778,8 @@ export function draw(t, dt, state) {
     low + (first ? 0 : 1.43 + arm * Math.sin(tilt)),
     z + cs * arm + sn * shoulder,
   )
-  const incline = surfaceY(x + sn * 5, z - cs * 5) - foot
-  eye.position.y = Math.max(eye.position.y, surfaceY(eye.position.x, eye.position.z) + 0.82)
+  const incline = localGround(x + sn * 5, z - cs * 5) - foot
+  eye.position.y = Math.max(eye.position.y, localGround(eye.position.x, eye.position.z) + 0.82)
   eye.lookAt(
     x + sn * 6 + shoulder * cs,
     low +
@@ -765,20 +803,31 @@ export function draw(t, dt, state) {
   if (roomData.center.level === 'surface') {
     if (roomId === 251) terrainTint.copy(stormTint).lerp(paleMist, 0.126)
     else if (sceneZone === 'storm') terrainTint.copy(stormTint)
-    else terrainTint.set(regions[regionAt(x, z)].sky).lerp(dusk, lighting)
+    else terrainTint.set(regions[regionAt(physical.x, physical.z)].sky).lerp(dusk, lighting)
     world.fog.color.lerp(terrainTint, ease)
   } else if (roomId === 350 || roomId === 334) world.fog.color.lerp(paleMist, ease)
   else if (sceneZone === 'unlit') world.fog.color.setHex(0x0b111c)
   else if (roomId === 352) world.fog.color.setHex(0x060f23)
   else world.fog.color.copy(dawn).lerp(dusk, lighting)
   world.fog.density = mist
-  topography(t, roomData.center.level, x, z, lighting)
-  cityLife(t, roomData.center.level, x, z)
-  places(roomData.center.level, x, z)
-  tracks(t, roomData, players, blocks, pilotAt, live)
-  trees(t, roomData.center.level, x, z, live ? players : null, reduceMotion.matches)
-  flutter(t, roomData, x, z)
-  streets(t, x, z, eye.position.x, eye.position.z, sn, -cs)
+  // Keep the island streamed at the true position, including the far
+  // clearing. The straight strip alone uses unfolded coordinates.
+  const { x: gx, z: gz } = physical
+  topography(t, roomData.center.level, gx, gz, lighting)
+  cityLife(t, roomData.center.level, gx, gz)
+  places(roomData.center.level, gx, gz)
+  tracks(t, roomData, players, blocks, pilotAt, live, crossing)
+  trees(
+    t,
+    roomData.center.level,
+    gx,
+    gz,
+    live && !(crossing?.weight >= 0.5) ? players : null,
+    reduceMotion.matches,
+  )
+  if (crossing) grove.brush(t, crossing, live ? players : null, reduceMotion.matches)
+  flutter(t, roomData, gx, gz)
+  streets(t, gx, gz, eye.position.x + gx - x, eye.position.z + gz - z, sn, -cs)
   const origin = roomData.center
   if (floors.includes(roomId)) {
     for (const a of players.values()) {
@@ -790,7 +839,7 @@ export function draw(t, dt, state) {
     }
   }
   for (const o of sceneArt.parts.floats)
-    if (!o.q.visible) o.el.hidden = true
+    if (enclosed || !o.q.visible) o.el.hidden = true
     else
       project(
         o.el,
@@ -798,7 +847,8 @@ export function draw(t, dt, state) {
         sceneArt.root.position.y + o.q.position.y + 0.919,
         origin.z + o.q.position.z,
       )
-  if (sceneArt.el) {
+  if (enclosed && sceneArt.el) sceneArt.el.hidden = true
+  else if (sceneArt.el) {
     const a = stationFor(roomData)
     if (roomData.device.cab) {
       const action = liftButtons(roomId, roomData.device.cab, state.pack)
@@ -816,7 +866,11 @@ export function draw(t, dt, state) {
     const px = a.root.position.x,
       pz = a.root.position.z
     const dist = Math.hypot(px - x, pz - z)
-    if (!a.root.visible || (a.p.afar && (dist > 26 || !inSight(roomData, px, pz, x, z, a.p.room))))
+    if (
+      !a.root.visible ||
+      (enclosed && dist > 14) ||
+      (!enclosed && a.p.afar && (dist > 26 || !inSight(roomData, px, pz, x, z, a.p.room)))
+    )
       a.el.hidden = true
     else project(a.el, px, a.root.position.y + 2.622 + theater.lift(a.p.id), pz)
   }
@@ -825,7 +879,8 @@ export function draw(t, dt, state) {
     document.body.classList.toggle('vision', !!reserved)
   if (!ride.active) environment(roomData, players, id, eye)
   if (!panel?.open) placeLabels(w, h, reserved, theater.exclusions)
-  ride.draw(t, world)
+  if (crossing) grove.draw(t, crossing, reduceMotion.matches)
+  else ride.draw(t, world)
   if (active) spinView(dt)
 }
 // One small second renderer for every inventory thumbnail and the active

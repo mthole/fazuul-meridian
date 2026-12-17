@@ -1216,6 +1216,7 @@ summary {
     max-height: 67dvh;
   }
   dialog.wide,
+  dialog[data-page='help'],
   dialog:has(input:focus) {
     max-height: 88dvh;
   }

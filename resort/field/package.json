@@ -17,6 +17,7 @@
     "playtest": "node test/browser.js",
     "scenes": "node test/scenes.js",
     "transfer": "node test/transfer.js",
+    "crossings": "node test/crossings.js",
     "jungle": "node test/jungle.js",
     "underfoot": "node test/underfoot.js",
     "walk": "node test/walk.js",

@@ -31,7 +31,7 @@ function dust() {
   tex.anisotropy = 4
   return tex
 }
-function landMaterial() {
+export function landMaterial() {
   const grain = dust()
   const m = new T.MeshLambertMaterial({ vertexColors: true })
   m.onBeforeCompile = (shader) => {

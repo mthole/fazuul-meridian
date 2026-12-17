@@ -62,6 +62,7 @@ const S = {
   yaw: 0,
   pitch: 0.03,
   first: false,
+  straight: localStorage.meridianJungle === 'straight',
   zoom: 7.1,
   visitors: [],
   log: [],
@@ -1021,12 +1022,13 @@ function renderFrame(ms) {
       if (delta) {
         const [dx, dz] = delta
         p.angle = Math.atan2(dx, -dz)
-        const next = walking
-          ? constrain({ x: p.x + dx, z: p.z + dz }, S.room, p)
-          : freeStep(S.room, p, dx, dz)
-        // Only a deliberately selected route follows the trail's tangent.
-        // Compensate the changing local frame for every manual control.
-        if (!walking || walking.freeLook) {
+        const next =
+          walking || S.straight
+            ? constrain({ x: p.x + dx, z: p.z + dz }, S.room, p)
+            : freeStep(S.room, p, dx, dz)
+        // Straight crossings use the unfolded coordinates of the trail
+        // directly. Only the outdoor bend needs a change of reference.
+        if (!S.straight && (!walking || walking.freeLook)) {
           const correction = trailTurn(S.room, p) - trailTurn(S.room, next)
           S.yaw += correction
           if (!walking) p.angle += correction

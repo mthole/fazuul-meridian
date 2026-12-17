@@ -1,3 +1,4 @@
+import { crossingFrame } from '../public/crossing.js'
 import { boundary, lead } from '../public/paths.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -10,6 +11,7 @@ import {
   cardinal,
   side,
   constrain,
+  curvePosition,
   freeStep,
   trailTurn,
   crossing,
@@ -260,4 +262,61 @@ test('derelict south and west paths stop at the verge until the pilot turns', ()
       assert(dist(at, worldPoint(r, freeStep(r, p, -c.x * 0.33, -c.z * 0.33))) > 0.28)
     }
   }
+})
+
+test('straight crossings keep both mouths, offsets and other pilots on the original route', () => {
+  let count = 0,
+    returns = 0,
+    paired = 0
+  for (const r of rooms)
+    for (const [d, road] of Object.entries(r.roads)) {
+      if (!road.curve) continue
+      count++
+      const dest = rooms[road.id],
+        c = cardinal[d],
+        length = road.length,
+        end = boundary(road)
+      if (dest === r) returns++
+      const other = dest !== r && dest.roads[c.back]?.id === r.id
+      if (other) paired++
+      const label = r.id + d
+      const position = (t, right) => ({ x: c.x * t - c.z * right, z: c.z * t + c.x * right })
+      // One continuous forward input from the clearing to server handoff.
+      let p = position(lead, 0.66)
+      for (let t = lead + 0.37; t <= end + 0.37; t += 0.37) {
+        const prev = p
+        p = constrain({ x: prev.x + c.x * 0.37, z: prev.z + c.z * 0.37 }, r, prev)
+        assert(dist(p, position(t, 0.66)) < 0.0001, label)
+        const path = curvePosition(r, p)
+        const f = crossingFrame(r, path, dest)
+        assert.equal(f.pilot.turn, 0, label)
+        const step = f.local(f.pilot.x, f.pilot.z)
+        assert(Math.abs(step.along - t) < 0.0001 && Math.abs(step.right - 0.66) < 0.0001, label)
+        assert(dist(f.at(f.pilot.x, f.pilot.z), worldPoint(r, p)) < 0.0001, label)
+        if (f.weight < 1) {
+          // The world origin can shift only between the two banks of mist.
+          const aligned =
+            t < length / 2
+              ? { x: r.center.x + p.x, z: r.center.z + p.z }
+              : { x: dest.center.x + p.x - c.x * length, z: dest.center.z + p.z - c.z * length }
+          assert(dist(f.pilot, aligned) < 0.0001, label)
+        }
+        if (t >= end) {
+          assert.equal(f.weight, 0, label)
+          assert(dist(f.pilot, worldPoint(dest, position(t - length, 0.66))) < 0.0001, label)
+          break
+        }
+        const across = f.flat(t, -0.58)
+        assert(dist(f.project(worldPoint(r, position(t, -0.58))), across) < 0.0001, label)
+        if (other) {
+          const opposing = worldPoint(dest, position(t - length, -0.58))
+          assert(dist(f.project(opposing), across) < 0.001, label)
+        }
+        if (t > lead + 13 && t < end - 13) {
+          assert(f.project({ ...r.center, room: r.id }).hidden, label)
+          assert(f.project({ ...dest.center, room: dest.id }).hidden, label)
+        }
+      }
+    }
+  assert.deepEqual({ count, returns, paired }, { count: 327, returns: 72, paired: 110 })
 })

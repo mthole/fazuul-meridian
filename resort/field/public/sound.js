@@ -196,6 +196,7 @@ export function environment(room, avatars, me, eye) {
   if (!own) return
   const listener = own.root.position
   for (const a of avatars.values()) {
+    if (a.obscured) continue
     if (a.rustle) {
       const leaf = a.rustle
       const d = Math.hypot(leaf.x - listener.x, leaf.z - listener.z)

@@ -63,7 +63,7 @@ function dot(x, z, r, color) {
 export function track(S, ms, direction) {
   if (radar.hidden) {
     const pos = worldPoint(S.room, S.pos)
-    needle.style.transform = 'rotate(' + (S.yaw + (pos.turn || 0)) + 'rad)'
+    needle.style.transform = 'rotate(' + (S.yaw + (S.straight ? 0 : pos.turn || 0)) + 'rad)'
     return
   }
   if (ms - stamp < 48 || !radar.offsetWidth) return
@@ -121,7 +121,7 @@ export function track(S, ms, direction) {
   }
   ctx.save()
   ctx.translate(84, 84)
-  ctx.rotate(S.yaw + (pos.turn || 0))
+  ctx.rotate(S.yaw + (S.straight ? 0 : pos.turn || 0))
   ctx.beginPath()
   ctx.moveTo(0, 0)
   ctx.arc(0, 0, 41, -2.17, -0.97)

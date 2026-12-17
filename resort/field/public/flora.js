@@ -9,6 +9,13 @@ import { noise, clamp, ramp, sea, regionAt, regions } from './terrain.js'
 const wind = { value: 0 }
 const foliage = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
 foliage.onBeforeCompile = (shader) => {
+  // At a subpixel leaf edge MSAA may extrapolate the vertex colour
+  // outside its range. Clamp before lighting so fog stays free of specks.
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <color_fragment>',
+    `#include <color_fragment>
+    diffuseColor.rgb=clamp(diffuseColor.rgb,0.,1.);`,
+  )
   shader.uniforms.breeze = wind
   shader.vertexShader =
     'attribute float sway;uniform float breeze;\n' +
@@ -19,7 +26,7 @@ foliage.onBeforeCompile = (shader) => {
  transformed.xz+=vec2(1.,.431)*sway*(air+.13*sin(position.z*2.721+breeze*2.113));`,
     )
 }
-const palette = {
+export const palette = {
   wall: [0x165b50, 0x247b4c, 0x50a24d, 0xa9c854, 0xff953b, 0x624432],
   rust: [0x335d45, 0x749337, 0xb35726, 0xf8bb4e, 0xff742e, 0x693729],
   crown: [0x123c3f, 0x126b5c, 0x389664, 0x89cd4e, 0x6cfee0, 0x463c2b],
@@ -39,7 +46,7 @@ function rgb(c) {
   }
   return colorCache.get(c)
 }
-class Stand {
+export class Stand {
   p = []
   c = []
   faces = []
@@ -412,15 +419,15 @@ function breaksInCanopy(x, z) {
   }
   return false
 }
-const meters = 32
+export const meters = 32
 // Only the low, flexible plants participate. The mesh stays batched, and
 // the small section being bent is restored exactly after the recoil.
-function sprig(s, first, x, y, z) {
+export function sprig(s, first, x, y, z) {
   let reach = 0
   for (let i = first; i < s.p.length; i += 3) reach = Math.max(reach, Math.hypot(s.p[i] - x, s.p[i + 2] - z))
   if (reach > 0.13) s.sprigs.push({ first, last: s.p.length, x, y, z, r: reach + 0.37 })
 }
-function verge(s, x, y, z, p, rng, thick = false) {
+export function verge(s, x, y, z, p, rng, thick = false) {
   const a = rng() * tau,
     size = thick ? 0.73 + rng() * 0.54 : 0.49 + rng() * 0.48
   for (let i = 0; i < 8; i++) {
@@ -440,14 +447,23 @@ function verge(s, x, y, z, p, rng, thick = false) {
     )
   }
 }
-const tileKey = (a, b) => (a + 75) * 1024 + (b + 75) * 3
-function brushwood() {
+export const tileKey = (a, b) => (a + 75) * 1024 + (b + 75) * 3
+export function brushwood() {
   const moving = new Set()
-  function touch(t, a, tiles, reduced) {
-    const { x, z } = a.root.position,
+  function touch(t, a, tiles, reduced, path) {
+    let { x, z } = a.root.position,
       { dx, dz } = a
+    if (path) {
+      const p = path.local(x, z),
+        { c } = path
+      x = p.right
+      z = -p.along
+      const right = c.x * dz - c.z * dx
+      dz = -c.x * dx - c.z * dz
+      dx = right
+    }
     const travel = Math.hypot(dx, dz)
-    if (a.ghost || travel < 0.012 || a.run < 0.15) return
+    if (a.ghost || a.obscured || travel < 0.012 || a.run < 0.15) return
     const ux = dx / travel,
       uz = dz / travel
     // Sweep the last step so even a fast pilot between two frames can
@@ -468,11 +484,13 @@ function brushwood() {
             sign = Math.sign(across)
           plant.until = t + 0.93
           if (!(a.nextBrush > t)) {
-            a.rustle = { x: plant.x, z: plant.z, size: reach }
+            a.rustle = path
+              ? { ...path.flat(-plant.z, plant.x), size: reach }
+              : { x: plant.x, z: plant.z, size: reach }
             a.nextBrush = t + 0.32
           }
           if (reduced) continue
-          const position = mesh.geometry.attributes.position
+          const position = plant.position ?? mesh.geometry.attributes.position
           const rest = position.array.slice(plant.first, plant.last)
           const angle = sign * Math.min(1.26, Math.abs(across) * 1.62)
           const c = Math.cos(angle),
@@ -489,11 +507,11 @@ function brushwood() {
         }
       }
   }
-  return (t, tiles, players, x, z, reduced) => {
+  return (t, tiles, players, x, z, reduced, path) => {
     if (players)
       for (const a of players.values()) {
         const p = a.root.position
-        if ((p.x - x) ** 2 + (p.z - z) ** 2 < 17 * 17) touch(t, a, tiles, reduced)
+        if ((p.x - x) ** 2 + (p.z - z) ** 2 < 17 * 17) touch(t, a, tiles, reduced, path)
       }
     for (const pulse of moving) {
       const { plant, position, rest, start, u, v, strength } = pulse

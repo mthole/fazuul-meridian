@@ -646,6 +646,41 @@
   margin: 2px 0 0;
 }
 
+.crossings > div {
+  display: flex;
+  width: 100%;
+  margin: 4px 0;
+  border-radius: 11px;
+  background: #091f29;
+}
+.crossings label {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.crossings span {
+  width: 100%;
+  border-radius: 10px;
+  padding: 11px 2px;
+  text-align: center;
+  font-weight: 700;
+}
+.crossings input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.crossings input:checked + span {
+  color: #112e37;
+  background: var(--aqua);
+}
+.crossings input:focus-visible + span {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
 /* A reading view for a private thought. The round space in this dialog is
    transparent. The original 3D miniature is projected into that space. */
 dialog[data-page='thought'] {

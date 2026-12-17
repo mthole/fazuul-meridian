@@ -21,7 +21,7 @@ export function mouseOptions() {
     '<label><input type="checkbox" id="clickWalk"' +
     (clickToWalk ? ' checked' : '') +
     '>Click paths to walk</label>' +
-    '<p>Hold both buttons to walk. Steer around bends with the mouse. Release either to stop. Choose Follow trail for automatic turns.</p></fieldset>'
+    '<p>Hold both buttons to walk and move the mouse to steer. Release either button to stop.</p></fieldset>'
   )
 }
 export function bindMouseOptions(panel) {
