@@ -962,6 +962,7 @@ export function works(p, moving, r, rand, live) {
       bubbleRoom(p, moving, r, rand, live)
       break
     case 338: {
+      port(p, 0, 5.76, 0, 'loss')
       for (let i = 0; i < 3; i++) {
         ring(p, i === 2 ? '#ceff9b' : brass, 0, 6.07 - i * 0.316, 0, 3.66 - i * 0.853, 0.137, true)
         halo(p, 0, 6 - i * 0.316, 0, '#b5fead', 10, 5, 0.63)

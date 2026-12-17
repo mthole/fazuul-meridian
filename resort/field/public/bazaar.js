@@ -487,6 +487,7 @@ function wind(p, moving, live) {
     rod(horn, brass, [0, 0.31, 0], [0, 0.71, 0.84], 0.097, 0.462)
     rod(horn, ink, [0, 0.69, 0.81], [0, 0.724, 0.884], 0.42, 0.476)
     orb(horn, ion, 0, 0.74, 0.83, 0.165)
+    if (i === 1) port(horn, 0, 0.74, 0.93, 'recital')
   }
   for (let i = 0; i < 4; i++) {
     const ribbon = group(moving)

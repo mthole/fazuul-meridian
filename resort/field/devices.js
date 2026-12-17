@@ -1,6 +1,6 @@
 import { outcome, publicEffect } from './outcomes.js'
 import { randomInt } from 'node:crypto'
-import { items, label, rooms, scenes } from './catalog.js'
+import { items, label, rooms, scenes, statues } from './catalog.js'
 
 const generators = new Map([
   [5, 2],
@@ -70,12 +70,12 @@ export function advanceHeld(g, p) {
     delete d.timers[k]
     if (!d.bag.includes(k)) continue
     if (k === 62) {
-      g.remove(p, d.bag.indexOf(62))
+      g.lose(p, d.bag.indexOf(62), 'cloak')
       g.touch(d.room)
       g.tell(p, 'The light bends back. The three arms vanish with a crack.')
     } else if (k === 49) {
       const i = d.bag.findIndex((v) => v !== 49 && v !== 116 && v !== 117)
-      if (i >= 0) g.tell(p, 'The pale field swallows your ' + label(g.remove(p, i)) + '.')
+      if (i >= 0) g.tell(p, 'The pale field swallows your ' + label(g.lose(p, i, 'wongum')) + '.')
     }
   }
 }
@@ -88,7 +88,22 @@ const images = new Map([
   [56, 'hunter'],
   [64, 'statues'],
 ])
+// Bind the recording or model to the actual passage that was drawn. This
+// also lets an old notebook replay an earned clue without a new command.
 const echoes = ['particles', 'galaxies', 'dancers', 'stars']
+const spoken = new Map([
+  [scenes[1350], 'oracle'],
+  ...[104, 109, 113, 116].map((room, i) => [statues[room], 'stone' + (i + 1)]),
+  ...voices.map((text, i) => [text, 'echo' + i]),
+])
+export const voiceFor = (text) => spoken.get(text)
+export const dreamFor = (text) => (text === scenes[465] ? 'port' : echoes[dreams.indexOf(text)])
+export function replayNote(n) {
+  const voice = voiceFor(n.text)
+  if (voice) return { ...n, voice }
+  const vision = dreamFor(n.text)
+  return vision ? { ...n, vision } : n
+}
 export function activate(g, p, verb, i, target = '') {
   const id = p.d.room,
     k = p.d.bag[i]
@@ -100,7 +115,7 @@ export function activate(g, p, verb, i, target = '') {
   }
   const result = useDevice(g, p, verb, i, target, props)
   if (verb === 'think' && !props.bad) {
-    if (k === 50) props.vision = echoes[dreams.indexOf(result)]
+    if (k === 50) props.vision = dreamFor(result)
     else if (k === 58) props.vision = target ? 'contact' : 'haze'
     else props.vision = images.get(k)
   }

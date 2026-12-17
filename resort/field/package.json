@@ -28,6 +28,7 @@
     "interface": "node test/interface.js",
     "audio": "node test/audio.js",
     "visions": "node test/visions.js",
+    "experiences": "node test/experiences.js",
     "motion": "node test/motion.js",
     "reel": "node test/reel.js",
     "atlas": "node test/survey.js --atlas",

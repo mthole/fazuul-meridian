@@ -1,4 +1,5 @@
 import { instrument } from './mechanisms.js'
+import { recital } from './speech.js'
 import * as T from './three.js'
 import { group, destroy, pose } from './forms.js'
 import { animate, duration, envelope, handwork } from './acting.js'
@@ -48,6 +49,13 @@ export function performanceStage(world, players, eye, motion, score) {
           message.departing = { color: a.color, zleen: a.zleen, angle: a.root.rotation.y }
       }
     }
+    // A room can keep speaking while a guest picks something up. Giving
+    // the recording its own track also keeps it independent of a hum pose.
+    if (message.what === 'loss' && message.cause === 'beam') message.site = true
+    if (message.voice) {
+      const vocal = recital(message.voice)
+      if (vocal) queue({ room: message.room, what: 'recital', site: true, vocal })
+    }
     if (pending.length >= 24) pending.shift()
     pending.push(message)
   }
@@ -76,27 +84,44 @@ export function performanceStage(world, players, eye, motion, score) {
       if (
         (m.viewer && !showing(m)) ||
         (task.source && task.source !== sourceFor(m)) ||
-        room.id !== m.room ||
+        (room.id !== m.room && !(m.what === 'loss' && m.id === state.id)) ||
         (task.reading ? state.thought !== m : t >= task.until) ||
         (m.id && !players.has(m.id) && m.what !== 'depart')
       )
         clear(key)
     }
+    let waiting = 0
     for (const m of pending) {
-      if (m.room !== room.id) continue
+      const loss = m.what === 'loss'
+      if (m.room !== room.id && !(loss && m.id === state.id)) continue
       if (m.viewer && !showing(m)) continue
       const source = m.what === 'inspect' && m.i != null ? sourceFor(m) : null
       if (m.what === 'inspect' && m.i != null && !source) continue
       if (m.vision && m.id !== state.id) delete m.vision
-      if (m.id === state.id && state.thought && m !== state.thought) continue
+      if (m.id === state.id && state.thought && m !== state.thought && !loss) continue
+      if (m.vision && m.what !== 'think' && m !== state.thought) continue
       const player = players.get(m.id)
+      // Entry detectors can fire before the next visitor list, especially
+      // when a cloak expires on that step. Wait for this pilot in this room.
+      // Never put their effect on the observer or a distant passerby.
+      if (loss && m.id !== state.id) {
+        if (m.waitUntil != null && t >= m.waitUntil) continue
+        if (!player || player.p?.afar) {
+          m.waitUntil ??= t + 1.5
+          pending[waiting++] = m
+          continue
+        }
+      }
       if (!player && m.id && m.what !== 'depart') continue
-      const key =
-        m.what === 'depart'
-          ? 'out' + m.id
-          : m.what === 'drop' && m.room === 307
-            ? 'drop' + m.id
-            : m.id || 'site'
+      const key = loss
+        ? Symbol('loss')
+        : m.vocal
+          ? 'recital'
+          : m.what === 'depart'
+            ? 'out' + m.id
+            : m.what === 'drop' && m.room === 307
+              ? 'drop' + m.id
+              : m.id || 'site'
       if (tracks.has(key)) clear(key)
       if (tracks.size >= 20) clear([...tracks.keys()].find((id) => id !== state.id))
       const root = group(world)
@@ -118,7 +143,7 @@ export function performanceStage(world, players, eye, motion, score) {
         newSound: !m.resumed,
         reading: m === state.thought && !!m.vision,
         side: m.vision || m.outcome ? clearSide(m.id) : undefined,
-        start: m.resumed ? t - 0.58 * length : t,
+        start: m.resumed ? t - (m.what === 'think' ? 0.58 * length : 18) : t,
         until: t + (m.outcome?.end ?? length),
         length,
         p: 0,
@@ -126,14 +151,14 @@ export function performanceStage(world, players, eye, motion, score) {
       }
       tracks.set(key, task)
     }
-    pending.length = 0
+    pending.length = waiting
     for (const task of tracks.values()) {
       const { m } = task
       const phase = Math.max(0, (t - task.start) / task.length)
       // Let the pose settle into a slow idle while the thinker is reading.
       // Keep the original task alive so the cue and entrance play only once.
       task.p =
-        task.reading && phase > 0.58
+        task.reading && m.what === 'think' && phase > 0.58
           ? 0.58 + (motion.matches ? 0 : 0.041 * Math.sin((phase - 0.58) * 3.1))
           : Math.min(1, phase)
       if (m.site) {
@@ -174,7 +199,7 @@ export function performanceStage(world, players, eye, motion, score) {
       other = receivers.get(id)
     const task = main ?? other
     let desired = heading
-    if (task) {
+    if (task && task.m.what !== 'recall' && task.p < 1) {
       const { m, p, site, floor } = task
       const v = main ? m.what : m.what === 'whisper' ? 'listen' : 'receive'
       const target =
@@ -253,6 +278,7 @@ export function performanceStage(world, players, eye, motion, score) {
         eye,
         origin,
         site,
+        anchor: task.control?.part,
         floor,
         source: task.source?.q,
         landings,

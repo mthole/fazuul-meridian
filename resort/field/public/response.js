@@ -67,3 +67,68 @@ export function respond(m, self) {
   else if (m.out != null && m.i == null) slot(m.out, 622)
   else if (v === 'press' || v === 'kick' || v === 'read' || v === 'think' || v === 'aim') slot(m.k, 326)
 }
+
+// Measure before inventory() compacts the pack. Outline the old position,
+// leaving its new occupant both visible and usable. Keep the name and
+// thumbnail in the same layout as the action prompt so they can't collide.
+export function lostSlots(losses, catalog, thumbnail) {
+  const pack = document.querySelector('#pack')
+  const intro = document.querySelector('#intro')
+  const frames = losses.map(({ slot }) => pack.children[slot]?.getBoundingClientRect())
+  const colors = { steam: '#adf7ff', beam: '#cfff86', wongum: '#ddbdff', cloak: '#ffdc86' }
+  for (const [i, { slot, k, cause }] of losses.entries()) {
+    const b = frames[i]
+    if (!b?.width || !catalog[k]) continue
+    const ring = document.createElement('div')
+    ring.className = 'slot-flash'
+    ring.style.cssText = `color:${colors[cause]};left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`
+    document.body.append(ring)
+    const tag = document.createElement('div')
+    tag.className = 'slot-loss'
+    tag.dataset.effect = cause
+    tag.dataset.slot = slot + 1
+    tag.style.color = colors[cause]
+    tag.setAttribute('aria-hidden', 'true')
+    const pic = new Image()
+    pic.alt = ''
+    pic.src = thumbnail(k)
+    const number = document.createElement('b')
+    number.textContent = slot + 1
+    const label = document.createElement('span')
+    label.textContent = catalog[k].name
+    tag.append(pic, number, label)
+    intro.before(tag)
+    const ms = 2390 + (losses.length - 1) * 430
+    if (!quiet.matches) {
+      ring.animate([{ transform: 'scale(.92)' }, { transform: 'scale(1.15)', opacity: 0 }], {
+        duration: 644,
+        fill: 'forwards',
+        easing: 'ease-out',
+      })
+      pic.animate(
+        [
+          { transform: 'scale(1.12)', offset: 0.29 },
+          {
+            transform:
+              cause === 'steam'
+                ? 'translateY(-38%) scale(1.12)'
+                : cause === 'wongum'
+                  ? 'rotate(58deg) scale(.06)'
+                  : cause === 'beam'
+                    ? 'scaleY(.06)'
+                    : 'scale(1.24)',
+            filter: 'brightness(2.1) blur(2px)',
+            opacity: 0,
+          },
+        ],
+        { duration: ms * 0.74, fill: 'forwards', easing: 'ease-in' },
+      )
+    }
+    tag.animate(
+      [{ opacity: 0 }, { opacity: 1, offset: 0.07 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }],
+      { duration: ms, fill: 'forwards' },
+    )
+    setTimeout(() => ring.remove(), 700)
+    setTimeout(() => tag.remove(), ms + 60)
+  }
+}

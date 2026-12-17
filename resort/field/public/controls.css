@@ -91,6 +91,35 @@
   background: radial-gradient(ellipse at top, #89603d42, transparent), #14272e;
   text-wrap: pretty;
 }
+#panel .inscription.verse {
+  font-size: clamp(16px, 1.42vw, 19px);
+  line-height: 1.52;
+  margin: 6px 0 12px;
+  padding: 14px 17px;
+  border-color: #f2cd8647;
+  text-wrap: pretty;
+}
+#panel .verse em {
+  display: block;
+  font-style: normal;
+  color: #f7e4bd;
+}
+#panel .verse em.sounding {
+  color: #9efde5;
+  text-shadow: 0 0 14px #40dbae5e;
+}
+#panel .verse + .row {
+  margin-bottom: 6px;
+  gap: 6px;
+}
+#panel .verse + .row button {
+  padding: 0 12px;
+  min-height: 44px;
+}
+#panel .verse + .row .recall {
+  color: var(--aqua);
+  background: #173845;
+}
 #panel .inscription small {
   color: var(--amber);
   display: block;
@@ -768,6 +797,51 @@ dialog[data-page='thought'] #panel {
   color: var(--amber);
   flex: none;
 }
+#panel #thoughtReplay {
+  margin-inline-start: auto;
+  padding: 0;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: #634d832e;
+  color: #ebceff;
+}
+#panel #thoughtReplay:hover {
+  background: #60477c7a;
+}
+#panel #thoughtText .taste {
+  display: block;
+  color: #a7ebeb;
+  font-size: 0.91em;
+  margin-bottom: 0.65em;
+}
+#panel .inscribed .recall {
+  background: #142933;
+  border-color: #52918680;
+  border-radius: 24px;
+  font-size: 14px;
+  color: var(--aqua);
+  padding: 0 16px;
+  min-height: 42px;
+}
+#panel .inscribed .recall:hover,
+#panel .inscribed .recall[data-playing] {
+  background: #25444a;
+}
+@media (max-width: 360px), (max-height: 400px) {
+  #thoughtCard #panelTitle {
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    gap: 4px;
+  }
+  #thoughtCard .thought-heading {
+    gap: 3px;
+  }
+  #thoughtCard #panelTitle svg {
+    display: none;
+  }
+}
 #panel #thoughtDone {
   color: var(--paper);
   min-height: 44px;
@@ -800,6 +874,52 @@ dialog[data-page='thought'] #panel {
   -webkit-user-select: text;
   scroll-padding: 10px;
 }
+/* A low-contrast fade and a chevron only while there is more to read.
+   The cue doesn't consume scroll space or cover the last line. */
+#thoughtCard.above-text #thoughtText {
+  --start: #0002, black 1.05em;
+}
+#thoughtCard.more-text #thoughtText {
+  --end: black calc(100% - 1.28em), #0002;
+}
+#thoughtCard:is(.above-text, .more-text) #thoughtText {
+  mask-image: linear-gradient(var(--start, black 0%), var(--end, black 100%));
+}
+#thoughtCard.more-text::after {
+  content: '';
+  position: absolute;
+  bottom: 11px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--aqua);
+  border-bottom: 2px solid var(--aqua);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+@media (min-width: 760px) and (min-height: 541px) and (orientation: landscape) {
+  dialog[data-page='thought'][data-memory] {
+    --dock-edge: max(24px, 4vw, calc(50vw - 593px));
+    --disc: min(34dvh, 306px, 32vw);
+    width: min(46vw, 560px);
+  }
+  dialog[data-memory] #panel #thoughtText {
+    font-size: clamp(16px, min(1.46vw, 2.18dvh), 19px);
+  }
+  dialog[data-page='thought'][data-memory='platform'] {
+    --disc: min(41dvh, 392px, 35vw);
+    width: min(47vw, 606px);
+  }
+  dialog[data-memory='platform'] #panel #thoughtText {
+    font-size: clamp(16px, min(1.4vw, 2.04dvh), 19px);
+    line-height: 1.43;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #thoughtCard {
+    animation: none;
+  }
+}
 #thoughtText:focus-visible {
   outline: 2px solid var(--aqua);
   outline-offset: 3px;
@@ -810,6 +930,9 @@ dialog[data-page='thought'] #panel {
     --disc: min(48vw, 34dvh, 310px);
     width: calc(100vw - var(--left) - var(--right));
     margin: auto var(--right) auto var(--left);
+  }
+  dialog[data-page='thought'][data-memory='platform'] {
+    --disc: min(59vw, 35dvh, 340px);
   }
   #thoughtOrb {
     align-self: flex-end;

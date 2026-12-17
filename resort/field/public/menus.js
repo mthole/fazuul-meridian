@@ -1,4 +1,5 @@
-import { song } from './sound.js'
+import { song, replayVoice } from './sound.js'
+import { spokenWords } from './speech.js'
 import { tracks } from './soundtrack.js'
 import { mouseOptions, bindMouseOptions } from './look.js'
 import { instrument, toolStrip, keypad, dial, formatCoordinate } from './controls.js'
@@ -101,6 +102,7 @@ export function menus({
   touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0,
   sample = () => {},
   preview = () => {},
+  recall,
   navigate,
 }) {
   const panel = $('#panel'),
@@ -118,6 +120,21 @@ export function menus({
     shownRoom,
     tab = 'notes'
   const trail = []
+  let playing, heard
+  const readingSize = new ResizeObserver((entries) => {
+    for (const { target } of entries) scrollHint(target)
+  })
+  function scrollHint(el) {
+    if (!el?.isConnected) return
+    el.parentElement.classList.toggle('above-text', el.scrollTop > 3)
+    el.parentElement.classList.toggle('more-text', el.scrollHeight > el.scrollTop + el.clientHeight + 3)
+  }
+  const replayButton = (n) =>
+    n.voice
+      ? btn('replay', 'Replay voice', n.voice, 'recall')
+      : n.vision
+        ? btn('replay', 'Replay vision', n.vision, 'recall')
+        : ''
   function back() {
     const last = trail.pop()
     if (!last) return dlg.close()
@@ -201,6 +218,10 @@ export function menus({
   }
   function open(page, payload, refresh = false, replace = false) {
     if (!S.room || !S.pack) return
+    if (!refresh && !replace) heard = null
+    if (!refresh || page !== view) playing?.()
+    const lastVerse = refresh && view === 'site' && panel.querySelector('[data-verse]')
+    readingSize.disconnect()
     const room = S.room,
       pack = S.pack,
       bag = pack.bag,
@@ -238,7 +259,12 @@ export function menus({
     arg = payload
     if (page === 'thought') {
       trail.length = 0
+      const source = payload.thought?.source
+      const title =
+        { platform: 'Spaceport', freenish: 'Freenish', echo: 'An echo' }[source] ?? name(payload.thought)
       dlg.dataset.page = page
+      if (source) dlg.dataset.memory = source
+      else delete dlg.dataset.memory
       dlg.dataset.subject = 'thought'
       delete dlg.dataset.target
       dlg.classList.remove('wide')
@@ -247,19 +273,28 @@ export function menus({
         '<div id="thoughtOrb" aria-hidden="true"></div>' +
         '<section id="thoughtCard"><div class="thought-heading">' +
         '<h2 id="panelTitle"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 12 20 12Q11 13 10 22Q9 13 0 12Q9 11 10 2M20 0Q20 4 24 5Q20 5 20 10Q19 5 15 5Q19 4 20 0"/></svg>' +
-        esc(name(payload.thought)) +
+        esc(title) +
         '</h2>' +
+        (source
+          ? '<button type="button" aria-label="Replay vision" title="Replay vision" id="thoughtReplay"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></svg></button>'
+          : '') +
         '<button type="button" id="thoughtDone" autofocus>Dismiss<span aria-hidden="true">×</span></button></div>' +
         '<p tabindex="0" id="thoughtText">' +
+        (payload.thought?.intro ? '<span class="taste">' + esc(payload.thought.intro) + '</span>' : '') +
         esc(payload.text) +
         '</p></section>'
       $('#thoughtDone').onclick = () => dlg.close()
+      if (source) $('#thoughtReplay').onclick = () => recall()
       if (!dlg.open) dlg.showModal()
+      const reading = $('#thoughtText')
+      reading.onscroll = () => scrollHint(reading)
+      readingSize.observe(reading)
       $('#thoughtDone').focus({ preventScroll: true })
       dlg.scrollTop = 0
       return
     }
     dlg.removeAttribute('aria-describedby')
+    dlg.removeAttribute('data-memory')
     delete dlg.dataset.side
     let h = '',
       body = '',
@@ -555,10 +590,28 @@ export function menus({
             : card('Tracing the inscription…')
           body += row(btn('notebook', 'Open notebook'))
         } else {
-          body += instrument(room, pack, { esc, btn, row, commands })
+          const statue = room.site[1] === 'statue'
+          const line = heard?.room === room.id ? heard : statue ? discovered : null
+          if (line?.voice) {
+            if (statue) h = 'Stone voice'
+            const verse = spokenWords(line.voice, line.text)
+              .split('\n')
+              .map((s) => '<em>' + esc(s) + '</em>')
+              .join('')
+            body +=
+              '<section role="status" class="inscription verse" data-verse="' +
+              esc(line.voice) +
+              '">' +
+              verse +
+              '</section>'
+            const controls = statue
+              ? [btn('repeat', pack.humming ? 'Stop humming' : 'Hum', 'hum'), btn('input', 'Speak', 'chat')]
+              : room.id === 303
+                ? [btn('repeat', 'Listen for another', 'listen')]
+                : []
+            body += row(replayButton(line), ...controls)
+          } else body += instrument(room, pack, { esc, btn, row, commands })
           if ([77, 193, 238, 303].includes(room.id) && !refresh && !replace) cmd(room.site[1])
-          if (room.site[1] === 'statue' && discovered?.title.startsWith('Stone voice'))
-            body += '<div class="inscription">' + lab(discovered.title) + esc(discovered.text) + '</div>'
         }
         if (((room.id === 238 && !room.device.stage) || room.id === 299) && bag.length)
           body += row(btn('apply', 'Aim a tool'))
@@ -882,7 +935,7 @@ export function menus({
           para(
             touch
               ? 'Drag to look around. Push the stick to walk. Push it to the edge to run. Tap the camera beside the speaker to switch views.'
-              : 'Walk with WASD or the arrow keys. Hold Shift to run. Turn with Q and R. Scroll to zoom.',
+              : 'Walk with WASD or the arrow keys. Hold Shift to run. Turn left with Q and right with E. Scroll to zoom.',
           ) +
           para(
             touch
@@ -892,7 +945,7 @@ export function menus({
           para(
             touch
               ? 'Tap the place name to see nearby objects and people. In the jungle, watch for landmarks.'
-              : 'Click the place name to look around. E uses what’s close. V changes your view. In the jungle, watch for landmarks.',
+              : 'Click the place name to look around. Press F or Space for the nearby action. V changes your view. In the jungle, watch for landmarks.',
           ) +
           '</details>' +
           '<details><summary>Use objects</summary>' +
@@ -970,6 +1023,20 @@ export function menus({
       '<div role="status" class="feedback">' +
       esc(msg) +
       '</div>'
+    // A room update can arrive halfway through a line. Keep the nodes
+    // tied to playback so highlighting and the Stop button stay in sync.
+    if (lastVerse) {
+      const next = panel.querySelector('[data-verse]')
+      if (next?.dataset.verse === lastVerse.dataset.verse) next.replaceWith(lastVerse)
+    }
+    if (playing) {
+      const current = playing.button
+      const next = [...panel.querySelectorAll('[data-op=replay]')].find(
+        (button) => button.dataset.arg === current.dataset.arg,
+      )
+      if (next) next.replaceWith(current)
+      else playing()
+    }
     if (focused?.op) {
       const restore = [...panel.querySelectorAll('[data-op]')].find(
         (b) => b.dataset.op === focused.op && b.dataset.arg === focused.arg,
@@ -1052,6 +1119,7 @@ export function menus({
           '<section class="card inscribed">' +
           lab(n.title + (wilderness(n.room) ? '' : ' · ' + idText(n.room))) +
           para(n.text) +
+          replayButton(n) +
           '</section>',
       )
       .join('')
@@ -1086,6 +1154,32 @@ export function menus({
     const op = el.dataset.op,
       a = el.dataset.arg,
       slot = '#' + (activeSlot + 1)
+    if (op === 'replay') {
+      const note = S.pack.notes.find((n) => n.voice === a || n.vision === a)
+      if (!note) return
+      const stop = playing
+      stop?.()
+      if (note.vision) return recall(note)
+      if (stop?.button === el) return
+      const end = () => {
+        el.textContent = 'Replay voice'
+        delete el.dataset.playing
+        if (playing?.button === el) playing = null
+      }
+      const cancel = replayVoice(note.voice, end)
+      if (cancel) {
+        playing = cancel
+        playing.button = el
+        el.textContent = 'Stop voice'
+        el.dataset.playing = 'true'
+      } else {
+        el.textContent = 'Sound off'
+        setTimeout(() => {
+          if (!el.dataset.playing) end()
+        }, 1700)
+      }
+      return
+    }
     if (op === 'cancel') return back()
     if (op === 'tab') {
       tab = a
@@ -1225,6 +1319,10 @@ export function menus({
     steps,
     dismiss() {
       if (!dlg.open) {
+        playing?.()
+        heard = null
+        readingSize.disconnect()
+        dlg.removeAttribute('data-memory')
         if (view === 'thought') panel.replaceChildren()
         view = null
         trail.length = 0
@@ -1235,6 +1333,13 @@ export function menus({
     },
     feedback(m) {
       if (!dlg.open) return
+      if (view === 'site' && m.voice) {
+        heard = { ...m, room: S.room.id }
+        if ($('.feedback')) $('.feedback').textContent = ''
+        open('site', null, true)
+        dlg.scrollTop = 0
+        return
+      }
       if (view === 'history') {
         const el = $('.log')
         el.insertAdjacentHTML('beforeend', logLine(m))

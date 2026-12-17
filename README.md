@@ -16,13 +16,15 @@ npm run field
 
 Open [the spaceport](http://127.0.0.1:4210). This guest server binds to loopback and stores its world in `resort/field/meridian.sqlite`. It is for local play. Keep it private. The host below provides a separate world, accounts and access controls.
 
-Walk west through the circular gate. On a computer, hold **W** to walk. **Left-drag** to look around without changing course. Release while walking to ease the camera back. While standing, the view stays where you leave it. **Right-drag** to turn your pilot toward the view. Hold **both mouse buttons** to walk and steer. Release either to stop mouse walking. Click objects, machines or travelers to interact, or press E for the nearby action. To walk by clicking a path, turn on **Help → Mouse look → Click paths to walk**. On a phone, use the left stick, drag to look or tap a path to walk. The compass works on both. Tap the player count for profile settings.
+Walk west through the circular gate. On a computer, hold **W** to walk. **Left-drag** to look around without changing course. Release while walking to ease the camera back. While standing, the view stays where you leave it. **Right-drag** to turn your pilot toward the view. Hold **both mouse buttons** to walk and steer. Release either to stop mouse walking. Turn left with **Q** and right with **E** or **R**. Click objects, machines or travelers to interact. Press **F** or **Space** for the nearby action. To walk by clicking a path, turn on **Help → Mouse look → Click paths to walk**. On a phone, use the left stick, drag to look or tap a path to walk. The compass works on both. Tap the player count for profile settings.
 
 Follow the trail through the jungle or steer freely. Forks reconnect, and you can walk back the way you came. Repeated names and a blank map make it easy to get lost. Try remembering a patch of red trees, the sound of rain or the shape of the city wall.
 
 Boots leave short-lived prints in wet earth. Listen for the rustle of nearby pilots brushing past the fronds. The game respects reduced motion and the Effects volume setting.
 
 Audio starts on your first interaction. Tap the speaker to mute. Help (**H**) lets you adjust music and effects or pick one of seven scores. **By location** follows the current region. Jungle tracks alternate over time, so a change in music gives away nothing about your route. The browser remembers these settings.
+
+Visions stay open until you dismiss them. Scroll to read a longer passage. A statue speaks to everyone present, while the orb and the Hall of Voices speak only to the listener. Open the notebook with **G** to replay your recorded clues and visions without taking another turn. If an object vanishes from your pack, watch for its original slot number and a brief outline.
 
 ## Host an invitation-only island
 
@@ -102,6 +104,8 @@ npm run crossings
 npm run underfoot
 npm run lift
 npm run passage
+npm run visions
+npm run experiences
 npm run audio
 ```
 
@@ -109,7 +113,7 @@ The browser tests use Playwright with a local installation of Chrome. Set `WEBKI
 
 The JavaScript client renders the world in Three.js. The Node server runs the rules and sends WebSocket updates. The editable tables under `data/` include spoilers. The maps and messages were transcribed from a user-supplied MajorBBS archive, with earlier reference tables from the published GALFAZ work. The game does not run legacy binaries. The optional historical importer `source-material/read-map.mjs` documents the table format and requires the specific original archive and its extracted files. They are unnecessary to play or modify this release.
 
-The game includes seven scores, ten device performances and eight travel announcements created with ElevenLabs. The recordings play locally with no audio service or API key. No player text is synthesized. The recordings are for use with Fazuul · Meridian only, including forks and modified versions. See the [game audio terms](resort/field/audio/README.md) for the exact scope and how to replace the recordings.
+The game includes seven scores, ten device performances, eight travel announcements and fifteen spoken clues created with ElevenLabs. The recordings play locally with no audio service or API key. No player text is synthesized. The recordings are for use with Fazuul · Meridian only, including forks and modified versions. See the [game audio terms](resort/field/audio/README.md) for the exact scope and how to replace the recordings.
 
 Generate the spaceport film using `npm run trailer` from `resort/alpha`. The script uses the actual game, Chrome and FFmpeg. Supply a fresh output directory as an argument to record another take.
 

@@ -25,6 +25,8 @@ import { boarding, landingSound } from './passage.js'
 import { lookIn, lookOut, liftButtons } from './lift.js'
 import { ride, sync, pick, district, rebuild, draw, flash, bubble, thumbnail, inspect } from './view.js'
 import { armSound, playCue, music, tune } from './sound.js'
+import { spokenWords } from './speech.js'
+import { lostSlots } from './response.js'
 import { menus } from './menus.js'
 
 const $ = (s) => document.querySelector(s),
@@ -91,6 +93,12 @@ let ws,
 const hosted = location.pathname === '/play'
 let key = hosted ? undefined : sessionStorage.meridian || localStorage.meridian
 let previous
+// Keep R as a secondary binding for returning pilots. Each turn direction
+// counts once, even when both keys for the same direction are held.
+const rightTurn = ['e', 'r']
+const turns = ['q', ...rightTurn]
+const steeringKeys = ['a', 's', 'd', 'w', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ...turns]
+const interactKey = 'f'
 const keys = new Set(),
   history = []
 let cursor = 0
@@ -119,7 +127,7 @@ const clippedLines = new ResizeObserver((entries) => {
     for (const [target, clipped] of measured) target.parentElement?.classList.toggle('clipped', clipped)
   })
 })
-function log(text, kind = 'info', from, quiet = false) {
+function log(text, kind = 'info', from, quiet = false, voice) {
   const entry = { text, kind, from }
   S.log.push(entry)
   if (S.log.length > 120) S.log.shift()
@@ -131,9 +139,13 @@ function log(text, kind = 'info', from, quiet = false) {
     b.textContent = from + ' '
     copy.append(b)
   }
-  copy.append(document.createTextNode(text))
+  // The notebook and History keep the full stage directions. A voice in
+  // the world gets a compact, legible transcript of the actual words.
+  const spoken = voice ? spokenWords(voice, text) : text
+  copy.append(document.createTextNode(spoken))
   line.append(copy)
   line.className = kind
+  if (voice) line.classList.add('recited')
   line.entry = entry
   if (kind === 'discovery' && text.length > 130) line.classList.add('passage')
   const list = $('#transcript')
@@ -151,7 +163,7 @@ function log(text, kind = 'info', from, quiet = false) {
     () => {
       if (line.isConnected) remove(line)
     },
-    kind === 'discovery' ? 12500 : kind === 'chat' || kind === 'private' ? 9000 : 5600,
+    voice ? 18500 : kind === 'discovery' ? 12500 : kind === 'chat' || kind === 'private' ? 9000 : 5600,
   )
 }
 function terminal(text) {
@@ -179,6 +191,15 @@ const ui = menus({
   inspect,
   tune,
   sample: (what = 'ready') => playCue(what),
+  recall: (note) => {
+    // Replaying a memory stays entirely on this device. No new turn,
+    // discovery, public gesture or machine activation.
+    const vision = note?.vision ?? S.thought?.vision
+    if (!vision) return
+    if (note) readVision({ thought: { source: vision === 'port' ? 'platform' : 'echo' }, text: note.text })
+    S.thought = { room: S.room.id, id: S.id, what: 'recall', vision }
+    flash(S.thought)
+  },
   preview: (what, props) => flash({ room: S.room.id, id: S.id, what, ...props }),
   navigate: (target, start) => {
     walking = null
@@ -192,6 +213,14 @@ const ui = menus({
   close: () => dlg.close(),
 })
 const clearDrag = directManipulation({ pack: $('#pack'), ui, S, pick, toast })
+function readVision(line) {
+  walking = null
+  clearDrag()
+  resetControls()
+  if (!$('#prompt').hidden) promptVisible(false)
+  S.reading = line
+  ui.open('thought', line)
+}
 function inventory() {
   const bag = S.pack.bag,
     key = bag.join()
@@ -366,7 +395,7 @@ function receive(m) {
     // passenger is reading. Bookmark the private thought across the ride.
     const reading =
       dlg.open && dlg.dataset.page === 'thought' && S.thought
-        ? { fx: S.thought, text: $('#thoughtText').textContent, scroll: $('#thoughtText').scrollTop }
+        ? { fx: S.thought, line: S.reading, scroll: $('#thoughtText').scrollTop }
         : null
     walking = null
     resetControls()
@@ -418,8 +447,8 @@ function finishTrip(discard = false) {
     else if (previous.reading && !dlg.open) {
       if (crossingTrip) crossingTrip.reading = previous.reading
       else {
-        const { fx, text, scroll } = previous.reading
-        ui.open('thought', { thought: fx.k, text })
+        const { fx, line, scroll } = previous.reading
+        readVision(line)
         $('#thoughtText').scrollTop = scroll
         S.thought = { ...fx, room: S.room.id, resumed: true }
         flash(S.thought)
@@ -520,6 +549,11 @@ function deliver(m) {
       }
       if (!m.riding) S.faceDoor = false
       else if (S.first && m.guide === 'board' && !S.pack?.riding && !S.freeLook) S.faceDoor = true
+      if (m.losses?.length && S.pos && S.id && !document.hidden) {
+        lostSlots(m.losses, catalog, thumbnail)
+        for (const [index, loss] of m.losses.entries())
+          flash({ what: 'loss', room: S.pos.room, id: S.id, index, count: m.losses.length, ...loss })
+      }
       S.pack = m
       boarding(S.room, m)
       inventory()
@@ -599,13 +633,9 @@ function deliver(m) {
         log(m.text, m.kind, m.from, true)
         break
       }
-      if (m.thought != null && catalog[m.thought]) {
+      if (m.thought != null && (catalog[m.thought] || ['freenish', 'platform'].includes(m.thought.source))) {
         log(m.text, m.kind, m.from, true)
-        walking = null
-        clearDrag()
-        resetControls()
-        if (!$('#prompt').hidden) promptVisible(false)
-        ui.open('thought', m)
+        readVision(m)
         break
       }
       log(
@@ -613,6 +643,7 @@ function deliver(m) {
         m.kind,
         m.from,
         dlg.open || /^Welcome back, /.test(m.text) || (m.kind === 'chat' && bubble(m.from, m.text)),
+        m.voice,
       )
       ui.feedback(m)
       break
@@ -682,7 +713,7 @@ $('#close').onclick = () => dlg.close()
 dlg.addEventListener('close', () => {
   if (!dlg.open) {
     inspect(null)
-    S.thought = null
+    S.thought = S.reading = null
   }
   ui.dismiss()
 })
@@ -795,6 +826,7 @@ window.onkeydown = (e) => {
     return
   }
   if (dlg.open && dlg.dataset.page === 'thought') {
+    if (e.target.id === 'thoughtReplay' && e.key !== 'Escape') return
     if (['Escape', 'Enter', ' '].includes(e.key)) {
       e.preventDefault()
       if (!e.repeat) dlg.close()
@@ -821,13 +853,16 @@ window.onkeydown = (e) => {
     return
   const k = e.key.toLowerCase()
   keyboardFocus = k === 'tab'
-  if (
-    ['shift', 'a', 'w', 's', 'd', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'q', 'r'].includes(k)
-  ) {
+  if (k === 'shift' || steeringKeys.includes(k)) {
     e.preventDefault()
-    if (walking && (k === 'q' || k === 'r')) walking.freeLook = true
+    if (walking && turns.includes(k)) walking.freeLook = true
     if (k !== 'shift') S.faceDoor = false
     keys.add(k)
+    return
+  }
+  if (k === interactKey || k === ' ') {
+    e.preventDefault()
+    if (!e.repeat) interact()
     return
   }
   if (e.repeat) return
@@ -848,10 +883,6 @@ window.onkeydown = (e) => {
     return promptVisible(true, 'say')
   }
   if (k === 'v') return cameraMode()
-  if (k === 'e' || k === ' ') {
-    e.preventDefault()
-    return interact()
-  }
   if (/^[1-6]$/.test(k)) {
     if (S.pack?.bag[+k - 1] !== undefined) ui.open('item', +k - 1)
     return
@@ -885,6 +916,7 @@ function interact() {
   if (a.type === 'site') sceneClick({ kind: 'site' })
 }
 $('#interact').onclick = interact
+$('#interact').setAttribute('aria-keyshortcuts', interactKey.toUpperCase() + ' Space')
 let lastRoute
 function hint() {
   const r = S.room,
@@ -957,7 +989,13 @@ function hint() {
   if (desc !== lastAction) {
     const b = $('#interact')
     b.hidden = !desc
-    if (desc) b.innerHTML = '<kbd>E</kbd>' + desc + (a.type === 'go' ? icon('go') : '')
+    if (desc)
+      b.innerHTML =
+        '<kbd aria-hidden="true">' +
+        interactKey.toUpperCase() +
+        '</kbd>' +
+        desc +
+        (a.type === 'go' ? icon('go') : '')
     lastAction = desc
   }
 }
@@ -1016,14 +1054,15 @@ function renderFrame(ms) {
     if (S.pack.guide || S.faceDoor) followLift(dt)
     if (!dlg.open && !leaving && !ride.active && !landing) {
       const down = (...k) => +k.some((t) => keys.has(t))
-      S.heading += (down('r') - down('q')) * dt * 2.295
+      const turn = down(...rightTurn) - down('q')
+      S.heading += turn * dt * 2.295
       const x = joyX + down('d', 'arrowright') - down('a', 'arrowleft'),
         z = joyY + down('s', 'arrowdown') - (look.forward ? 1 : down('w', 'arrowup'))
       const hyp = Math.hypot(x, z)
       if (hyp > 0.07) S.faceDoor = false
       let delta
       if (S.pack.guide) {
-        if (down('q', 'r')) S.freeLook = true
+        if (turn) S.freeLook = true
         if ((hyp > 0.07 || walking) && !S.stoppingGuide) {
           S.stoppingGuide = true
           send({ t: 'cmd', text: 'lift cancel', token: S.token })
@@ -1060,8 +1099,8 @@ function renderFrame(ms) {
         } else if (walking) walking.stuck = 0
         p.x = next.x
         p.z = next.z
-      } else if (S.first && !S.pack.guide) p.angle = pilotAngle()
-      look.follow(dt, !!delta || down('q', 'r'))
+      } else if ((S.first || turn) && !S.pack.guide) p.angle = pilotAngle()
+      look.follow(dt, !!delta || !!turn)
       if (!S.pack.guide && ms - lastSent > 48) {
         const pose = [p.x, p.z, p.angle].join(',')
         if (pose !== lastPose) {
@@ -1078,9 +1117,7 @@ function renderFrame(ms) {
       S.pack.guide ||
       walking ||
       Math.hypot(joyX, joyY) > 0.07 ||
-      ['a', 's', 'd', 'w', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'q', 'r'].some((key) =>
-        keys.has(key),
-      )
+      steeringKeys.some((key) => keys.has(key))
     )
     draw(ms / 1000, dt, S)
     if (!dlg.open) track(S, ms, walking?.from === S.room.id ? walking.d : lastRoute?.next?.[0])

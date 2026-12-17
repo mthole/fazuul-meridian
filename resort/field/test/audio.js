@@ -1,7 +1,7 @@
 // Render the shipped synthesizer via the browser's real audio graph.
 // Headless CI can detect a silent cue without a microphone or sound card.
 import { chromium } from 'playwright'
-import { announcements } from '../public/speech.js'
+import { announcements, recitals } from '../public/speech.js'
 import { recordings } from '../outcomes.js'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -59,14 +59,32 @@ try {
       'haze',
       'statues',
     ]
-    for (const kind of [...list, 'rejected', 'sweep', 'mute', 'busy', ...visions]) {
+    const { recital } = await import('/speech.js')
+    const extra = {
+      steam: { what: 'loss', cause: 'steam' },
+      beam: { what: 'loss', cause: 'beam' },
+      wongum: { what: 'loss', cause: 'wongum' },
+      cloak: { what: 'loss', cause: 'cloak' },
+      stone: { what: 'recital', vocal: recital('stone3') },
+      oracle: { what: 'recital', vocal: recital('oracle') },
+      whispering: { what: 'recital', vocal: recital('echo5') },
+      sip: { what: 'drink', vision: 'particles' },
+      dry: { what: 'drink', bad: true },
+      memory: { what: 'recall', vision: 'dancers' },
+      port: { what: 'stand', vision: 'port' },
+      dismissed: { what: 'stand', vision: 'port' },
+    }
+    for (const kind of [...list, 'rejected', 'sweep', 'mute', 'busy', ...visions, ...Object.keys(extra)]) {
       const vision = visions.includes(kind) ? kind : null
       const rate = 24000,
         what = vision ? 'think' : kind === 'sweep' ? 'give' : kind === 'rejected' ? 'combine' : kind
-      const cue = vision ? { what, vision, k: 50 } : { what, bad: kind === 'rejected' }
+      const cue = extra[kind] ?? (vision ? { what, vision, k: 50 } : { what, bad: kind === 'rejected' })
       const ctx = new OfflineAudioContext(
         2,
-        Math.ceil(Math.max(duration(what, cue) + 1.56, 3.2) * rate),
+        Math.ceil(
+          Math.max(duration(cue.what, cue) + 1.56, extra[kind] ? (cue.vision === 'port' ? 17 : 6) : 3.2) *
+            rate,
+        ),
         rate,
       )
       const bus = ctx.createGain()
@@ -75,7 +93,8 @@ try {
       if (kind === 'busy') {
         for (let i = 0; i < 36; i++) mix.play({ id: i + 1, what: 'press' }, { gain: 0.1 })
       } else {
-        mix.play(cue, kind === 'sweep' ? { pan: -0.85, end: 0.85 } : {})
+        const stop = mix.play(cue, kind === 'sweep' ? { pan: -0.85, end: 0.85 } : {})
+        if (kind === 'dismissed') stop()
         if (kind === 'mute') mix.clear()
       }
       const queued = mix.active
@@ -109,7 +128,7 @@ try {
     return metrics
   })
   for (const [what, m] of Object.entries(results)) {
-    if (what === 'mute') {
+    if (what === 'mute' || what === 'dismissed') {
       assert.equal(m.peak, 0)
       assert.equal(m.queued, 0)
     } else if (what === 'busy') assert.equal(m.queued, 24)
@@ -126,6 +145,8 @@ try {
   assert(Math.abs(press.at - 1.25 * 0.4) < 0.1)
   assert(Math.abs(kick.at - 1.54 * 0.43) < 0.12)
   assert(think.last > 1.2 && clap.last > 1)
+  assert(results.sip.last > 3.3 && results.dry.last < 1.8, 'The empty spring should stop at the last bubbles')
+  assert(results.port.last > 14.5 && results.memory.last > 2.7, 'The timeline stopped when the gesture ended')
   console.log(
     Object.keys(results).length,
     'checks for audible, unclipped actions, contact timing, stereo, overlap and mute',
@@ -165,10 +186,12 @@ try {
       if (energy(1, 1.4, 4.1) < 2 * energy(0, 1.4, 4.1)) throw Error('No voice panning')
       return lengths
     },
-    [...recordings, ...Object.keys(announcements)],
+    [...recordings, ...Object.keys(announcements), ...Object.keys(recitals)],
   )
-  assert.equal(Object.keys(takes).length, 18)
-  console.log('Decoded all 18 local voice clips. Ruckus delay, setup, punchline and panning passed.')
+  assert.equal(Object.keys(takes).length, 33)
+  for (const [clip, seconds] of Object.entries(recitals))
+    assert(Math.abs(takes[clip] - seconds) < 0.09, 'Check the duration of ' + clip)
+  console.log('Decoded all 33 local voice clips. Ruckus delay, setup, punchline and panning passed.')
   const settings = await p.evaluate(async () => {
     const a = await import('/sound.js')
     const events = []

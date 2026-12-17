@@ -5,12 +5,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tracks } from '../public/soundtrack.js'
-import { announcements } from '../public/speech.js'
+import { announcements, recitals } from '../public/speech.js'
 import { recordings } from '../outcomes.js'
 
 export const cues = [
   ...Object.keys(tracks).map((k) => k + '.mp3'),
-  ...[...recordings, ...Object.keys(announcements)].map((k) => 'voice/' + k + '.mp3'),
+  ...[...recordings, ...Object.keys(announcements), ...Object.keys(recitals)].map(
+    (k) => 'voice/' + k + '.mp3',
+  ),
 ].sort()
 
 export function packAudio(readCue) {

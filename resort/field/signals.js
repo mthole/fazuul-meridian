@@ -9,6 +9,8 @@ export function signal(g, actor, what, props = {}) {
     if ((props.local || props.crew?.includes(to)) && to !== actor) continue
     if (what === 'whisper' && to !== actor && to !== peer) continue
     if (!g.visible(to, actor)) continue
+    // Owners see losses with the next pack, after any simultaneous move.
+    if (what === 'loss' && to === actor) continue
     const event = { t: 'fx', room, id: actor.id, what }
     if (peer && peer.d.room === room && g.visible(to, peer)) event.target = peer.id
     if (props.trip) {
@@ -24,6 +26,8 @@ export function signal(g, actor, what, props = {}) {
       }
     }
     if (props.site) event.site = true
+    if (what === 'loss') event.cause = props.cause
+    if (props.voice && to === actor) event.voice = props.voice
     if (props.vision && to === actor) event.vision = props.vision
     if (props.bad && (room !== 302 || to === actor)) event.bad = true
     if (tint.includes(props.tone) && (room !== 302 || to === actor)) event.tone = props.tone
@@ -130,6 +134,8 @@ export function station(g, p, verb, arg, operate) {
       // The departure switch is inside the cage, already in reach.
       site: !(verb === 'lift' && arg === 'go'),
       tone,
+      voice: result?.voice,
+      vision: result?.vision,
       bad,
       out,
       i: prize && onFloor ? previousFloor : undefined,

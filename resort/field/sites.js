@@ -6,7 +6,7 @@ import { recordTitle, recorded, inspectProp, sceneText, film, channelFor } from 
 import { spots, syllables, wins, score, trail } from './public/arcade.js'
 import { randomInt } from 'node:crypto'
 import { rooms, label, scenes, inscription, statues, landing } from './catalog.js'
-import { voices, tellHint, discover } from './devices.js'
+import { voices, tellHint, discover, dreamFor, voiceFor } from './devices.js'
 
 const route = [
   286, 296, 294, 292, 285, 289, 290, 291, 286, 296, 297, 298, 300, 287, 299, 287, 300, 302, 303, 301, 300,
@@ -99,11 +99,11 @@ export function onEntry(g, p) {
     b = d.bag,
     id = d.room
   if (id === 337 && b.includes(2)) {
-    g.remove(p, b.indexOf(2))
+    g.lose(p, b.indexOf(2), 'steam')
     g.tell(p, 'A mongoo dissolves into a little curl of steam.')
   }
   if (id === 338 && b[2] % 2 === 1 && b[2] !== 117)
-    g.tell(p, 'The measuring beam evaporates your ' + label(g.remove(p, 2)) + '.')
+    g.tell(p, 'The measuring beam evaporates your ' + label(g.lose(p, 2, 'beam')) + '.')
   if (id === 352) g.tell(p, 'Set all three coordinates. The panel operator can still hear you.', 'news')
   if (id === 318) g.tell(p, 'The laboratory and coil operators can hear speech from here.')
   if (id === 334) g.tell(p, 'The light will yield to an emergency return.')
@@ -471,22 +471,24 @@ function operate(g, p, verb, arg) {
     return say('A low note rises. Stay with the stone as it resonates.')
   }
   if (id === 77 && verb === 'stand') {
-    return note('A vision on the platform', scenes[465])
+    g.note(p, 'A vision on the platform', scenes[465], { source: 'platform' })
+    return { vision: dreamFor(scenes[465]) }
   }
   if (id === 108 && verb === 'drink') {
     if (now < (w.springAt || 0)) return tell('The last bubbles are still rising.')
     w.springAt = now + 60000
     g.touch(id)
 
-    tell(scenes[460])
-    tellHint(g, p, 50)
-    return
+    g.tell(p, scenes[460], 'info', undefined, undefined, true)
+    const text = tellHint(g, p, 50, { source: 'freenish', intro: scenes[460] })
+    return { vision: dreamFor(text) }
   }
   if (id === 193 && verb === 'touch') {
     w.orb = true
     g.touch(193)
 
-    return note('The voice of the orb', scenes[1350])
+    note('The voice of the orb', scenes[1350])
+    return { voice: voiceFor(scenes[1350]) }
   }
   if (id === 238 && verb === 'look')
     return tell(
@@ -566,7 +568,8 @@ function operate(g, p, verb, arg) {
     g.say(303, 'A chorus counts to ' + w.green + '.')
     return say('Green lights · ' + w.green + ' / 3')
   }
-  if (id === 303 && ['listen', 'hear'].includes(verb)) return discover(g, p, 'Hall of Voices', voices)
+  if (id === 303 && ['listen', 'hear'].includes(verb))
+    return { voice: voiceFor(discover(g, p, 'Hall of Voices', voices)) }
   if (id === 306 && verb === 'spin') {
     w.wheel = randomInt(1, 37)
     g.touch(id)

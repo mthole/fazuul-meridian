@@ -3,8 +3,9 @@ import * as T from './three.js'
 import { group, orb, cyl, gem, ring, PI, tau, brass, light, rod } from './forms.js'
 import { passageMark } from './threshold.js'
 import { vision } from './visions.js'
+import { lossEffect, recitalEffect } from './resonance.js'
 import { artifact } from './relic.js'
-import { ease, envelope } from './acting.js'
+import { ease, envelope, revealAt } from './acting.js'
 import { cloud, tracer, halo, sleeve, streak } from './light.js'
 
 const vec = () => new T.Vector3()
@@ -29,6 +30,8 @@ export function hueOf(m) {
           listen: '#aeccff',
           hum: '#9deaf3',
           answer: '#ffda8e',
+          drink: '#81fff3',
+          stand: '#ffe997',
           take: '#78ffe3',
           whisper: '#d8aeff',
           drop: '#91d5ff',
@@ -117,6 +120,11 @@ function note(root, hue) {
 export function stageProps(root, m, quiet) {
   const v = m.what,
     hue = hueOf(m)
+  if (v === 'loss') return lossEffect(root, m, quiet)
+  if (m.vocal) return recitalEffect(root, m, quiet)
+  const dream = m.vision ? vision(root, m.vision, quiet) : null
+  if (v === 'recall')
+    return ({ eye, origin, dismissed, side, elapsed }) => dream(0.58, eye, origin, dismissed, side, elapsed)
   const parts = m.pair ?? (m.veiled ? [null, null] : [])
   const primary = Number.isInteger(m.k) || m.veiled || v === 'give' ? item(root, m.k, m.veiled) : null
   const combined = ['combine', 'split', 'shuffle'].includes(v)
@@ -135,7 +143,6 @@ export function stageProps(root, m, quiet) {
     : []
   const resultScene = m.outcome && primary ? reenact(root, m, primary, quiet) : null
   const transit = m.trip ? passageMark(root, m, quiet) : null
-  const dream = m.vision ? vision(root, m.vision, quiet) : null
   const spinRate = quiet ? 0.3 : 1
   return function update({
     time,
@@ -358,12 +365,34 @@ export function stageProps(root, m, quiet) {
         const back = ease(0.556, 0.9, p)
         fly(result, end, mid, 0.93, back, 0.01, 0.59 * s * k)
       }
-    } else if (['switch', 'wheel', 'touch', 'slap', 'drink', 'study', 'travel', 'listen'].includes(v)) {
+    } else if (v === 'drink' && m.site && site) {
+      const visor = local(0.03, 1.85, first ? -0.98 : -0.5)
+      // A spent pump never delivers liquid or the lightheaded recovery.
+      if (m.bad) {
+        mark(site, k * 0.51)
+        rings(p, site, eye, fxSize * 0.35)
+      } else {
+        const sip = ease(0.08, 0.472, p)
+        const drop = lerp(R, visor, ease(0.33, 0.51, p))
+        path(site, drop, 0.39, sip * 1.44, 0.073 * fxSize, 0.44)
+        mark(lerp(site, drop, sip, 0.39), k * (1 - ease(0.5, 0.73, p)) * 0.96)
+        const echo = ramp(0.42, 1, p)
+        rings(echo, visor, eye, 0.76 * fxSize)
+        dust(visor, echo, 'orbit', fxSize * 0.65)
+        if (dream) reserved = dream(0.58, eye, visor, dismissed, side, elapsed - revealAt(m))
+      }
+    } else if (v === 'stand' && m.site && site) {
+      const spark = lerp(site, chest, ease(0.19, 0.66, p))
+      rings(ramp(0.2, 1, p), site, eye, 0.94 * fxSize)
+      path(site, chest, 0.26, ease(0.14, 0.74, p) * 1.38, 0.047 * fxSize)
+      mark(spark, k * 0.89)
+      dust(spark, p, 'orbit', fxSize * 0.58)
+      if (dream) reserved = dream(0.58, eye, spark, dismissed, side, elapsed - revealAt(m))
+    } else if (['switch', 'wheel', 'touch', 'slap', 'study', 'travel', 'listen'].includes(v)) {
       const place = m.site && site ? site : other ? otherEnd : chest
       const go = ease(0.11, 0.424, p)
       const near = lerp(R, place, go, 0.43)
       path(R, place, 0.43, go, 0.062 * fxSize)
-      if (v === 'drink') path(place, R, 0.35, ease(0.31, 0.76, p), 0.073 * fxSize)
       mark(near, k * 1.41)
       if (v === 'switch' || v === 'slap' || v === 'wheel')
         streak(line, R, near, 0.018 * fxSize * envelope(p, 0.22, 0.458))
@@ -372,6 +401,13 @@ export function stageProps(root, m, quiet) {
     } else if (['launch', 'depart', 'arrive', 'answer', 'tumble'].includes(v)) {
       const center = v === 'answer' && site ? site : origin
       transit?.(center, p, time)
+      // From inside the helmet the arrival sparks otherwise cross the
+      // near plane, hiding the actual outcome of a detector crossing.
+      if (v === 'arrive' && !actor.root.visible) {
+        const ahead = new T.Vector3(0, -0.19, -1.22).applyQuaternion(eye.quaternion).add(eye.position)
+        dust(ahead, p, 'launch', fxSize * 0.48)
+        return
+      }
       dust(center, p, 'launch', fxSize)
       rings(p, center, eye, fxSize * 1.61)
       mark(center, 1.7 * k)

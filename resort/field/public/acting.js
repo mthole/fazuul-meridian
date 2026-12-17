@@ -81,7 +81,7 @@ export const timing = {
   slap: 0.94,
   touch: 1.24,
   tumble: 1.46,
-  drink: 1.56,
+  drink: 2.12,
   clap: 1.4,
   applaud: 1.97,
   spin: 1.26,
@@ -111,7 +111,14 @@ export const timing = {
   launch: 1.92,
   miss: 0.63,
 }
+// Seconds from gesture to the private image. Sound and light share the
+// same clock. The public action always finishes, even while reading.
+export function revealAt(m) {
+  return m.what === 'drink' ? 1.04 : m.what === 'stand' ? 0.52 : 0
+}
 export function duration(what, action) {
+  if (what === 'recital') return action.vocal.end
+  if (what === 'loss') return 2.08
   if (what === 'think' && !action?.bad && (action?.k != null || action?.veiled)) return 3.92
   return timing[what] ?? 1.28
 }
@@ -330,10 +337,19 @@ export function animate(r, event, p, quiet = false) {
       body.rotation.y += (-0.35 + 0.82 * ease(0.14, 0.45, p)) * k
       nod(0.11)
       break
-    case 'drink':
-      right(0.14, 0.51, -0.513)
-      nod(-0.36)
+    case 'drink': {
+      const sip = ease(0.18, 0.45, p)
+      right(0.28 - 0.14 * sip, 0.08 + 0.43 * sip, -0.87 + 0.357 * sip)
+      if (bad) {
+        nod(0.21)
+        break
+      }
+      const dizzy = envelope(ease(0.46, 1, p), 0.45, 0.68)
+      nod(-0.36 * sip + 0.51 * dizzy)
+      body.rotation.z += 0.145 * move * dizzy
+      left(-0.45 - 0.32 * dizzy, -0.34 + 0.4 * dizzy, -0.26)
       break
+    }
     case 'teleport':
     case 'miss':
       head.rotation.y += 0.35 * k * Math.sin(2 * t)

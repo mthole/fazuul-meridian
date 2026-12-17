@@ -64,5 +64,5 @@ export function instrument(root, m) {
     }
     return part.localToWorld(hit.copy(offset))
   }
-  return { sample, reset }
+  return { sample, reset, part }
 }

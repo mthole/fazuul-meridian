@@ -1,4 +1,4 @@
-import { duration } from './acting.js'
+import { duration, revealAt } from './acting.js'
 
 // A short, stereo foley mix per action. Timing uses the same fraction of
 // each gesture as the animation, independent of the display's frame rate.
@@ -25,7 +25,7 @@ export function foley(ctx, bus) {
   function play(m, { pan = 0, end = pan, gain = 1 } = {}, time = ctx.currentTime + 0.008) {
     const v = m.what
     if (gain < 0.009) return
-    const id = m.id
+    const id = v === 'loss' ? undefined : m.id
     for (const a of events) {
       if (v !== 'walk' && id && a.id === id && a.what !== 'walk' && a.until > time) {
         // A second action replaces the previous pose. Fade its unfinished
@@ -112,9 +112,76 @@ export function foley(ctx, bus) {
       tone(at + 0.074, 165, 83, 0.317, 0.109, 0.014, 'triangle')
       air(at, 860, 128, 0.287, 0.128)
     }
+    function echo(atTime = (x) => x) {
+      const rising = m.vision === 'stars',
+        orbit = m.vision === 'galaxies'
+      const count = m.vision === 'dancers' ? 6 : 4
+      for (let i = 0; i < count; i++) {
+        const f = [277.18, 329.63, 415.3, 554.37][i % 4]
+        const at = atTime(0.254 + (0.458 * i) / count)
+        tone(at, f, rising ? f * 3 : orbit ? f * 1.5 : f, 0.727, 0.056, 0.116)
+        if (count === 6) thump(at, 0.239)
+      }
+      if (m.vision === 'particles') air(atTime(0.487), 5865, 501, 1.2, 0.137, 0.111, 0.83)
+    }
     const pitch = pitches[m.tone] ?? [392, 440, 493.88, 587.33, 659.26][(m.k ?? 0) % 5]
     const failed = m.bad
     switch (v) {
+      case 'recall':
+        break
+      case 'recital': {
+        const sec = (s) => s / len
+        const clip = m.vocal.clip
+        if (clip === 'oracle') {
+          tone(sec(0.07), 59, 73, 2.84, 0.068, 0.39, 'triangle')
+          air(sec(0.41), 252, 1381, 1.56, 0.19, 0.35, 0.67)
+          for (let i = 0; i < 7; i++) snap(sec(0.48 + i * 0.097), 0.41 + 0.15 * (i % 4), 0.13)
+        } else if (clip.startsWith('stone')) {
+          const n = Number(clip.at(-1))
+          const f = [0, 98, 123.47, 146.83, 82.41][n]
+          air(sec(0.019), 191, 94, 0.73, 0.23, 0.18, 0.46)
+          tone(sec(0.028), f * 0.85, f, 1.36, 0.102, 0.22, 'triangle')
+          if (n === 3) for (let j = 0; j < 5; j++) snap(sec(0.081 + j * 0.075), 0.28, 0.49)
+          if (n === 4) thump(sec(0.219), 0.82)
+          bell(sec(0.413), f * 3, 0.035, 1.81)
+        } else {
+          // Narrow the moving air to the listener's right ear.
+          air(sec(0.04), 691, 4398, 0.775, 0.103, 0.204, 0.7)
+          tone(sec(0.09), 311, 784, 0.688, 0.028, 0.326)
+          if (out.pan) {
+            out.pan.cancelScheduledValues(time)
+            out.pan.setValueAtTime(-0.71, time)
+            out.pan.linearRampToValueAtTime(0.1, time + 0.61)
+          }
+        }
+        break
+      }
+      case 'loss':
+        if (m.cause === 'steam') {
+          for (let j = 0; j < 4; j++)
+            tone(0.079 + j * 0.069, 175 + 28 * j, 450 + 105 * j, 0.168, 0.083, 0.024)
+          air(0.299, 1264, 4671, 1.21, 0.241, 0.144, 0.42)
+          air(0.418, 3948, 2268, 0.853, 0.117, 0.165, 1.54)
+        } else if (m.cause === 'beam') {
+          for (const hz of [596, 604]) tone(0.085, hz, 1568, 0.734, 0.041, 0.311)
+          snap(0.415, 1.52, 0.66)
+          tone(0.432, 2121, 251, 0.4, 0.076, 0.052, 'triangle')
+          air(0.466, 4742, 493, 0.526, 0.212, 0.04)
+        } else if (m.cause === 'wongum') {
+          for (const f of [305, 458, 917]) tone(0.061, f, 53, 0.977, 0.069, 0.592)
+          air(0.036, 2551, 144, 0.939, 0.212, 0.54, 0.42)
+          thump(0.492, 0.85)
+          tone(0.52, 211, 969, 0.153, 0.067, 0.016)
+        } else {
+          for (let i = 0; i < 3; i++) tone(0.017 + i * 0.131, 830 - i * 127, 239, 0.493, 0.063, 0.253)
+          air(0.413, 4215, 482, 0.263, 0.391, 0.002, 0.34)
+          snap(0.431, 1.77, 1.04)
+          snap(0.451, 0.51, 0.73)
+          thump(0.456, 0.87)
+          bell(0.551, 987.77, 0.044, 0.83)
+        }
+        break
+
       case 'press':
       case 'switch':
       case 'touch':
@@ -194,18 +261,7 @@ export function foley(ctx, bus) {
             const hz = m.vision === 'contact' ? 784 : 620 + i * 44
             tone(0.306 + i * 0.081, hz, 523.25, 0.312, 0.058 / (i * 0.51 + 1), 0.025)
           }
-        } else if (m.vision) {
-          const rising = m.vision === 'stars',
-            orbit = m.vision === 'galaxies'
-          const count = m.vision === 'dancers' ? 6 : 4
-          for (let i = 0; i < count; i++) {
-            const f = [277.18, 329.63, 415.3, 554.37][i % 4]
-            const at = 0.254 + (0.458 * i) / count
-            tone(at, f, rising ? f * 3 : orbit ? f * 1.5 : f, 0.727, 0.056, 0.116)
-            if (count === 6) thump(at, 0.239)
-          }
-          if (m.vision === 'particles') air(0.487, 5865, 501, 1.2, 0.137, 0.111, 0.83)
-        }
+        } else if (m.vision) echo()
         break
       case 'read':
       case 'study':
@@ -367,6 +423,7 @@ export function foley(ctx, bus) {
         break
       case 'hum':
       case 'answer': {
+        if (m.voice) break
         const sung = v === 'hum'
         const notes = sung ? [196, 220, 246.94, 196] : [293.66, 369.99, 440, 587.33]
         for (const [i, f] of notes.entries()) {
@@ -488,6 +545,13 @@ export function foley(ctx, bus) {
         break
       }
       case 'drink':
+        if (failed) {
+          tone(0.101, 211, 428, 0.145, 0.065, 0.027)
+          tone(0.27, 156, 332, 0.13, 0.044, 0.021)
+          break
+        }
+        tone(0.386, 223, 98, 0.214, 0.095, 0.061)
+        tone(0.443, 137, 76, 0.137, 0.073, 0.016)
         for (const [i, f] of [164, 221, 292, 183].entries())
           tone(0.126 + 0.145 * i, f, f * 3, 0.157, 0.094, 0.02)
         air(0.082, 968, 1833, 0.939, 0.076, 0.248)
@@ -558,6 +622,59 @@ export function foley(ctx, bus) {
       default:
         slide()
         snap(0.34, 0.93, 0.42)
+    }
+
+    // This plays once, offset from the swallow or the foot touching the
+    // platform. Stop the entire timeline on dismiss, including future hits.
+    if (m.vision && v !== 'think') {
+      const delay = revealAt(m)
+      const sec = (x) => (delay + x) / len
+      if (m.vision === 'port') {
+        const panAt = (t, x) => out.pan?.linearRampToValueAtTime(x, time + delay + t)
+        panAt(0.71, -0.39)
+        panAt(1.65, 0.62)
+        panAt(3.68, 0.1)
+        panAt(5.2, 0.12)
+        panAt(8.05, -0.38)
+        panAt(9.12, 0)
+        // Flyby, descent, the little landing shoes, a sliding hatch.
+        air(sec(0.14), 523, 2843, 1.43, 0.166, 0.8, 0.34)
+        tone(sec(0.32), 730, 354, 1.64, 0.029, 0.59)
+        for (const f of [147, 219.7, 294.8]) tone(sec(1.28), f * 1.6, f * 0.56, 2.69, 0.048, 1.81, 'triangle')
+        air(sec(1.63), 1800, 137, 2.36, 0.31, 1.48, 0.47)
+        thump(sec(3.68), 0.93)
+        snap(sec(3.76), 0.71, 0.46)
+        air(sec(4.08), 1338, 3589, 0.81, 0.16, 0.24, 0.56)
+        tone(sec(4.13), 197, 399, 0.81, 0.051, 0.25)
+        snap(sec(4.78), 1.46, 0.48)
+        // Five soft contacts, then three clusters of four pitched marks.
+        for (let i = 0; i < 5; i++) {
+          const at = sec(5.37 + i * 0.449)
+          tone(at, 334 + i * 12, 109, 0.194, 0.068 - i * 0.006, 0.05)
+          air(at, 2312, 749, 0.148, 0.076, 0.043)
+        }
+        air(sec(7.92), 251, 2075, 1.43, 0.111, 0.62, 0.39)
+        for (let j = 0; j < 3; j++)
+          for (let i = 0; i < 4; i++) {
+            bell(
+              sec(8.79 + j * 0.411 + i * 0.075),
+              [392, 493.88, 587.33, 783.99][i] * [1, 1.25, 1.5][j],
+              0.036,
+              0.553,
+            )
+          }
+        for (const f of [880, 440, 220]) tone(sec(12.06), f, f * 0.187, 1.67, 0.049, 0.31)
+        air(sec(12.02), 3541, 154, 2.06, 0.21, 0.81, 0.58)
+        thump(sec(13.81), 0.68)
+        bell(sec(13.91), 523.25, 0.032, 1.21)
+        event.until = time + delay + 15.12
+      } else {
+        air(sec(0.02), 373, 2012, 1.06, 0.074, 0.53, 0.43)
+        tone(sec(0.02), 151, 277, 1.62, 0.071, 0.44)
+        echo((at) => sec((at - 0.17) * 3.92))
+        bell(sec(2.29), 1396.91, 0.038, 1.31)
+        event.until = time + delay + 3.6
+      }
     }
     if (m.outcome) {
       // The device keeps going after the physical button or kick finishes.

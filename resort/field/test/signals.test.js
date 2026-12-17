@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DatabaseSync } from 'node:sqlite'
 import { Game } from '../engine.js'
-import { items, scenes } from '../catalog.js'
+import { advanceHeld } from '../devices.js'
+import { items, scenes, statues } from '../catalog.js'
 
 function scene(id = 1) {
   const db = new DatabaseSync(':memory:')
@@ -18,6 +19,7 @@ function scene(id = 1) {
       checkpoint: () => {
         inbox.length = 0
       },
+      pack: () => inbox.findLast((m) => m.t === 'pack'),
       lines: () => inbox.filter((m) => m.t === 'line'),
       one: (what) => {
         const hits = inbox.filter((m) => m.t === 'fx')
@@ -292,4 +294,174 @@ test('Only a deliberate step into the docked egg crosses each of its three thres
     assert.equal(move(id, id, dx, dz), 351)
     assert.equal(move(351, id, -dx, -dz), id)
   }
+})
+
+test('A sip performs the selected echo once, privately, with no borrowed item or dry repeat', () => {
+  const { a, b, c, away, game, clear } = scene(108)
+  const dreams = ['particles', 'galaxies', 'dancers', 'stars']
+  const seen = new Set()
+  for (let i = 0; i < 5; i++) {
+    clear()
+    game.world.springAt = 0
+    a.say('drink')
+    const own = a.one('drink')
+    assert.equal(own.k, undefined)
+    const at = dreams.indexOf(own.vision)
+    assert(at >= 0)
+    seen.add(at)
+    const [taste, story] = a.lines()
+    assert.equal(taste.text, scenes[460])
+    assert(taste.staged)
+    assert.deepEqual(story.thought, { source: 'freenish', intro: scenes[460] })
+    assert.equal(story.text, scenes[1351 + at])
+    assert.equal(a.pack().notes.find((n) => n.text === story.text).vision, own.vision)
+    assert.equal(a.d.notes.length, Math.min(4, i + 1))
+    assert.deepEqual(a.d.bag, [])
+    for (const observer of [b, c]) {
+      assert.deepEqual(observer.one('drink'), { t: 'fx', what: 'drink', room: 108, id: a.id, site: true })
+      assert.deepEqual(observer.lines(), [])
+    }
+    assert.deepEqual(away.events(), [])
+    clear()
+    a.say('drink')
+    assert(a.one('drink').bad)
+    assert.equal(a.one('drink').vision, undefined)
+    assert.equal(a.lines().length, 1)
+    assert.match(a.lines()[0].text, /last bubbles/)
+    assert(!a.lines()[0].thought)
+  }
+  assert.equal(seen.size, 4)
+})
+test('The platform and oracle are private. The red fire is still a shared machine state', () => {
+  const { game, a, b, clear } = scene(77)
+  a.say('stand')
+  assert.equal(a.one('stand').vision, 'port')
+  assert.equal(a.lines()[0].text, scenes[465])
+  assert.equal(a.lines()[0].thought.source, 'platform')
+  assert.equal(a.pack().notes.at(-1).vision, 'port')
+  assert.equal(b.one('stand').vision, undefined)
+  assert.deepEqual(b.lines(), [])
+  for (const p of [a, b]) game.enter(p, 193)
+  clear()
+  a.say('touch')
+  assert(game.world.orb)
+  assert.equal(a.one('touch').voice, 'oracle')
+  assert.equal(a.pack().notes.at(-1).voice, 'oracle')
+  assert.equal(a.lines()[0].text, scenes[1350])
+  assert(!('voice' in b.one('touch')))
+  assert.deepEqual(b.lines(), [])
+  assert.deepEqual(b.d.notes, [])
+})
+test('Hall whispers follow all ten drawn lines, stay with the listener and can replay from older saves', () => {
+  const { a, b, away, clear, game } = scene(303)
+  const heard = new Set()
+  for (let i = 0; i < 10; i++) {
+    clear()
+    a.say(i % 2 ? 'listen' : 'hear')
+    const { voice } = a.one('listen')
+    assert.match(voice, /^echo[0-9]$/)
+    heard.add(voice)
+    assert.equal(a.lines()[0].text, scenes[890 + Number(voice.slice(4))])
+    assert.equal(a.pack().notes.at(-1).voice, voice)
+    assert.equal(a.d.notes.at(-1).voice, undefined)
+    assert(!('voice' in b.one('listen')))
+    assert.deepEqual(b.lines(), [])
+    assert.deepEqual(away.events(), [])
+  }
+  assert.equal(heard.size, 10)
+  clear()
+  game.receive(a, { t: 'resync' })
+  assert.deepEqual(new Set(a.pack().notes.map((n) => n.voice)), heard)
+  assert.deepEqual(a.events(), [])
+})
+test('Each stone performs the matching verse once for every listener here, including witnesses', () => {
+  for (const [i, id] of [104, 109, 113, 116].entries()) {
+    const { game, a, b, c, away, clear } = scene(id)
+    a.say('hum')
+    a.song.beat = 15
+    a.song.next = 0
+    clear()
+    game.tick()
+    for (const p of [a, b, c]) {
+      const fx = p.one('answer')
+      assert.equal(fx.voice, 'stone' + (i + 1))
+      assert.equal(p.d.notes.at(-1).text, statues[id])
+      assert.equal(p.pack().notes.at(-1).voice, fx.voice)
+      assert.equal(p.lines().filter((m) => m.text === statues[id]).length, 1)
+      assert(!p.song)
+    }
+    assert.deepEqual(away.events(), [])
+    assert.deepEqual(away.d.notes, [])
+  }
+})
+test('Entry losses name the exact old slot once, witnesses get only the visible cause', () => {
+  for (const [id, bag, loss] of [
+    [337, [0, 2, 2], { cause: 'steam', k: 2, slot: 1 }],
+    [337, [0, 1]],
+    [338, [3, 3, 3, 3], { cause: 'beam', k: 3, slot: 2 }],
+    [338, [0, 1, 117]],
+    [338, [5, 3, 116]],
+    [338, [0, 1]],
+    [338, [5, 2, 4]],
+  ]) {
+    const { game, a, b, away, clear } = scene(id)
+    game.enter(a, 1)
+    a.d.bag = bag.slice()
+    clear()
+    game.enter(a, id)
+    game.pack(a)
+    assert.deepEqual(a.pack().losses, loss ? [loss] : undefined)
+    const visible = b.events().filter((m) => m.what === 'loss')
+    assert.deepEqual(visible, loss ? [{ t: 'fx', room: id, id: a.id, what: 'loss', cause: loss.cause }] : [])
+    assert.equal(away.events().filter((m) => m.what === 'loss').length, 0)
+    assert.equal(a.events().filter((m) => m.what === 'loss').length, 0)
+    if (loss) bag.splice(loss.slot, 1)
+    assert.deepEqual(a.pack().bag, bag)
+    game.receive(a, { t: 'resync' })
+    assert.equal(a.pack().losses, undefined)
+  }
+})
+test('Expiring devices survive a simultaneous command, respect invisibility and skip exempt bags', () => {
+  const { a, b, c, clear } = scene()
+  a.d.bag = [49, 116, 117, 3, 62]
+  a.d.timers = { 49: 1, 62: 2 }
+  c.d.bag = [42]
+  a.say('wave')
+  assert.deepEqual(a.pack().losses, [{ cause: 'wongum', k: 3, slot: 3 }])
+  assert.equal(a.one('wave').what, 'wave')
+  assert.deepEqual(b.events(), [])
+  assert.deepEqual(
+    c.events().find((m) => m.what === 'loss'),
+    { t: 'fx', room: 1, id: a.id, what: 'loss', cause: 'wongum' },
+  )
+  clear()
+  a.say('wave')
+  assert.deepEqual(a.pack().losses, [{ cause: 'cloak', k: 62, slot: 3 }])
+  assert.equal(a.pack().invisible, false)
+  assert.match(a.lines()[0].text, /crack/)
+  assert.deepEqual(
+    b.events().map((m) => m.what),
+    ['loss', 'wave'],
+  )
+  a.d.timers = { 49: 1 }
+  clear()
+  a.say('wave')
+  assert.equal(a.pack().losses, undefined)
+  assert.deepEqual(a.d.bag, [49, 116, 117])
+  assert.equal(b.one('wave').what, 'wave')
+})
+test('Overlapping expiry and entry resolve against the same six original slots', () => {
+  const { a, game } = scene()
+  a.d.bag = [3, 49, 62, 4, 5, 0]
+  a.d.timers = { 49: 1, 62: 1 }
+  advanceHeld(game, a)
+  game.enter(a, 338)
+  game.pack(a)
+  assert.deepEqual(a.pack().losses, [
+    { cause: 'wongum', slot: 0, k: 3 },
+    { cause: 'cloak', slot: 2, k: 62 },
+    { cause: 'beam', slot: 4, k: 5 },
+  ])
+  assert.deepEqual(a.d.bag, [49, 4, 0])
+  assert(!('losses' in a.d))
 })

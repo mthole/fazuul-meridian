@@ -82,7 +82,7 @@ try {
   await stop()
   await mouse.click(591, 328, { button: 'right' })
   await stop()
-  await page.keyboard.press('e')
+  await page.keyboard.press('f')
   await page.waitForFunction(() => window.controls().auto)
   await page.click('#interact')
   await stop()
@@ -300,6 +300,49 @@ try {
     'right drag did not steer W',
   )
   console.log('Right-drag changed the walking line and kept it after release.')
+  await page.evaluate(() => {
+    localStorage.removeItem('meridian')
+    sessionStorage.removeItem('meridian')
+  })
+  await load()
+  await page.keyboard.press('Space')
+  await page.waitForFunction(() => window.controls().auto)
+  await page.click('#interact')
+  await stop()
+  await page.waitForFunction(() => window.gateHit() === 'gate')
+  const ar = await page.locator('#interact').getAttribute('aria-keyshortcuts')
+  assert.equal(ar, 'F Space')
+  for (const [key, sign] of [
+    ['q', -1],
+    ['e', 1],
+    ['r', 1],
+    ['q', -1],
+    ['E', 1],
+  ]) {
+    const a = await read()
+    await page.keyboard.down(key)
+    await page.waitForFunction(
+      ([a, sign]) => Math.sin(window.controls().angle - a) * sign > 0.135,
+      [a.angle, sign],
+    )
+    await page.keyboard.up(key)
+    await page.waitForTimeout(120)
+    const b = await read()
+    assert(Math.hypot(b.x - a.x, b.z - a.z) < 0.01 && !b.auto && !b.forward, 'turned into a walk')
+    assert(Math.cos(b.yaw - b.angle) > 0.999, 'stationary turn desynced')
+    assert(!(await page.locator('dialog').isVisible()))
+  }
+  await page.keyboard.press('Enter')
+  await page.locator('#command').waitFor({ state: 'visible' })
+  const beforeText = await read()
+  await page.keyboard.type('qefr ')
+  assert.equal(await page.inputValue('#command'), 'qefr ')
+  assert.equal((await read()).angle, beforeText.angle)
+  await page.keyboard.press('Escape')
+  await stop()
+  console.log(
+    'Q, E, R, uppercase E turn direction, stationary facing, F and Space prompt, no action during typing passed.',
+  )
   assert.deepEqual(errors, [])
   console.log(
     'First/third person look, separate axes, persistence, blur and Escape passed on ' +

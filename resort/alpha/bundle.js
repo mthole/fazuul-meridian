@@ -18,9 +18,9 @@ import { createHash } from 'node:crypto'
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const kit = new URL('./kit/', import.meta.url)
 const tests =
-  'arcade.test atlas audio browser-engine browser clearance coop crossings encounters game.test guide inspector interface journey.test jungle lift lift.test motion mouse passage performers reel reliefmap salience.test scenes signals.test solve soundbank.test startup streets.test survey trails trails.test transfer transporter transporter.test underfoot visions walk'
+  'arcade.test atlas audio browser-engine browser clearance coop crossings encounters experiences game.test guide inspector interface journey.test jungle lift lift.test motion mouse passage performers reel reliefmap salience.test scenes signals.test solve soundbank.test startup streets.test survey trails trails.test transfer transporter transporter.test underfoot visions walk'
 const client =
-  'acting arcade atelier bake bazaar boot chart city controls crossing decks echoes elevator fauna fixtures flora foley footing forms gestures halls island labels land landmarks layout lift light look main menus meridian mechanisms passage paths performance props relic relief response routes sculpt shrines sky sound soundtrack sparks speech stream terrain thicket threshold view visions wonders'
+  'acting arcade atelier bake bazaar boot chart city controls crossing decks echoes elevator fauna fixtures flora foley footing forms gestures halls island labels land landmarks layout lift light look main menus meridian mechanisms passage paths performance port props relic relief resonance response routes sculpt shrines sky sound soundtrack sparks speech stream terrain thicket threshold view visions wonders'
 const field =
   'assets catalog descriptions devices elevator engine geography outcomes places server signals sites trails'
 const host = 'accounts bundle health island publication service snapshots start tunnel restore'

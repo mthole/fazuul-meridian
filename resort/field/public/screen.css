@@ -311,7 +311,7 @@ nav button[aria-pressed='true'] {
   --point: 42px;
   --inventory-space: 0px;
 }
-body:has(#pack:not([hidden])) {
+body:has(#pack:not([hidden]), .slot-loss) {
   --inventory-space: calc(var(--size) + 27px);
 }
 #terminal {
@@ -448,6 +448,58 @@ body.composing #context {
   gap: 6px;
   display: flex;
   border-radius: 18px;
+}
+#transcript span.discovery.recited i {
+  display: block;
+  max-height: none;
+  overflow: visible;
+  white-space: pre-line;
+  color: #fff1c8;
+}
+#transcript span.discovery.recited {
+  border-left: 2px solid var(--amber);
+  background: #12222cec;
+  padding: 10px 15px;
+  border-radius: 2px 14px 14px 2px;
+}
+.slot-flash {
+  position: fixed;
+  pointer-events: none;
+  border: 2px solid currentColor;
+  border-radius: 11px;
+  box-shadow: 0 0 13px -3px currentColor;
+}
+.slot-loss {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  padding: 3px 10px 3px 5px;
+  background: #0a1a26f7;
+  font:
+    500 13px/1.25 Term,
+    monospace;
+  box-shadow: 0 3px 8px #0003;
+}
+.slot-loss img {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.slot-loss b {
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font-size: 11px;
+  text-align: center;
+  flex: none;
+  width: 17px;
+}
+.slot-loss span {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, currentColor 52%, transparent);
 }
 #pack button {
   position: relative;
@@ -1265,6 +1317,14 @@ summary {
   }
   #context {
     max-width: calc(100vw - 210px);
+  }
+  .slot-loss {
+    padding: 4px 6px 4px 3px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .slot-loss img {
+    display: none;
   }
   #interact {
     font-size: 13px;

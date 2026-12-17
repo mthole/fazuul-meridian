@@ -107,6 +107,8 @@ function idol(g, r, rand) {
   const head = group(g, 0, 4.899, 0.269)
   head.rotation.z = r.id === 109 ? -0.19 : 0.1
   head.rotation.x = r.id === 116 ? 0.42 : 0.11
+  // A silent socket on the carved grille survives static mesh batching.
+  port(head, 0, -0.288, 0.938, 'recital')
   orb(head, vestige, 0, 0, 0, 1.247, 1.137, 0.875)
   gem(head, obsidian, 0, 0.824, -0.17, 0.902, 0.711, 0.661)
   for (const s of [-1, 1]) {
@@ -170,6 +172,7 @@ function plaque(g) {
   pool(g, 0, 0.035, 0.36, '#ffc880', 6, 3, 0.31)
 }
 function platform(g, rand) {
+  port(g, 0, 0.39, 0, 'stand')
   const blue = 0x316097
   box(g, steel, 0, 0.102, 0, 3.17, 0.343, 2.97)
   box(g, blue, 0, 0.267, 0, 3.09, 0.142, 2.91)
@@ -215,6 +218,7 @@ function line(g, c, points, thickness, count = 16) {
   return curve
 }
 function spring(g, q, r, live) {
+  port(g, 0, 1.66, 1.952, 'drink')
   const active = r.device.stage === 1
   cyl(g, ink, 0, 0.22, 0, 1.3, 0.582, 1.19, 10)
   cyl(g, gold, 0, 1.821, 0, 1.209, 2.97, 1.064, 16)
@@ -349,6 +353,7 @@ function outcrop(g, rand) {
     gem(p, 0xaca88c, Math.sin(i * 2.4) * 0.739, 0.329, Math.cos(i * 2.4) * 0.717, 0.556, 0.761, 0.421)
 }
 function talkingOrb(g, q, r, live, rand) {
+  port(g, 0, 4.231, 0, 'recital')
   const lit = r.device.stage === 1,
     c = lit ? '#ff7d68' : '#eefbff'
   box(g, 0x202732, 0, 0.909, 0, 2.849, 1.992, 2.84)

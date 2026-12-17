@@ -1,5 +1,5 @@
 import { tracks, soundtrack } from './soundtrack.js'
-import { speakers } from './speech.js'
+import { speakers, recital } from './speech.js'
 import { foley } from './foley.js'
 // Only local files. Playback starts with an explicit gesture.
 const clamp = (v) => Math.min(1, Math.max(0, v))
@@ -136,7 +136,15 @@ export function armSound(button, show, fail) {
     task.catch(error)
   }
 }
-let lastAnnouncement
+let lastAnnouncement, lastRecital
+// A memory never sends a game command. Give the new words a clear
+// channel even if the last speaker is still finishing a verse.
+export function replayVoice(clip, end) {
+  if (!on || !level || document.hidden || !recital(clip)) return
+  lastRecital?.stop()
+  lastRecital = dialogue.play({ clip, delay: 0 }, 0, 1, end)
+  return lastRecital?.stop
+}
 export function announce(clip, delay = 0) {
   if (!on || !level || document.hidden || !clip) return
   lastAnnouncement?.stop()
@@ -165,6 +173,31 @@ export function score(m, origin, target, listener, eye) {
   const take = m.what === 'take'
   const close = owner || m.target === listener.p.id
   const gain = close ? 1 : Math.max(a.gain, b.gain) * 0.76
+  if (m.vocal) {
+    lastRecital?.stop()
+    const nearEar = m.vocal.clip.startsWith('echo')
+    const voice = (lastRecital = dialogue.play(
+      m.vocal,
+      nearEar ? 0.08 : b.pan * 0.78,
+      nearEar ? 1 : 0.74 + 0.26 * Math.sqrt(b.gain),
+    ))
+    const stopMix = mix.play(m, {
+      pan: nearEar ? -0.8 : b.pan,
+      end: nearEar ? 0.08 : b.pan,
+      gain: nearEar ? 1 : Math.max(0.55, gain),
+    })
+    return {
+      beat: voice?.beat,
+      stop() {
+        voice?.stop()
+        stopMix?.()
+      },
+    }
+  }
+  if (m.vision) {
+    const stop = mix.play(m, { pan: a.pan, end: b.pan, gain })
+    return { stop }
+  }
   if (m.outcome) {
     const stopMix = mix.play(m, { pan: a.pan, gain })
     const voice = m.outcome.clip ? dialogue.play(m.outcome, a.pan, owner ? 1 : Math.sqrt(gain) * 0.94) : null

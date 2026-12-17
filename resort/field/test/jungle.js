@@ -87,7 +87,7 @@ await session(
     )
     await p.snap('TrailBend')
     await p.getByRole('button', { name: /Follow trail/ }).waitFor()
-    await p.keyboard.press('e')
+    await p.keyboard.press('f')
     await p.waitForFunction(() => window.trail.at(-1).along > 33)
     await p.snap('TrailMid')
     await p.waitForFunction((t) => window.trail.at(-1).token > t, token, { timeout: 28000 })

@@ -1,6 +1,7 @@
 import * as T from './three.js'
 import { PI, tau, group, orb, gem, jewel, rod, ring, box, cyl, seeded, batch, add } from './forms.js'
 import { ease, envelope } from './acting.js'
+import { port } from './port.js'
 
 // Miniatures appear only to the thinker. Each is a small scene built in
 // front of the night sky. The edge and the moving subject have real depth.
@@ -28,9 +29,18 @@ function sky(root, zenith, horizon) {
 }
 function windowFrame(root, kind) {
   const sand = kind === 'statues'
-  const lower = kind === 'tower' ? '#eb6155' : sand ? '#ffc276' : kind === 'hunter' ? '#9b3364' : '#353268'
+  const lower =
+    kind === 'port'
+      ? '#fe7053'
+      : kind === 'tower'
+        ? '#eb6155'
+        : sand
+          ? '#ffc276'
+          : kind === 'hunter'
+            ? '#9b3364'
+            : '#353268'
   const field = group(root, 0, 0, -0.37)
-  sky(field, sand ? '#493057' : '#070d2d', lower)
+  sky(field, kind === 'port' ? '#242055' : sand ? '#493057' : '#070d2d', lower)
   const rim = group(field)
   ring(rim, shadow, 0, 0, 0, 1.019, 0.058)
   ring(rim, gold, 0, 0, 0.051, 1.035, 0.014)
@@ -394,6 +404,7 @@ export function vision(root, kind, quiet) {
   lens.name = 'Vision'
   const dial = windowFrame(lens, kind)
   const builders = {
+    port,
     coils,
     tower,
     probe,
@@ -406,19 +417,26 @@ export function vision(root, kind, quiet) {
     haze: (q) => portal(q, false),
     contact: (q) => portal(q, true),
   }
-  const scene = builders[kind](lens, kind)
+  const subject = group(lens)
+  subject.matrixAutoUpdate = false
+  const scene = builders[kind](subject, kind)
   lens.traverse((o) => {
     o.castShadow = o.receiveShadow = false
   })
   const q = new T.Quaternion()
   const panel = document.querySelector('dialog')
   const rect = {}
-  return (p, eye, origin, hidden, side) => {
-    const a = ease(0.115, 0.279, p) * (1 - ease(0.795, 0.923, p))
+  return (p, eye, origin, hidden, side, seconds) => {
+    const memory = seconds !== undefined
+    const a = memory
+      ? quiet
+        ? 1
+        : ease(0, 0.514, seconds)
+      : ease(0.115, 0.279, p) * (1 - ease(0.795, 0.923, p))
     const dock = panel?.open && panel.dataset.page === 'thought' && panel.querySelector('#thoughtOrb')
     const permitted = !hidden && (!panel?.open || !!dock)
     lens.visible = permitted && a > 0.008
-    if (!lens.visible) return permitted && p < 0.5 ? rect : undefined
+    if (!lens.visible) return permitted && (memory || p < 0.5) ? rect : undefined
     // Grow from the object, leaving the controls and face unobstructed in
     // either view. Narrow windows need the scene above the helmet.
     const tall = eye.aspect < 1.02
@@ -445,6 +463,15 @@ export function vision(root, kind, quiet) {
       rect.top = b.top
       rect.bottom = b.bottom
     } else lens.position.set(x * half, y * half, -depth)
+    // The lens sits off the optical axis. Align its local depth with the
+    // ray through the centre of the rim so near objects stay inside it.
+    // This also accounts for the shifted projection beside an open sheet.
+    if (dock) {
+      const x = -lens.position.x / (depth + 0.32 * radius)
+      const y = -lens.position.y / (depth + 0.32 * radius)
+      subject.matrix.set(1, 0, x, x * 0.32, 0, 1, y, y * 0.32, 0, 0, 1, 0, 0, 0, 0, 1)
+      subject.matrixWorldNeedsUpdate = true
+    }
     lens.position.applyQuaternion(eye.quaternion).add(eye.position)
     if (!quiet) {
       sight.copy(origin).sub(eye.position).applyQuaternion(q.copy(eye.quaternion).invert())
@@ -456,9 +483,13 @@ export function vision(root, kind, quiet) {
     }
     lens.quaternion.copy(eye.quaternion)
     lens.scale.setScalar(radius * (quiet ? 1 : a))
-    const t = quiet ? 0.577 : ease(0.137, 0.889, p)
+    const t = quiet
+      ? 0.577
+      : memory
+        ? 0.86 * ease(0, 3.55, seconds) + 0.061 * Math.sin(seconds * 1.31)
+        : ease(0.137, 0.889, p)
     dial.rotation.z = 0.67 * t
-    scene(t)
+    scene(t, seconds, quiet)
     if (dock) return rect
     const r = (radius / half) * innerHeight * 0.585
     const cx = innerWidth * 0.5 + x * innerHeight * 0.5

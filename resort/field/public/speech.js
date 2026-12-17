@@ -12,7 +12,67 @@ export const announcements = {
   cleared: 'Departure confirmed.',
   beacon: 'Emergency beacon.',
 }
+// Running times include the decay of each room. Only the server selects
+// the line. There is no catalogue of undiscovered hints in the browser.
+export const recitals = {
+  oracle: 11.44,
+  stone1: 13.31,
+  stone2: 11.92,
+  stone3: 9.69,
+  stone4: 11.8,
+  echo0: 2.3,
+  echo1: 3.65,
+  echo2: 3.88,
+  echo3: 2.16,
+  echo4: 3.74,
+  echo5: 2.53,
+  echo6: 3.56,
+  echo7: 2.91,
+  echo8: 3.32,
+  echo9: 3.14,
+}
+// Cues are offsets into the mastered takes, independent of fetch time.
+const verseStarts = {
+  oracle: [0, 2.5, 4.64, 7.27],
+  stone1: [0, 3.73, 6.57, 9.65],
+  stone2: [0, 2.9, 4.86, 8.36],
+  stone3: [0, 2.2, 4.38, 6.79],
+  stone4: [0, 2.78, 5.76, 8.55],
+}
+export function spokenWords(clip, text) {
+  const words = text.slice(text.indexOf(':') + 1).trim()
+  if (clip === 'oracle')
+    return words.split(' ').reduce((out, word, i) => out + (i === 0 ? '' : i % 5 ? ' ' : '\n') + word, '')
+  return words
+}
+function followVerse(ctx, clip, when) {
+  const starts = verseStarts[clip]
+  if (!starts) return
+  let active
+  const timers = starts.map((at, i) =>
+    setTimeout(
+      () => {
+        active?.classList.remove('sounding')
+        active = document.querySelector(
+          'dialog[open] [data-verse="' + clip + '"] em:nth-child(' + (i + 1) + ')',
+        )
+        active?.classList.add('sounding')
+      },
+      1000 * (when + at - ctx.currentTime),
+    ),
+  )
+  return () => {
+    for (const timer of timers) clearTimeout(timer)
+    active?.classList.remove('sounding')
+  }
+}
+export function recital(clip) {
+  if (!Object.hasOwn(recitals, clip)) return
+  const delay = clip.startsWith('echo') ? 0.64 : clip === 'oracle' ? 0.86 : 0.62
+  return { clip, delay, end: delay + recitals[clip] + 1.6 }
+}
 const gainFor = {
+  ...Object.fromEntries(Object.keys(recitals).map((k) => [k, 1])),
   ...Object.fromEntries(Object.keys(announcements).map((k) => [k, 0.88])),
   snuge: 1,
   kwish: 1,
@@ -57,9 +117,12 @@ export function speakers(ctx, bus, duck) {
     }
     return cache.get(clip)
   }
-  function play({ clip, delay }, pan, gain) {
+  function play({ clip, delay }, pan, gain, onEnd) {
+    if (!Object.hasOwn(gainFor, clip)) return
+    const grace = Object.hasOwn(recitals, clip) ? 1.4 : 0.41
     const queued = ctx.currentTime
     let src,
+      endVerse,
       gate,
       panner,
       beats,
@@ -67,12 +130,14 @@ export function speakers(ctx, bus, duck) {
     function done() {
       if (!live.delete(done)) return
       if (!live.size) duck.gain.setTargetAtTime(1, ctx.currentTime, 0.24)
+      endVerse?.()
+      onEnd?.()
     }
     live.add(done)
     load(clip)
       ?.then((take) => {
         if (!live.has(done)) return
-        if (!take || document.hidden || ctx.currentTime > when + 0.41) return done()
+        if (!take || document.hidden || ctx.currentTime > when + grace) return done()
         when = Math.max(ctx.currentTime + 0.005, when)
         beats = take.beats
         src = ctx.createBufferSource()
@@ -88,6 +153,7 @@ export function speakers(ctx, bus, duck) {
         }
         duck.gain.setTargetAtTime(0.44, ctx.currentTime, 0.115)
         src.start(when)
+        endVerse = followVerse(ctx, clip, when)
       })
       .catch(done)
     const stop = () => {

@@ -23,7 +23,7 @@ import { boundary, lead } from './public/paths.js'
 import { openRoads } from './geography.js'
 import { patrol, startSites, siteView, siteAction, onEntry, updateSites, paths, describe } from './sites.js'
 import { inscription, statues, landing, physicalJungle } from './catalog.js'
-import { activate, advanceHeld } from './devices.js'
+import { activate, advanceHeld, replayNote, voiceFor } from './devices.js'
 
 const rnd = (n) => randomBytes(n).toString('hex')
 const sanitize = (s, n) =>
@@ -353,7 +353,8 @@ export class Game {
     this.tell(p, text, 'discovery', undefined, thought, staged)
   }
   tell(p, text, kind = 'info', from, thought, staged) {
-    p.send({ t: 'line', text, kind, from, thought, staged })
+    const voice = kind === 'discovery' && voiceFor(text)
+    p.send({ t: 'line', text, kind, from, thought, staged, ...(voice && { voice }) })
   }
   say(id, text, skip, kind, from, staged) {
     for (const u of this.inRoom(id)) if (u !== skip) this.tell(u, text, kind, from, undefined, staged)
@@ -364,8 +365,9 @@ export class Game {
   fx(p, what, props) {
     signal(this, p, what, props)
   }
-  pulse(room, what) {
-    for (const u of this.inRoom(room)) u.send({ t: 'fx', room, what, site: true })
+  pulse(room, what, voice) {
+    for (const u of this.inRoom(room))
+      u.send({ t: 'fx', room, what, site: true, ...(voice ? { voice } : {}) })
   }
   describeAction(p, text) {
     for (const u of this.inRoom(p.d.room))
@@ -378,13 +380,16 @@ export class Game {
   }
   pack(p) {
     const a = p.d
+    const losses = p.losses
+    delete p.losses
     const charted = new Set(a.seen.filter((id) => !wilderness(id)))
     p.send({
       t: 'pack',
       places: a.seen.length,
       bag: a.bag,
       learned: a.learned,
-      notes: a.notes,
+      notes: a.notes.map(replayNote),
+      ...(losses && { losses: losses.map(({ k, slot, cause }) => ({ k, slot, cause })) }),
       crackers: a.crackers,
       profile: personalized(a),
       seen: [...charted].map((id) => ({
@@ -632,7 +637,7 @@ export class Game {
     this.frames.add(d.room)
   }
   answerStone(id) {
-    this.pulse(id, 'answer')
+    this.pulse(id, 'answer', voiceFor(statues[id]))
     for (const u of this.inRoom(id)) {
       delete u.song
       this.note(u, 'Stone voice · ' + rooms[id].title, statues[id])
@@ -727,6 +732,18 @@ export class Game {
   remove(p, i) {
     const k = p.d.bag.splice(i, 1)[0]
     if (!p.d.bag.includes(k)) delete p.d.timers[k]
+    return k
+  }
+  // A single stride may expire a field and cross a detector. Resolve
+  // the old slot before compaction, including duplicates. This queue lives
+  // on the connection only. A resync or reconnect must never play it back.
+  lose(p, i, cause) {
+    const losses = (p.losses ??= [])
+    let slot = i
+    for (const earlier of losses.slice().reverse()) if (earlier.i <= slot) slot++
+    const k = this.remove(p, i)
+    losses.push({ k, slot, cause, i })
+    this.fx(p, 'loss', { cause })
     return k
   }
   deposit(p, i) {

@@ -103,7 +103,18 @@ export async function session(prepare, run) {
           response,
           body:
             (await response.text()) +
-            '\nwindow.stands=()=>sceneArt.parts.floats.map(o=>({index:o.i,k:o.k,show:o.q.visible}));window.resources=()=>({...engine.info.memory})',
+            `
+            window.stands=()=>sceneArt.parts.floats.map(o=>({index:o.i,k:o.k,show:o.q.visible}))
+            window.resources=()=>({...engine.info.memory})
+            window.onStage=(name)=>{
+              // Children can be constructed several seconds before their
+              // parent becomes visible. Check the entire scene graph path.
+              let o=world.getObjectByName(name)
+              if (!o) return false
+              for (;o;o=o.parent) if (!o.visible || o.scale.x<=.0001) return false
+              return true
+            }
+          `,
         })
       })
       p.wake = async () => {
@@ -132,6 +143,7 @@ export async function session(prepare, run) {
       await p.route('**/main.js', async (r) => {
         const response = await r.fetch()
         const hooks = `
+          window.refreshRoom=()=>send({t:'resync'})
           window.inspectLift=()=>({x:S.pos.x,z:S.pos.z,room:S.pos.room,riding:S.pack.riding,guide:S.pack.guide,
             cab:S.room.device.cab,yaw:S.yaw,token:S.token})
           window.dropOnce=(kind,id)=>{
@@ -145,12 +157,19 @@ export async function session(prepare, run) {
               handle(e)
             }
           }
-          window.delayArrival=(id=351)=>{
+          window.delayArrival=(id=351,visitor)=>{
             const handle=ws.onmessage,packets=[]
             ws.onmessage=e=>{
               const data=JSON.parse(e.data)
-              if(packets.length || (data.t==='room' && data.id===id))packets.push(e)
-              else handle(e)
+              const ready=visitor ? data.t==='frame' && data.room===id && data.visitors.some(p=>p.name===visitor)
+                : data.t==='room' && data.id===id
+              if(packets.length || ready){
+                if(!packets.length && visitor){
+                  // Split the effect and the new visitor roster across two frames.
+                  requestAnimationFrame(()=>requestAnimationFrame(()=>{window.heldRoster=deliverArrival()}))
+                }
+                packets.push(e)
+              } else handle(e)
             }
             window.deliverArrival=()=>{
               ws.onmessage=handle
