@@ -7,7 +7,7 @@ import { WebSocketServer } from 'ws'
 import { check, Problem } from './accounts.js'
 import { listenPrivate } from './publication.js'
 import { Island, capacity } from './island.js'
-import { gameAsset, preview, studio } from '../field/assets.js'
+import { gameAsset, preview } from '../field/assets.js'
 
 const publicFiles = new Map([
   ['/', 'arrival.html'],
@@ -205,7 +205,6 @@ export async function startAlpha({
       return json(res, {
         online: island.current.size,
         capacity,
-        studio,
         repository,
         account: user?.handle ?? null,
         paused: accounts.paused,

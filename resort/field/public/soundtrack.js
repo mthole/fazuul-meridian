@@ -21,8 +21,7 @@ const themes = {
   void: 'vesper',
 }
 
-// Cross the tail into the first bar without a gap. The bundled synth
-// already wraps all its notes and echoes at the seam.
+// Cross the tail into the first bar without a gap.
 function seam(buf) {
   const len = Math.min(Math.floor(buf.sampleRate * 3.2), Math.floor(buf.length / 3))
   if (len < 2) return 0
@@ -84,13 +83,12 @@ export function soundtrack(ctx, bus) {
       if (task !== pending) return
       const buf = await ctx.decodeAudioData(data)
       if (task !== pending) return
-      const studio = response.headers.get('X-Score') === 'studio'
       const gate = ctx.createGain(),
         source = ctx.createBufferSource()
       gate.gain.value = 0
       source.buffer = buf
       source.loop = true
-      source.loopStart = studio ? seam(buf) : 0
+      source.loopStart = seam(buf)
       source.connect(gate).connect(bus)
       source.onended = () => {
         source.disconnect()
@@ -98,7 +96,7 @@ export function soundtrack(ctx, bus) {
         if (retiring?.source === source) retiring = null
       }
       source.start(0, source.loopStart)
-      const gain = studio ? (key === 'vesper' ? 0.3 : 0.37) : 0.66
+      const gain = key === 'vesper' ? 0.3 : 0.37
       gate.gain.setTargetAtTime(gain, ctx.currentTime, 0.67)
       // Keep only the outgoing and incoming tracks. Holding all seven
       // decoded stereo buffers can otherwise exhaust a phone tab.

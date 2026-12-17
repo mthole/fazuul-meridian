@@ -70,7 +70,6 @@ async function refresh() {
     $('play').disabled = s.paused
     $('resume').disabled = s.paused
     if (!s.paused && $('notice').textContent === messages[4004]) $('notice').textContent = ''
-    $('studio').hidden = !s.studio
     if (s.repository) {
       $('repo').href = s.repository
       $('repo').hidden = false

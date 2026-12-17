@@ -2,11 +2,12 @@
 // timestamps. The actors use a disposable save. No recording permissions.
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
+import { gameAudio } from '../audio/pack.js'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { once } from 'node:events'
 import { DatabaseSync } from 'node:sqlite'
-import { mkdtempSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
 import { Game } from '../engine.js'
 import assert from 'node:assert/strict'
 const output = process.argv[2]
@@ -453,51 +454,57 @@ try {
         { all, time },
       )
       writeFileSync(join(dir, 'sounds.raw'), Buffer.from(bytes, 'base64'))
-      const mix =
-        '[1:a]volume=1.62[fx];[2:a]volume=.18,afade=t=in:d=0.85,afade=t=out:st=' +
-        (time - 1.85).toFixed(3) +
-        ':d=1.77[music];[fx][music]amix=inputs=2:duration=first:normalize=0,volume=8.8dB,alimiter=limit=0.74:level=0:latency=1[a]'
-      const finish = spawn(
-        ffmpeg,
-        [
-          '-nostdin',
-          '-loglevel',
-          'error',
-          '-i',
-          join(dir, 'take.mp4'),
-          '-f',
-          's16le',
-          '-ar',
-          '44100',
-          '-ac',
-          '2',
-          '-i',
-          join(dir, 'sounds.raw'),
-          '-stream_loop',
-          '-1',
-          '-i',
-          existsSync('../music/arrival-eleven.mp3') ? '../music/arrival-eleven.mp3' : '../music/arrival.mp3',
-          '-filter_complex',
-          mix,
-          '-map',
-          '0:v',
-          '-map',
-          '[a]',
-          '-c:v',
-          'copy',
-          '-c:a',
-          'aac',
-          '-b:a',
-          '192k',
-          '-movflags',
-          '+faststart',
-          '-shortest',
-          output,
-        ],
-        { stdio: ['ignore', 'ignore', 'inherit'] },
-      )
-      assert.equal((await once(finish, 'exit'))[0], 0)
-      console.log('Wrote', cursor, 'frames with stereo audio to', output)
+      const music = join(dir, 'arrival.mp3')
+      writeFileSync(music, gameAudio().get('/arrival.mp3'), { flag: 'wx' })
+      try {
+        const mix =
+          '[1:a]volume=1.62[fx];[2:a]volume=.18,afade=t=in:d=0.85,afade=t=out:st=' +
+          (time - 1.85).toFixed(3) +
+          ':d=1.77[music];[fx][music]amix=inputs=2:duration=first:normalize=0,volume=8.8dB,alimiter=limit=0.74:level=0:latency=1[a]'
+        const finish = spawn(
+          ffmpeg,
+          [
+            '-nostdin',
+            '-loglevel',
+            'error',
+            '-i',
+            join(dir, 'take.mp4'),
+            '-f',
+            's16le',
+            '-ar',
+            '44100',
+            '-ac',
+            '2',
+            '-i',
+            join(dir, 'sounds.raw'),
+            '-stream_loop',
+            '-1',
+            '-i',
+            music,
+            '-filter_complex',
+            mix,
+            '-map',
+            '0:v',
+            '-map',
+            '[a]',
+            '-c:v',
+            'copy',
+            '-c:a',
+            'aac',
+            '-b:a',
+            '192k',
+            '-movflags',
+            '+faststart',
+            '-shortest',
+            output,
+          ],
+          { stdio: ['ignore', 'ignore', 'inherit'] },
+        )
+        assert.equal((await once(finish, 'exit'))[0], 0)
+        console.log('Wrote', cursor, 'frames with stereo audio to', output)
+      } finally {
+        unlinkSync(music)
+      }
     }
     await p.close()
   }

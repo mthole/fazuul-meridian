@@ -2,12 +2,9 @@ import { gzipSync } from 'node:zlib'
 import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
-import { tracks } from './public/soundtrack.js'
-import { announcements } from './public/speech.js'
-import { recordings } from './outcomes.js'
+import { gameAudio } from './audio/pack.js'
 import { items, rooms } from './catalog.js'
 import { landSurvey, bakeLand } from './public/terrain.js'
-import { existsSync } from 'node:fs'
 
 const plan = landSurvey(rooms)
 const relief = Buffer.from(JSON.stringify(plan))
@@ -17,18 +14,7 @@ const surface = Buffer.from(bakeLand(plan))
 const mapPath = '/surface-' + createHash('sha256').update(surface).digest('hex').slice(0, 24) + '.bin'
 const compressed = new Map([[mapPath, gzipSync(surface, { level: 3 })]])
 
-// Distributors can use the bundled instrumental scores without the optional recordings.
-function recording(...candidates) {
-  return candidates.find((file) => existsSync(new URL(file, import.meta.url))) ?? candidates.at(-1)
-}
-function track(name) {
-  return recording(
-    'studio/music/' + name + '.mp3',
-    '../music/' + name + '-eleven.mp3',
-    '../music/' + name + '.mp3',
-  )
-}
-export const studio = track('arrival') !== '../music/arrival.mp3'
+const audio = gameAudio()
 const content = {
   '/': 'public/index.html',
   '/three.js': '../node_modules/three/build/three.module.js',
@@ -36,11 +22,6 @@ const content = {
   '/body.woff2': '../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2',
   '/bold.woff2': '../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2',
   '/mono.woff2': '../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2',
-}
-for (const name of Object.keys(tracks)) content['/' + name + '.mp3'] = track(name)
-for (const name of [...recordings, ...Object.keys(announcements)]) {
-  const file = name + '.mp3'
-  content['/voice/' + file] = recording('studio/voices/' + file, 'voices/' + file, 'robot/' + file)
 }
 const types = {
   html: 'text/html; charset=utf-8',
@@ -103,12 +84,9 @@ export async function gameAsset(req, res, path = req.url.split('?')[0], hosted =
             ? Buffer.from(JSON.stringify(items))
             : file
               ? await readFile(new URL(file, import.meta.url))
-              : null
+              : audio.get(path)
     if (!data) throw Error('not found')
     const headers = {}
-    if (path.endsWith('.mp3') && Object.hasOwn(tracks, path.slice(1, -4))) {
-      headers['X-Score'] = file.startsWith('studio/') || file.endsWith('-eleven.mp3') ? 'studio' : 'synth'
-    }
     if (path === '/land.json') headers['X-Surface'] = mapPath
     if (path === mapPath || path === '/three.js' || path === '/three.core.js') {
       headers.Vary = 'Accept-Encoding'

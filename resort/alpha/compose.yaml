@@ -21,7 +21,6 @@ services:
       FAZUUL_REQUIRE_SAVE: ${FAZUUL_REQUIRE_SAVE:-1}
     volumes:
       - ${FAZUUL_DIR:?Set the absolute data root}/island:/var/lib/fazuul
-      - ${FAZUUL_DIR}/studio:/app/resort/field/studio:ro
       - ${FAZUUL_DIR}/player:/run/fazuul/player
       - ${FAZUUL_DIR}/host:/run/fazuul/host
     logging: &limited

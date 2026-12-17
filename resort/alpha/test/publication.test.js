@@ -99,7 +99,9 @@ test('fixed tunnel isolates host controls, checks origins and resumes a secure p
     '/desk.js',
     '/island.sqlite',
     '/host/http.sock',
-    '/studio/voices/ruckus.mp3',
+    '/audio/meridian.pack',
+    '/arrival.mp3',
+    '/voice/ruckus.mp3',
   ])
     assert.equal((await call(p.player, path, player)).code, 404, path)
   assert.equal((await call(p.player, '/control', player, { action: 'invite' })).code, 404)
@@ -117,6 +119,12 @@ test('fixed tunnel isolates host controls, checks origins and resumes a secure p
   const set = joined.headers['set-cookie'][0]
   assert.ok(set.startsWith('__Host-fazuul=') && set.includes('Secure') && set.includes('HttpOnly'))
   const cookie = set.split(';')[0]
+  for (const path of ['/arrival.mp3', '/voice/ruckus.mp3']) {
+    const result = await call(p.player, path, { ...player, cookie })
+    assert.equal(result.code, 200)
+    assert.equal(result.headers['content-type'], 'audio/mpeg')
+  }
+  assert.equal((await call(p.player, '/audio/meridian.pack', { ...player, cookie })).code, 404)
   const socket = () => new WebSocket('ws+unix://' + p.player + ':/', { headers: { ...player, cookie } })
   const ws = socket()
   await once(ws, 'open')

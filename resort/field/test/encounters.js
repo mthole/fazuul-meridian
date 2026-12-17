@@ -52,9 +52,7 @@ export async function session(prepare, run) {
         sessionStorage.meridian = key
         window.lines = []
         window.takes = []
-        // Follow the actual clip through decoding and playback. Studio and
-        // synthesized lines have different lengths, sometimes exactly the
-        // same length as the noise buffer used for footsteps.
+        // Identify speech by the downloaded recording, even when a noise buffer has the same length.
         const clips = new WeakMap()
         const bytes = Response.prototype.arrayBuffer
         Response.prototype.arrayBuffer = async function (...args) {

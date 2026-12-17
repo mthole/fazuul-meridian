@@ -17,14 +17,13 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const kit = new URL('./kit/', import.meta.url)
-const media = 'arrival canopy vault vesper atrium storm understory'
 const tests =
-  'arcade.test atlas audio browser-engine browser clearance coop encounters game.test guide inspector interface journey.test jungle lift lift.test motion mouse passage performers reel reliefmap salience.test scenes signals.test solve startup streets.test survey transfer transporter transporter.test visions walk'
+  'arcade.test atlas audio browser-engine browser clearance coop encounters game.test guide inspector interface journey.test jungle lift lift.test motion mouse passage performers reel reliefmap salience.test scenes signals.test solve soundbank.test startup streets.test survey transfer transporter transporter.test visions walk'
 const client =
   'acting arcade atelier bake bazaar boot chart city controls decks echoes elevator fauna fixtures flora foley forms gestures halls island labels land landmarks layout lift light look main menus meridian mechanisms passage paths performance props relic relief response routes sculpt shrines sky sound soundtrack sparks speech stream terrain threshold view visions wonders'
 const field =
   'assets catalog descriptions devices elevator engine geography outcomes places server signals sites'
-const host = 'accounts bundle health island publication robot service snapshots start tunnel restore'
+const host = 'accounts bundle health island publication service snapshots start tunnel restore'
 const from = (dir, names, suffix = '') => names.split(' ').map((name) => dir + '/' + name + suffix)
 export const manifest = [
   'README.md',
@@ -35,18 +34,12 @@ export const manifest = [
   ...from('data', 'objects.json rooms.json initial-placements.json recipes.csv majorbbs.json'),
   'source-material/read-map.mjs',
   ...from('resort', 'package.json package-lock.json'),
-  'resort/music/compose.js',
-  ...from('resort/music', media, '.mp3'),
+  ...from('resort/field/audio', 'README.md pack.js meridian.pack'),
   ...from('resort/field', field, '.js'),
   'resort/field/package.json',
   ...from('resort/field/public', client, '.js'),
   ...from('resort/field/public', 'index.html controls.css screen.css sun.svg'),
   ...from('resort/field/test', tests, '.js'),
-  ...from(
-    'resort/field/robot',
-    'bilge moolkoo quorum rommus ruckus wapple snuge drivel snaack kwish arriving closing citydeck lowerdeck coildeck transport cleared beacon',
-    '.mp3',
-  ),
   ...from('resort/alpha', host, '.js'),
   ...from(
     'resort/alpha',
@@ -66,7 +59,7 @@ export function exportSource(dest) {
     const file = existsSync(template) ? template : join(root, rel)
     if (realpathSync(file) !== file || !lstatSync(file).isFile()) throw Error('Unexpected link in ' + rel)
     const bytes = readFileSync(file)
-    if (!/\.(mp3|jpg|mp4)$/.test(rel)) {
+    if (!/\.(pack|jpg|mp4)$/.test(rel)) {
       const s = bytes.toString()
       if (
         /(?:gh[pousr]_[\da-zA-Z]{30}|github_pat_[a-zA-Z0-9_]{30}|sk_[\da-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY|\/Users\/[^/]+\/|192\.168\.\d{1,3}\.\d{1,3})/.test(

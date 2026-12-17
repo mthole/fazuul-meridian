@@ -50,13 +50,13 @@ On a Linux Docker host, build from a clean Git release. Set `FAZUUL_DIR` to an a
 export FAZUUL_RELEASE=$(git rev-parse HEAD)
 export FAZUUL_DIR=/srv/fazuul
 export FAZUUL_PUBLIC_ORIGIN=https://play.example.org
-install -d -m 700 "$FAZUUL_DIR" "$FAZUUL_DIR/island" "$FAZUUL_DIR/studio" "$FAZUUL_DIR/player" "$FAZUUL_DIR/host"
+install -d -m 700 "$FAZUUL_DIR" "$FAZUUL_DIR/island" "$FAZUUL_DIR/player" "$FAZUUL_DIR/host"
 git archive "$FAZUUL_RELEASE" | docker build -t "fazuul-meridian:$FAZUUL_RELEASE" -f resort/alpha/Dockerfile -
 ```
 
 1. For a migration, stop the previous game, check the SQLite database, then copy `island.sqlite` and `backups/` into `$FAZUUL_DIR/island`. Preserve private permissions. Keep a rollback copy. For an entirely new world, set `FAZUUL_REQUIRE_SAVE=0` for first launch only. Return it to `1` after saving the world.
 2. Configure the tunnel with the exact player hostname and service `unix:/run/fazuul/player/http.sock`. Leave the request Host unchanged. Use `http_status:404` as the final rule. Point the proxied DNS record at that tunnel and require HTTPS. The origin checks the hostname, HTTPS forwarding header, client address and request origin.
-3. Run `docker compose -f resort/alpha/compose.yaml up -d` or deploy that file as a standalone stack. Set `FAZUUL_REPOSITORY` to the public GitHub commit URL if available. The startup source archive includes the Dockerfile and Compose template. The optional, read-only studio folder accepts separately licensed audio in `music/` and `voices/`. The game works with an empty folder.
+3. Run `docker compose -f resort/alpha/compose.yaml up -d` or deploy that file as a standalone stack. Set `FAZUUL_REPOSITORY` to the public GitHub commit URL if available. The startup source archive includes the Dockerfile and Compose template. The image already contains the game audio.
 4. Check the public `/api/status` response, game sign-in and WebSocket. The local health check tests the player socket only. Public requests to `/control` and `/desk.js` must fail.
 5. Open the dashboard from a trusted computer using SSH. Adapt the path below to the host. Keep the connection open while using [the private dashboard](http://127.0.0.1:4281/).
 
@@ -94,10 +94,10 @@ The browser tests use Playwright with a local installation of Chrome. Set `WEBKI
 
 The JavaScript client renders the world in Three.js. The Node server runs the rules and sends WebSocket updates. The editable tables under `data/` include spoilers. The maps and messages were transcribed from a user-supplied MajorBBS archive, with earlier reference tables from the published GALFAZ work. The game does not run legacy binaries. The optional historical importer `source-material/read-map.mjs` documents the table format and requires the specific original archive and its extracted files. They are unnecessary to play or modify this release.
 
-Rebuild the seven instrumental scores from `resort` with `node music/compose.js` and FFmpeg. Rebuild the eighteen robot voices from `resort/alpha` with `node robot.js`, eSpeak NG and FFmpeg. They use fixed game lines. No player text is synthesized. Optional studio recordings go in `resort/field/studio/music/` and `resort/field/studio/voices/`, using the bundled MP3 filenames. In Docker, use the corresponding folders in the read-only studio mount. These recordings stay outside the public package.
+The game includes seven scores, ten device performances and eight travel announcements created with ElevenLabs. The recordings play locally with no audio service or API key. No player text is synthesized. The recordings are for use with Fazuul · Meridian only, including forks and modified versions. See the [game audio terms](resort/field/audio/README.md) for the exact scope and how to replace the recordings.
 
 Generate the spaceport film using `npm run trailer` from `resort/alpha`. The script uses the actual game, Chrome and FFmpeg. Supply a fresh output directory as an argument to record another take.
 
 ## Source and license
 
-See [NOTICE.md](NOTICE.md) for credits, changes and third-party licenses, and [LICENSE](LICENSE) for the GNU Affero General Public License v3. Anyone who plays over a network can download the matching game source directly from the landing page. The host builds that archive at startup from the explicit file list in `resort/alpha/bundle.js`. Update the list when adding code. Restart the service after changes. Do not include passwords, invites, databases, private assets or local configuration in a source release.
+See [NOTICE.md](NOTICE.md) for credits, changes and third-party licenses, and [LICENSE](LICENSE) for the code’s GNU Affero General Public License v3. The [game-only audio terms](resort/field/audio/README.md) apply solely to the recordings. Anyone who plays over a network can download the matching game source directly from the landing page. The host builds that archive at startup from the explicit file list in `resort/alpha/bundle.js`. Update the list when adding code. Restart the service after changes. Do not include passwords, invites, databases, private assets or local configuration in a source release.

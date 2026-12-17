@@ -20,6 +20,10 @@ Fazuul · Meridian © 2026 its contributors. This program is free software. You 
 | IBM Plex Mono via Fontsource | [SIL Open Font License](licenses/IBMPlexMono.txt) |
 | Playwright, a development dependency | [Apache 2.0](https://github.com/microsoft/playwright/blob/main/LICENSE) |
 
-The bundled score is synthesized by the included music program. The included robot performances use [eSpeak NG](https://github.com/espeak-ng/espeak-ng) to read fixed puzzle lines and travel announcements. The landing animation is captured from the game. Optional alternate music and voices in the hosted game were generated using ElevenLabs. These studio files remain separate and are not licensed for redistribution by this source package. No one needs an ElevenLabs account to run this game.
+## Game audio
+
+The seven music tracks and eighteen voice recordings in `resort/field/audio/meridian.pack` were created with ElevenLabs. They are provided only for use with Fazuul · Meridian, including forks and modified versions of the game. See the [game audio terms](resort/field/audio/README.md). Those terms concern only the recordings. The code, including the audio player and packing tool, remains under AGPLv3. The underlying puzzle text and dialogue retain their original terms.
+
+The landing animation is captured from the game.
 
 The toolchain, fonts, libraries and upstream materials retain their respective notices. This release grants no endorsement or trademark rights.
