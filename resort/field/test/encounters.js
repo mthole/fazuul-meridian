@@ -52,11 +52,34 @@ export async function session(prepare, run) {
         sessionStorage.meridian = key
         window.lines = []
         window.takes = []
+        // Follow the actual clip through decoding and playback. Studio and
+        // synthesized lines have different lengths, sometimes exactly the
+        // same length as the noise buffer used for footsteps.
+        const clips = new WeakMap()
+        const bytes = Response.prototype.arrayBuffer
+        Response.prototype.arrayBuffer = async function (...args) {
+          const buffer = await bytes.apply(this, args)
+          const match = this.url.match(/\/voice\/(\w+)\.mp3$/)
+          if (match) clips.set(buffer, match[1])
+          return buffer
+        }
+        const decode = AudioContext.prototype.decodeAudioData
+        AudioContext.prototype.decodeAudioData = async function (...args) {
+          const clip = clips.get(args[0])
+          const buffer = await decode.apply(this, args)
+          if (clip) clips.set(buffer, clip)
+          return buffer
+        }
         const start = AudioBufferSourceNode.prototype.start
         AudioBufferSourceNode.prototype.start = function (...args) {
-          const d = this.buffer?.duration
-          if (d && d < 27 && Math.abs(d - 3.6) > 0.09) {
-            const rec = { duration: d, ended: false, delay: args[0] - this.context.currentTime }
+          const clip = clips.get(this.buffer)
+          if (clip) {
+            const rec = {
+              clip,
+              duration: this.buffer.duration,
+              ended: false,
+              delay: args[0] - this.context.currentTime,
+            }
             takes.push(rec)
             this.addEventListener('ended', () => (rec.ended = true))
           }
