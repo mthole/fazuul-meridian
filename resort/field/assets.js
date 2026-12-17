@@ -16,11 +16,17 @@ const mapPath = '/surface-' + createHash('sha256').update(surface).digest('hex')
 const compressed = new Map([[mapPath, gzipSync(surface, { level: 3 })]])
 
 // Distributors can use the bundled instrumental scores without the optional recordings.
-function track(name) {
-  const studio = '../music/' + name + '-eleven.mp3'
-  return existsSync(new URL(studio, import.meta.url)) ? studio : '../music/' + name + '.mp3'
+function recording(...candidates) {
+  return candidates.find((file) => existsSync(new URL(file, import.meta.url))) ?? candidates.at(-1)
 }
-export const studio = existsSync(new URL('../music/arrival-eleven.mp3', import.meta.url))
+function track(name) {
+  return recording(
+    'studio/music/' + name + '.mp3',
+    '../music/' + name + '-eleven.mp3',
+    '../music/' + name + '.mp3',
+  )
+}
+export const studio = track('arrival') !== '../music/arrival.mp3'
 const content = {
   '/': 'public/index.html',
   '/three.js': '../node_modules/three/build/three.module.js',
@@ -35,8 +41,7 @@ const content = {
 }
 for (const name of recordings) {
   const file = name + '.mp3'
-  const dir = existsSync(new URL('voices/' + file, import.meta.url)) ? 'voices/' : 'robot/'
-  content['/voice/' + file] = dir + file
+  content['/voice/' + file] = recording('studio/voices/' + file, 'voices/' + file, 'robot/' + file)
 }
 const types = {
   html: 'text/html; charset=utf-8',

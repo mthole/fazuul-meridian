@@ -24,7 +24,7 @@ const client =
   'acting arcade atelier bake bazaar boot bridges chart city controls decks echoes elevator fauna fixtures flora foley forms gestures halls island labels land landmarks layout lift light look main menus meridian mechanisms passage paths performance props relic relief response routes sculpt shrines sky sound sparks speech stream terrain threshold view visions wonders'
 const field =
   'assets catalog descriptions devices elevator engine geography outcomes places server signals sites'
-const host = 'accounts bundle island robot service snapshots start tunnel restore'
+const host = 'accounts bundle health island publication robot service snapshots start tunnel restore'
 const from = (dir, names, suffix = '') => names.split(' ').map((name) => dir + '/' + name + suffix)
 export const manifest = [
   'README.md',
@@ -44,7 +44,10 @@ export const manifest = [
   ...from('resort/field/test', tests, '.js'),
   ...from('resort/field/robot', 'bilge moolkoo quorum rommus ruckus wapple', '.mp3'),
   ...from('resort/alpha', host, '.js'),
-  ...from('resort/alpha', 'package.json test/play.js test/postcard.js test/alpha.test.js'),
+  ...from(
+    'resort/alpha',
+    'package.json test/play.js test/postcard.js test/alpha.test.js test/publication.test.js Dockerfile compose.yaml',
+  ),
   ...from(
     'resort/alpha/site',
     'gate.mp4 gate.jpg mark.svg desk.html desk.css desk.js arrival.html arrival.css arrival.js',

@@ -38,6 +38,32 @@ The dashboard shows the new HTTPS address after a live check succeeds. Send new 
 
 This is a small private alpha. The landing page and source archive are publicly readable when the tunnel is open. Registration requires a valid invitation. Use a trusted machine. **Anyone with local access to the host's loopback ports can administer the island.** Do not forward either port, run on a shared computer, or put the dashboard behind a tunnel. The dashboard checks the Host and request origin. Each island must run as a single process. The server limits new connections, sign-ins, message sizes, and per-connection rates.
 
+### Fixed HTTPS address with Docker
+
+The Compose example uses a dedicated, remotely managed Cloudflare Tunnel. The game has no IP network. It listens on two private Unix sockets. Only the player socket is shared with the connector. The host dashboard stays on a separate mount. Both containers run as user 1000 and publish no ports.
+
+On a Linux Docker host, build from a clean Git release. Set `FAZUUL_DIR` to an absolute, private path outside the checkout, owned by UID 1000. Supply the connector's `TUNNEL_TOKEN` to the tunnel through your stack environment or secret manager. Never type the token into a command, put it in a file or include it in the game image.
+
+```sh
+export FAZUUL_RELEASE=$(git rev-parse HEAD)
+export FAZUUL_DIR=/srv/fazuul
+export FAZUUL_PUBLIC_ORIGIN=https://play.example.org
+install -d -m 700 "$FAZUUL_DIR" "$FAZUUL_DIR/island" "$FAZUUL_DIR/studio" "$FAZUUL_DIR/player" "$FAZUUL_DIR/host"
+git archive "$FAZUUL_RELEASE" | docker build -t "fazuul-meridian:$FAZUUL_RELEASE" -f resort/alpha/Dockerfile -
+```
+
+1. For a migration, stop the previous game, check the SQLite database, then copy `island.sqlite` and `backups/` into `$FAZUUL_DIR/island`. Preserve private permissions. Keep a rollback copy. For an entirely new world, set `FAZUUL_REQUIRE_SAVE=0` for first launch only. Return it to `1` after saving the world.
+2. Configure the tunnel with the exact player hostname and service `unix:/run/fazuul/player/http.sock`. Leave the request Host unchanged. Use `http_status:404` as the final rule. Point the proxied DNS record at that tunnel and require HTTPS. The origin checks the hostname, HTTPS forwarding header, client address and request origin.
+3. Run `docker compose -f resort/alpha/compose.yaml up -d` or deploy that file as a standalone stack. Set `FAZUUL_REPOSITORY` to the public GitHub commit URL if available. The startup source archive includes the Dockerfile and Compose template. The optional, read-only studio folder accepts separately licensed audio in `music/` and `voices/`. The game works with an empty folder.
+4. Check the public `/api/status` response, game sign-in and WebSocket. The local health check tests the player socket only. Public requests to `/control` and `/desk.js` must fail.
+5. Open the dashboard from a trusted computer using SSH. Adapt the path below to the host. Keep the connection open while using [the private dashboard](http://127.0.0.1:4281/).
+
+```sh
+ssh -NT -o ExitOnForwardFailure=yes -L 127.0.0.1:4281:/srv/fazuul/host/http.sock server
+```
+
+Back up the game before updating. Stop the existing game before attaching another container to the same island. A new hostname requires players to sign in again. Their accounts, invite codes and progress travel with the database.
+
 ### Host controls and data
 
 - **Rescue** sends a pilot back to port with their pack, including at next login for an offline pilot. **Sign out** ends current sessions. **Suspend** also blocks sign-in. **Recovery link** creates one password reset valid for 30 minutes. Only send it after verifying the recipient. Using it revokes existing sessions.

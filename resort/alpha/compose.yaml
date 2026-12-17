@@ -1,0 +1,50 @@
+# Supply the connector token through the stack environment. Never commit it.
+name: fazuul
+services:
+  game:
+    image: fazuul-meridian:${FAZUUL_RELEASE:?Set the release tag}
+    pull_policy: never
+    container_name: fazuul
+    restart: unless-stopped
+    init: true
+    network_mode: none
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 768m
+    stop_grace_period: 25s
+    environment:
+      FAZUUL_PUBLIC_ORIGIN: ${FAZUUL_PUBLIC_ORIGIN:?Set the exact HTTPS player origin}
+      FAZUUL_REPOSITORY: ${FAZUUL_REPOSITORY:-}
+      FAZUUL_REQUIRE_SAVE: ${FAZUUL_REQUIRE_SAVE:-1}
+    volumes:
+      - ${FAZUUL_DIR:?Set the absolute data root}/island:/var/lib/fazuul
+      - ${FAZUUL_DIR}/studio:/app/resort/field/studio:ro
+      - ${FAZUUL_DIR}/player:/run/fazuul/player
+      - ${FAZUUL_DIR}/host:/run/fazuul/host
+    logging: &limited
+      driver: json-file
+      options:
+        max-size: 5m
+        max-file: "3"
+  tunnel:
+    image: cloudflare/cloudflared@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
+    container_name: fazuul-tunnel
+    restart: unless-stopped
+    depends_on:
+      game:
+        condition: service_healthy
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 192m
+    command: ["tunnel", "--no-autoupdate", "--metrics", "127.0.0.1:2000", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Provide the connector token through the environment}
+    volumes:
+      - ${FAZUUL_DIR}/player:/run/fazuul/player:ro
+    logging: *limited

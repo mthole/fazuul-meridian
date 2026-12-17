@@ -74,7 +74,7 @@ const actions = {
   resume: ['Reopen the island', 'Players can enter the game again.', 'Reopen'],
   backup: [
     'Back up the world',
-    'Save a verified copy of accounts, player progress and the island on this Mac.',
+    'Save a verified copy of accounts, player progress and the island on the host.',
     'Back up now',
   ],
 }
@@ -171,21 +171,27 @@ async function refresh() {
     const s = await request()
     if (ticket !== poll) return
     info = s
-    const publicReady = !!s.link && s.connected
-    $('state').textContent = publicReady
-      ? 'Tunnel connected'
-      : s.enabled
-        ? 'Connecting to Cloudflare'
-        : 'Local preview'
-    $('state').dataset.online = String(publicReady)
+    const publicReady = !!s.link && (s.fixed || s.connected)
+    $('state').textContent = s.fixed
+      ? 'Fixed player address'
+      : publicReady
+        ? 'Tunnel connected'
+        : s.enabled
+          ? 'Connecting to Cloudflare'
+          : 'Local preview'
+    $('state').dataset.online = String(s.connected)
     $('link').textContent = publicReady ? s.link : s.enabled ? 'Waiting for a verified address' : s.play
-    $('tip').textContent = publicReady
-      ? 'Share an invitation with new pilots. Returning pilots only need this address.'
-      : s.enabled
-        ? 'Cloudflare may take several minutes to publish the address. The game is available on this Mac.'
-        : 'Only this Mac can reach this game.'
+    $('tip').textContent = s.fixed
+      ? 'Open the game to check public access. New pilots need an invitation.'
+      : publicReady
+        ? 'Share an invitation with new pilots. Returning pilots only need this address.'
+        : s.enabled
+          ? 'Cloudflare may take several minutes to publish the address. The game is available on the host.'
+          : 'The game is only available on this computer.'
     $('open').href = s.link || s.play
     $('local').href = s.play
+    $('local').hidden = !!s.fixed
+    $('quickAdvice').hidden = !!s.fixed
     $('copy').disabled = !!s.enabled && !publicReady
     $('open').hidden = !publicReady
     $('invite').disabled = !!s.enabled && !publicReady
@@ -215,7 +221,7 @@ async function refresh() {
     info = null
     $('state').textContent = 'Host unavailable'
     $('state').dataset.online = 'false'
-    $('link').textContent = 'Check the Mac server'
+    $('link').textContent = 'Check the host connection'
     $('tip').textContent = 'Waiting for the host to reconnect.'
     $('copy').disabled = $('invite').disabled = true
     $('open').hidden = true

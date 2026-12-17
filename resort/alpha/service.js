@@ -5,6 +5,7 @@ import { isIP } from 'node:net'
 import { once } from 'node:events'
 import { WebSocketServer } from 'ws'
 import { check, Problem } from './accounts.js'
+import { listenPrivate } from './publication.js'
 import { Island, capacity } from './island.js'
 import { gameAsset, preview, studio } from '../field/assets.js'
 
@@ -100,7 +101,19 @@ function limiter() {
     check(++bucket.n <= max, 'Too many attempts. Try again in a minute.', 429)
   }
 }
-export async function startAlpha({ folder, source, port = 0, hostPort = 0, tunnel = {}, repository }) {
+export async function startAlpha({
+  folder,
+  source,
+  port = 0,
+  hostPort = 0,
+  tunnel = {},
+  repository,
+  published,
+}) {
+  if (published && (!Number.isInteger(hostPort) || hostPort < 1 || hostPort > 65535))
+    throw Error('Choose a valid HOST_PORT for the forwarded dashboard.')
+  const deskUrl = () => (published ? 'http://' + local + ':' + hostPort : asUrl(controls))
+  const playUrl = () => (published ? published.origin : asUrl(entrance))
   const island = new Island(folder)
   const accounts = island.accounts
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false })
@@ -109,22 +122,23 @@ export async function startAlpha({ folder, source, port = 0, hostPort = 0, tunne
   function connection(req, desk) {
     const h = req.headers,
       host = h.host
-    const direct = asUrl(desk ? controls : entrance)
-    check(req.socket.remoteAddress === local, 'Local transport only.', 403)
+    const direct = desk ? deskUrl() : playUrl()
+    if (!published) check(req.socket.remoteAddress === local, 'Local transport only.', 403)
     if ('http://' + host === direct && !h['cf-ray'] && !h['cf-connecting-ip'] && !h['x-forwarded-for']) {
       return { origin: direct, ip: local }
     }
+    const allowed = published?.origin || tunnel.url
     const ip = h['cf-connecting-ip']
     check(
       !desk &&
-        tunnel.url &&
-        'https://' + host === tunnel.url &&
+        allowed &&
+        'https://' + host === allowed &&
         h['x-forwarded-proto'] === 'https' &&
         isIP(ip || ''),
       'Unexpected address.',
       403,
     )
-    return { origin: tunnel.url, ip }
+    return { origin: allowed, ip }
   }
   async function route(req, res, desk) {
     const { origin, ip } = connection(req, desk)
@@ -180,8 +194,9 @@ export async function startAlpha({ folder, source, port = 0, hostPort = 0, tunne
       check(path === '/control', 'Not found.', 404)
       return json(res, {
         ...island.report(),
-        play: asUrl(entrance),
-        link: tunnel.url ?? null,
+        play: playUrl(),
+        link: published?.origin || tunnel.url || null,
+        fixed: !!published,
         connected: !!tunnel.connected,
         enabled: !!tunnel.enabled,
       })
@@ -320,11 +335,16 @@ export async function startAlpha({ folder, source, port = 0, hostPort = 0, tunne
     island.shutdown()
   }
   try {
-    await once(controls.listen(hostPort, local), 'listening')
-    await once(entrance.listen(port, local), 'listening')
+    if (published) {
+      await listenPrivate(controls, published.desk)
+      await listenPrivate(entrance, published.player)
+    } else {
+      await once(controls.listen(hostPort, local), 'listening')
+      await once(entrance.listen(port, local), 'listening')
+    }
   } catch (error) {
     close()
     throw error
   }
-  return { play: asUrl(entrance), desk: asUrl(controls), close }
+  return { play: playUrl(), desk: deskUrl(), close }
 }
