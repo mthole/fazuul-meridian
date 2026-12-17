@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+    <meta name="theme-color" content="#10242e" />
+    <title>Fazuul · Meridian</title>
+    <link rel="icon" href="/sun.svg" />
+    <link rel="stylesheet" href="/screen.css" />
+    <link rel="stylesheet" href="/controls.css" />
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Explore the planet. Drag to look around."></canvas>
+    <div id="tags"></div>
+    <div id="shade"></div>
+    <header>
+      <button id="look" class="glass" aria-label="Look around" title="Look around (L)">
+        <img src="/sun.svg" alt="" />
+        <span id="place"
+          ><small>FAZUUL <em id="number">001</em></small
+          ><b id="title">Spaceport Tarmac</b></span
+        >
+        <span data-icon="eye" aria-hidden="true"></span>
+      </button>
+      <nav class="glass" aria-label="Traveler controls">
+        <button id="online" title="Players and profile (P)"><i></i><span>Linking</span></button>
+        <button id="journal" data-icon="book" title="Notebook (G)" aria-label="Notebook"></button>
+        <button id="view" data-icon="view" title="Change camera (V)" aria-label="Change camera"></button>
+        <button
+          id="audio"
+          data-icon="mute"
+          title="Toggle sound"
+          aria-label="Toggle sound"
+          aria-pressed="false"
+        ></button>
+        <button id="help" data-icon="help" title="How to play (H)" aria-label="Help"></button>
+      </nav>
+    </header>
+    <div id="notice" role="status"></div>
+    <div id="boarding" class="glass" hidden>
+      <div><b></b><small></small></div>
+      <button id="liftAction" type="button"></button>
+      <button id="liftGo" type="button" hidden>Go now</button>
+    </div>
+    <div id="passage" hidden role="status">
+      <div>
+        <small></small><b></b>
+        <div class="tripMeter">
+          <progress max="100" value="0" aria-label="Travel progress"></progress>
+          <span aria-hidden="true"></span>
+        </div>
+        <div class="tripWait" hidden>Waiting for the landing…</div>
+      </div>
+      <button type="button" aria-label="Skip travel">Skip <span aria-hidden="true">›</span></button>
+    </div>
+    <div id="context">
+      <div id="intro"></div>
+      <button id="interact" class="glass" hidden></button>
+    </div>
+    <aside id="terminal">
+      <button
+        id="transcript"
+        title="Open full transcript"
+        aria-label="Transcript"
+        aria-live="polite"
+      ></button>
+      <div id="radio" class="glass" role="group" aria-label="Communication">
+        <button id="talk" title="Speak nearby (T)" aria-label="Talk to nearby players">
+          <span data-icon="talk"></span>Talk
+        </button>
+        <button id="gesture" title="Gestures" aria-label="Gestures" data-icon="gesture"></button>
+        <button
+          id="history"
+          title="History and commands"
+          aria-label="History and commands"
+          data-icon="history"
+        ></button>
+      </div>
+      <form id="prompt" class="glass" hidden>
+        <button type="button" id="leavePrompt" data-icon="close" aria-label="Close input"></button>
+        <select id="channel" aria-label="Message type">
+          <option value="say">Say</option>
+          <option value="yell">Yell</option>
+          <option value="cmd">Command</option>
+        </select>
+        <input
+          id="command"
+          aria-label="Type a command"
+          placeholder="Type a command…"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          maxlength="200"
+          enterkeyhint="send"
+        />
+        <button id="send" data-icon="send" title="Send command" aria-label="Send"></button>
+      </form>
+    </aside>
+    <div id="pack" class="glass" role="group" aria-label="Items in hand" hidden></div>
+    <div id="stick" aria-label="Move"><div></div></div>
+    <div id="rose" class="glass" role="group" aria-label="Travel">
+      <button id="map" title="Open map (M)" aria-label="Open map">
+        <canvas id="streetmap" width="336" height="336"></canvas>
+        <span id="needle"></span>
+        <span data-icon="map" aria-hidden="true"></span>
+      </button>
+      <div id="exits"></div>
+    </div>
+    <dialog aria-labelledby="panelTitle">
+      <div id="paneTools">
+        <button id="back" data-icon="back" aria-label="Back" hidden></button
+        ><button id="close" data-icon="close" aria-label="Close"></button>
+      </div>
+      <div id="panel"></div>
+    </dialog>
+    <div id="cover">
+      <img src="/sun.svg" alt="" />
+      <b>FAZUUL</b>
+      <p role="status" id="loading">Receiving the island survey</p>
+      <button id="retry" class="glass" hidden>Try again</button>
+    </div>
+    <script type="module" src="/boot.js"></script>
+  </body>
+</html>

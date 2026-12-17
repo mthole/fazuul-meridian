@@ -1,0 +1,1660 @@
+{
+  "_provenance": {
+    "compiled": "2026-12-16",
+    "method": "Transcribed from machine-read summaries of FAZGOB.C, FAZGST.C, FAZDAT.H, FAZORU.C, FAZSRO.C, FAZCST.C, FAZCAX.C and FAZGAM.C in github.com/elwynor/galfaz (formerly elwynor/elwfaz), plus GALFAZ.MSG from github.com/tlack/fazuul. Not copied from a clone.",
+    "confidence": "Recipes for tier 2 are confirmed by independent player reports. Everything else comes from one automated reading of the source and should be verified against the files.",
+    "upstream_license": "Source repo is AGPL-3.0 (LICENSE.txt read 2026-12-16). Game content copyright Galacticomm 1984-1992 / Elwynor Technologies."
+  },
+  "_notes": [
+    "State = room. 353 states in the source table, ids 0-352.",
+    "Exits are in the source order north, south, east, west; the order was confirmed by symmetric pairs (e.g. 285 S->0 and 0 N->285).",
+    "Only states 0-11 and 285-352 are decoded here. The jungle (roughly 4-284) is not mapped in this file.",
+    "Some exits change at run time: the elevator (293/335/340), the sepper wall (299 E->304), the grinfrazzitz doors (307), and the transporter chamber (351).",
+    "Room description text lives in the message file at FAZ100-FAZ352 and FAZ400-FAZ460; several states share one description."
+  ],
+  "regions": [
+    {
+      "states": "0-3",
+      "what": "city entrances (south, north, west) and the spaceport tarmac (east)"
+    },
+    {
+      "states": "4-128",
+      "what": "jungle: walls, underbrush, statue rooms, the freenish"
+    },
+    {
+      "states": "129-136, 206, 253, 263, 277-283",
+      "what": "thunderstorm rooms"
+    },
+    {
+      "states": "137-284",
+      "what": "more jungle and storm rooms, with the nofzinger, mongooosk, Orb, spaceship, oolgorboid, oddlewokkus and blub sites (inferred from the special sites; not mapped here)"
+    },
+    {
+      "states": "285-288",
+      "what": "reception areas and gate walkways just inside the walls"
+    },
+    {
+      "states": "289-303",
+      "what": "public city: Hall of Umflungoo, Foon-Ball Emporium, ozone chamber, dome, hall of voices"
+    },
+    {
+      "states": "304-312",
+      "what": "behind the ozone chamber wall: wheel, grinfrazzitz, tables, spark chambers"
+    },
+    {
+      "states": "313-319",
+      "what": "restricted area: gold chamber, control and transfer chambers (reached by gwirg lift from 301)"
+    },
+    {
+      "states": "320-333",
+      "what": "laboratory wing: golden hopper, globes, corridors, transporter lobby, granfalloon, ribbenfratz"
+    },
+    {
+      "states": "334",
+      "what": "limbo"
+    },
+    {
+      "states": "335-339",
+      "what": "lower passages: zleen chute, globules, evaporator"
+    },
+    {
+      "states": "340-351",
+      "what": "coil level: observation deck, coils, hopper, console, wall box, transporter chamber"
+    },
+    {
+      "states": "352",
+      "what": "'nowhere': the win-test state"
+    }
+  ],
+  "first_states": [
+    {
+      "id": 0,
+      "name": "southern city entrance",
+      "message_key": "FAZ100",
+      "exits": {
+        "N": 285,
+        "S": 37,
+        "E": 9,
+        "W": 8
+      },
+      "initial_objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "spaceport tarmac (new players start here)",
+      "message_key": "FAZ101",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": 286
+      },
+      "initial_objects": [
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "northern city entrance",
+      "message_key": "FAZ102",
+      "exits": {
+        "N": 55,
+        "S": 287,
+        "E": 21,
+        "W": 22
+      },
+      "initial_objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "western city entrance",
+      "message_key": "FAZ103",
+      "exits": {
+        "N": 29,
+        "S": 4,
+        "E": 288,
+        "W": 30
+      },
+      "initial_objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "jungle, wall to the east",
+      "message_key": "FAZ107",
+      "exits": {
+        "N": 3,
+        "S": 5,
+        "E": null,
+        "W": 31
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 5,
+      "name": "jungle, wall to the east",
+      "message_key": "FAZ107",
+      "exits": {
+        "N": 4,
+        "S": 6,
+        "E": null,
+        "W": 32
+      },
+      "initial_objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "southwest corner of the wall",
+      "message_key": "FAZ108",
+      "exits": {
+        "N": 5,
+        "S": 34,
+        "E": 7,
+        "W": 33
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 7,
+      "name": "jungle, wall to the north",
+      "message_key": "FAZ130",
+      "exits": {
+        "N": null,
+        "S": 35,
+        "E": 8,
+        "W": 6
+      },
+      "initial_objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 120,
+          "name": "hieroglyphics"
+        },
+        {
+          "id": 119,
+          "name": "wall"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "jungle, wall to the north",
+      "message_key": "FAZ104",
+      "exits": {
+        "N": null,
+        "S": 36,
+        "E": 0,
+        "W": 7
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 9,
+      "name": "jungle, wall to the north",
+      "message_key": "FAZ104",
+      "exits": {
+        "N": null,
+        "S": 38,
+        "E": 10,
+        "W": 0
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 10,
+      "name": "jungle, wall to the north",
+      "message_key": "FAZ104",
+      "exits": {
+        "N": null,
+        "S": 39,
+        "E": 11,
+        "W": 9
+      },
+      "initial_objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "jungle, wall to the north",
+      "message_key": "FAZ104",
+      "exits": {
+        "N": null,
+        "S": 40,
+        "E": 12,
+        "W": 10
+      },
+      "initial_objects": []
+    }
+  ],
+  "special_states": [
+    {
+      "id": 77,
+      "name": "standing near the platform",
+      "message_key": "FAZ139",
+      "handler": "cm77",
+      "behaviour": "'stand' on the platform: a vision."
+    },
+    {
+      "id": 104,
+      "name": "jungle beside a statue",
+      "message_key": "FAZ150",
+      "handler": "cm104",
+      "behaviour": "Statue: 1-in-16 chance of a hint when someone talks."
+    },
+    {
+      "id": 108,
+      "name": "jungle with the freenish",
+      "message_key": "FAZ136",
+      "handler": "cm108",
+      "behaviour": "'drink' while the blue-juice gusher runs: hallucination sequence (four messages, 120 ticks apart)."
+    },
+    {
+      "id": 109,
+      "name": "jungle beside a statue",
+      "message_key": "FAZ149",
+      "handler": "cm109",
+      "behaviour": "Statue hint, as 104."
+    },
+    {
+      "id": 113,
+      "name": "jungle beside a statue",
+      "message_key": "FAZ148",
+      "handler": "cm113",
+      "behaviour": "Statue hint, as 104."
+    },
+    {
+      "id": 116,
+      "name": "jungle beside a statue",
+      "message_key": "FAZ147",
+      "handler": "cm116",
+      "behaviour": "Statue hint, as 104."
+    },
+    {
+      "id": 137,
+      "name": "standing before the nofzinger",
+      "message_key": "FAZ146",
+      "handler": "cm137",
+      "behaviour": "Converter: tuskaloosa (130) -> gwamp (128)."
+    },
+    {
+      "id": 152,
+      "name": "jungle next to the mongooosk",
+      "message_key": "FAZ138",
+      "handler": "cm152",
+      "behaviour": "Placeholder handler; does nothing."
+    },
+    {
+      "id": 193,
+      "name": "standing before the Orb That Talks",
+      "message_key": "FAZ152",
+      "handler": "cm193",
+      "behaviour": "Touch/stroke the orb: next wall-box opening yields a rebozo (61) instead of a traset (21)."
+    },
+    {
+      "id": 251,
+      "name": "standing before the oddlewokkus",
+      "message_key": "FAZ142",
+      "handler": "cm251",
+      "behaviour": "Converter: tier-5 zarkon (38) -> slosh (129)."
+    },
+    {
+      "id": 284,
+      "name": "standing before the blub",
+      "message_key": "FAZ145",
+      "handler": "cm284",
+      "behaviour": "Converter: slosh (129) -> tuskaloosa (130)."
+    },
+    {
+      "id": 290,
+      "name": "short corridor",
+      "message_key": "FAZ290",
+      "handler": "cm290",
+      "behaviour": "Transporter call point: drop a wigglesnort (4) in the slot."
+    },
+    {
+      "id": 291,
+      "name": "Hall of Umflungoo",
+      "message_key": "FAZ291",
+      "handler": "umflun",
+      "behaviour": "Umflungoo word game; prize is a flungoon (59)."
+    },
+    {
+      "id": 298,
+      "name": "Foon-Ball Emporium",
+      "message_key": "FAZ298",
+      "handler": "foon",
+      "behaviour": "Foon-Ball; prize is a foonprize (55)."
+    },
+    {
+      "id": 299,
+      "name": "ozone chamber",
+      "message_key": "FAZ299",
+      "handler": "osmo",
+      "behaviour": "The Osmotic; prize is a zleen (57). East wall can be dissolved with a sepper (19) to reach 304."
+    },
+    {
+      "id": 302,
+      "name": "dome with many lights",
+      "message_key": "FAZ302",
+      "handler": "cm302",
+      "behaviour": "'think green' raises the green-light counter (status bit 0)."
+    },
+    {
+      "id": 303,
+      "name": "hall of voices",
+      "message_key": "FAZ303",
+      "handler": "cm303",
+      "behaviour": "'listen' / 'hear': one of ten random messages."
+    },
+    {
+      "id": 306,
+      "name": "room with the wheel",
+      "message_key": "FAZ306",
+      "handler": "cm306",
+      "behaviour": "'spin' the wheel: random number 1-36."
+    },
+    {
+      "id": 307,
+      "name": "room with the grinfrazzitz",
+      "message_key": "FAZ307",
+      "handler": "cm307",
+      "behaviour": "Button, three-press cycle: lock doors (auto-reopen after 120 ticks), everyone drops their objects, reopen."
+    },
+    {
+      "id": 310,
+      "name": "western spark chamber",
+      "message_key": "FAZ310",
+      "handler": "cm310",
+      "behaviour": "'dance' advances this chamber's colour stage 0-3 (status bit 1)."
+    },
+    {
+      "id": 311,
+      "name": "middle spark chamber",
+      "message_key": "FAZ311",
+      "handler": "cm311",
+      "behaviour": "As 310."
+    },
+    {
+      "id": 312,
+      "name": "eastern spark chamber",
+      "message_key": "FAZ312",
+      "handler": "cm312",
+      "behaviour": "As 310."
+    },
+    {
+      "id": 318,
+      "name": "metastatic control chamber",
+      "message_key": "FAZ768",
+      "handler": "cm318",
+      "behaviour": "Control panel: speech is relayed to 321 and 345; 'press button on panel' starts the transfer when all four status bits are set."
+    },
+    {
+      "id": 320,
+      "name": "room with the hopper",
+      "message_key": "FAZ320",
+      "handler": "cm320",
+      "behaviour": "Golden hopper: accepts a ring (128/129/130) and remembers which."
+    },
+    {
+      "id": 321,
+      "name": "console room",
+      "message_key": "FAZ321",
+      "handler": "cm321",
+      "behaviour": "Console: press its button when the globe count is 5 to set status bit 2."
+    },
+    {
+      "id": 322,
+      "name": "room with 5 buttons",
+      "message_key": "FAZ322",
+      "handler": "cm322",
+      "behaviour": "Five coloured buttons; correct order blue, green, purple, red, yellow."
+    },
+    {
+      "id": 330,
+      "name": "transporter lobby",
+      "message_key": "FAZ330",
+      "handler": "cm330",
+      "behaviour": "Transporter call point (wigglesnort in the slot)."
+    },
+    {
+      "id": 331,
+      "name": "room with the granfalloon",
+      "message_key": "FAZ331",
+      "handler": "cm331",
+      "behaviour": "Ticket maker: mongoo (2) -> ravus (18), gongo (12) -> flingle (31), torrel (23) -> greeb (52)."
+    },
+    {
+      "id": 333,
+      "name": "giant ribbenfratz",
+      "message_key": "FAZ333",
+      "handler": "cm333",
+      "behaviour": "Movie player: ravus, flingle, greeb play movies 1, 2, 3 (shown in states 330-333)."
+    },
+    {
+      "id": 334,
+      "name": "limbo",
+      "message_key": "FAZ334",
+      "handler": "cm334",
+      "behaviour": "'let there be <object>' creates any of the first 69 objects if there is room."
+    },
+    {
+      "id": 336,
+      "name": "hall with the stone floor",
+      "message_key": "FAZ336",
+      "handler": "cm336",
+      "behaviour": "Chute slot turns the player into a zleen."
+    },
+    {
+      "id": 337,
+      "name": "among the floating globules",
+      "message_key": "FAZ337",
+      "handler": "cm337",
+      "behaviour": "A player holding a mongoo loses it in a puff of smoke."
+    },
+    {
+      "id": 338,
+      "name": "room bathed in indefinable light",
+      "message_key": "FAZ338",
+      "handler": "cm338",
+      "behaviour": "Evaporator: your third carried object vanishes if its id is odd."
+    },
+    {
+      "id": 343,
+      "name": "room with the large hopper",
+      "message_key": "FAZ343",
+      "handler": "cm343",
+      "behaviour": "Coil hopper: feed torkus (1), framus (10), tracton (16), snalt (40) in that order."
+    },
+    {
+      "id": 345,
+      "name": "in front of the console",
+      "message_key": "FAZ345",
+      "handler": "cm345",
+      "behaviour": "Coil console: press its button at coil level 4 to set status bit 3."
+    },
+    {
+      "id": 346,
+      "name": "hallway",
+      "message_key": null,
+      "handler": "cm346 (unconfirmed)",
+      "behaviour": "Transporter home position. FAZSRO.C was read as having a call handler for this state, but the state table lists no handler here and the hexagonal slots are placed only in 290 and 330. Verify."
+    },
+    {
+      "id": 349,
+      "name": "room with the box on the wall",
+      "message_key": "FAZ349",
+      "handler": "cm349",
+      "behaviour": "'open box': traset (21), or rebozo (61) after the Orb. Slot cycles ruckus (25) -> rommus (24) -> ravus (18) -> ruckus."
+    },
+    {
+      "id": 351,
+      "name": "weird egg-shaped chamber",
+      "message_key": "FAZ351",
+      "handler": "cm351",
+      "behaviour": "Transporter interior: frakkle (6) -> 346, rukkle (9) -> 290, snarp (29) -> 330."
+    },
+    {
+      "id": 352,
+      "name": "nowhere",
+      "message_key": "FAZ352",
+      "handler": "cm352",
+      "behaviour": "Win test: type the three numbers."
+    }
+  ],
+  "city_states": [
+    {
+      "id": 285,
+      "name": "south reception area",
+      "exits": {
+        "N": 292,
+        "S": 0,
+        "E": 289,
+        "W": null
+      },
+      "initial_objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 69,
+          "name": "desk"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "id": 286,
+      "name": "east-gate walkway",
+      "exits": {
+        "N": null,
+        "S": 291,
+        "E": 1,
+        "W": 296
+      },
+      "initial_objects": [
+        {
+          "id": 80,
+          "name": "gate"
+        },
+        {
+          "id": 116,
+          "name": "gwirg"
+        }
+      ]
+    },
+    {
+      "id": 287,
+      "name": "north-gate walkway",
+      "exits": {
+        "N": 2,
+        "S": 299,
+        "E": null,
+        "W": 300
+      },
+      "initial_objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "id": 288,
+      "name": "west reception area",
+      "exits": {
+        "N": null,
+        "S": 295,
+        "E": 298,
+        "W": 3
+      },
+      "initial_objects": [
+        {
+          "id": 80,
+          "name": "gate"
+        },
+        {
+          "id": 69,
+          "name": "desk"
+        }
+      ]
+    },
+    {
+      "id": 289,
+      "name": "room with scintillating walls",
+      "exits": {
+        "N": 290,
+        "S": null,
+        "E": null,
+        "W": 285
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 290,
+      "name": "short corridor",
+      "exits": {
+        "N": 291,
+        "S": 289,
+        "E": null,
+        "W": null
+      },
+      "message_key": "FAZ290",
+      "handler": "cm290",
+      "behaviour": "Transporter call point: drop a wigglesnort (4) in the slot.",
+      "initial_objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 71,
+          "name": "slot"
+        }
+      ]
+    },
+    {
+      "id": 291,
+      "name": "Hall of Umflungoo",
+      "exits": {
+        "N": 286,
+        "S": 290,
+        "E": null,
+        "W": null
+      },
+      "message_key": "FAZ291",
+      "handler": "umflun",
+      "behaviour": "Umflungoo word game; prize is a flungoon (59).",
+      "initial_objects": []
+    },
+    {
+      "id": 292,
+      "name": "dogleg hallway",
+      "exits": {
+        "N": 294,
+        "S": 285,
+        "E": null,
+        "W": 293
+      },
+      "initial_objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 70,
+          "name": "dirt"
+        }
+      ]
+    },
+    {
+      "id": 293,
+      "name": "vibrating cubicle",
+      "exits": {
+        "N": 295,
+        "S": null,
+        "E": 292,
+        "W": null
+      },
+      "initial_objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 70,
+          "name": "dirt"
+        }
+      ]
+    },
+    {
+      "id": 294,
+      "name": "hall with faded map",
+      "exits": {
+        "N": 298,
+        "S": 292,
+        "E": 296,
+        "W": 295
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 295,
+      "name": "room with weird substances",
+      "exits": {
+        "N": 288,
+        "S": 293,
+        "E": 294,
+        "W": null
+      },
+      "initial_objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 75,
+          "name": "case"
+        },
+        {
+          "id": 76,
+          "name": "substances"
+        }
+      ]
+    },
+    {
+      "id": 296,
+      "name": "glowing sphere",
+      "exits": {
+        "N": 297,
+        "S": null,
+        "E": 286,
+        "W": 294
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 297,
+      "name": "courtyard",
+      "exits": {
+        "N": null,
+        "S": 296,
+        "E": null,
+        "W": 298
+      },
+      "initial_objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 79,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "id": 298,
+      "name": "Foon-Ball Emporium",
+      "exits": {
+        "N": 300,
+        "S": 294,
+        "E": 297,
+        "W": 288
+      },
+      "message_key": "FAZ298",
+      "handler": "foon",
+      "behaviour": "Foon-Ball; prize is a foonprize (55).",
+      "initial_objects": []
+    },
+    {
+      "id": 299,
+      "name": "ozone chamber",
+      "exits": {
+        "N": 287,
+        "S": null,
+        "E": null,
+        "W": null
+      },
+      "message_key": "FAZ299",
+      "handler": "osmo",
+      "behaviour": "The Osmotic; prize is a zleen (57). East wall can be dissolved with a sepper (19) to reach 304.",
+      "initial_objects": []
+    },
+    {
+      "id": 300,
+      "name": "glowing pathway",
+      "exits": {
+        "N": 301,
+        "S": 298,
+        "E": 287,
+        "W": 302
+      },
+      "initial_objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "id": 301,
+      "name": "jet black chamber",
+      "exits": {
+        "N": null,
+        "S": 300,
+        "E": null,
+        "W": 303
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 302,
+      "name": "dome with many lights",
+      "exits": {
+        "N": 303,
+        "S": null,
+        "E": 300,
+        "W": null
+      },
+      "message_key": "FAZ302",
+      "handler": "cm302",
+      "behaviour": "'think green' raises the green-light counter (status bit 0).",
+      "initial_objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 82,
+          "name": "lights"
+        }
+      ]
+    },
+    {
+      "id": 303,
+      "name": "hall of voices",
+      "exits": {
+        "N": null,
+        "S": 302,
+        "E": 301,
+        "W": null
+      },
+      "message_key": "FAZ303",
+      "handler": "cm303",
+      "behaviour": "'listen' / 'hear': one of ten random messages.",
+      "initial_objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "id": 304,
+      "name": "short corridor",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": 305,
+        "W": 299
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 305,
+      "name": "clean-swept chamber",
+      "exits": {
+        "N": null,
+        "S": 306,
+        "E": 307,
+        "W": 304
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 306,
+      "name": "room with the wheel",
+      "exits": {
+        "N": 305,
+        "S": null,
+        "E": 308,
+        "W": null
+      },
+      "message_key": "FAZ306",
+      "handler": "cm306",
+      "behaviour": "'spin' the wheel: random number 1-36.",
+      "initial_objects": []
+    },
+    {
+      "id": 307,
+      "name": "room with the grinfrazzitz",
+      "exits": {
+        "N": null,
+        "S": 308,
+        "E": null,
+        "W": 305
+      },
+      "message_key": "FAZ307",
+      "handler": "cm307",
+      "behaviour": "Button, three-press cycle: lock doors (auto-reopen after 120 ticks), everyone drops their objects, reopen.",
+      "initial_objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 89,
+          "name": "grinfrazzitz"
+        }
+      ]
+    },
+    {
+      "id": 308,
+      "name": "room full of tables",
+      "exits": {
+        "N": 307,
+        "S": null,
+        "E": 309,
+        "W": 306
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 309,
+      "name": "long corridor",
+      "exits": {
+        "N": null,
+        "S": 311,
+        "E": null,
+        "W": 308
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 310,
+      "name": "western spark chamber",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": 311,
+        "W": null
+      },
+      "message_key": "FAZ310",
+      "handler": "cm310",
+      "behaviour": "'dance' advances this chamber's colour stage 0-3 (status bit 1).",
+      "initial_objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 91,
+          "name": "sparks"
+        }
+      ]
+    },
+    {
+      "id": 311,
+      "name": "middle spark chamber",
+      "exits": {
+        "N": 309,
+        "S": null,
+        "E": 312,
+        "W": 310
+      },
+      "message_key": "FAZ311",
+      "handler": "cm311",
+      "behaviour": "As 310.",
+      "initial_objects": []
+    },
+    {
+      "id": 312,
+      "name": "eastern spark chamber",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": 311
+      },
+      "message_key": "FAZ312",
+      "handler": "cm312",
+      "behaviour": "As 310.",
+      "initial_objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 91,
+          "name": "sparks"
+        }
+      ]
+    },
+    {
+      "id": 313,
+      "name": "glowing gold chamber",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": 314,
+        "W": null
+      },
+      "initial_objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "id": 314,
+      "name": "soft carpeted area",
+      "exits": {
+        "N": null,
+        "S": 316,
+        "E": 315,
+        "W": 313
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 315,
+      "name": "observation chamber",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": 314
+      },
+      "initial_objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 93,
+          "name": "stars"
+        }
+      ]
+    },
+    {
+      "id": 316,
+      "name": "restricted area entrance",
+      "exits": {
+        "N": 314,
+        "S": 318,
+        "E": 317,
+        "W": null
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 317,
+      "name": "intricate machinery",
+      "exits": {
+        "N": null,
+        "S": 319,
+        "E": null,
+        "W": 316
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 318,
+      "name": "metastatic control chamber",
+      "exits": {
+        "N": 316,
+        "S": null,
+        "E": 319,
+        "W": null
+      },
+      "message_key": "FAZ768",
+      "handler": "cm318",
+      "behaviour": "Control panel: speech is relayed to 321 and 345; 'press button on panel' starts the transfer when all four status bits are set.",
+      "initial_objects": []
+    },
+    {
+      "id": 319,
+      "name": "metastatic transfer chamber",
+      "exits": {
+        "N": 317,
+        "S": null,
+        "E": null,
+        "W": 318
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 320,
+      "name": "room with the hopper",
+      "exits": {
+        "N": null,
+        "S": 323,
+        "E": 321,
+        "W": null
+      },
+      "message_key": "FAZ320",
+      "handler": "cm320",
+      "behaviour": "Golden hopper: accepts a ring (128/129/130) and remembers which.",
+      "initial_objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 97,
+          "name": "hopper"
+        }
+      ]
+    },
+    {
+      "id": 321,
+      "name": "console room",
+      "exits": {
+        "N": null,
+        "S": 322,
+        "E": null,
+        "W": 320
+      },
+      "message_key": "FAZ321",
+      "handler": "cm321",
+      "behaviour": "Console: press its button when the globe count is 5 to set status bit 2.",
+      "initial_objects": []
+    },
+    {
+      "id": 322,
+      "name": "room with 5 buttons",
+      "exits": {
+        "N": 321,
+        "S": null,
+        "E": null,
+        "W": 323
+      },
+      "message_key": "FAZ322",
+      "handler": "cm322",
+      "behaviour": "Five coloured buttons; correct order blue, green, purple, red, yellow.",
+      "initial_objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 99,
+          "name": "buttons"
+        }
+      ]
+    },
+    {
+      "id": 323,
+      "name": "chamber with globes",
+      "exits": {
+        "N": 320,
+        "S": null,
+        "E": 322,
+        "W": 324
+      },
+      "initial_objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 100,
+          "name": "globes"
+        }
+      ]
+    },
+    {
+      "id": 324,
+      "name": "laboratory reception",
+      "exits": {
+        "N": 325,
+        "S": null,
+        "E": 323,
+        "W": null
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 325,
+      "name": "north-south corridor",
+      "exits": {
+        "N": 326,
+        "S": 324,
+        "E": null,
+        "W": null
+      },
+      "initial_objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "id": 326,
+      "name": "north-south corridor",
+      "exits": {
+        "N": 327,
+        "S": 325,
+        "E": null,
+        "W": null
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 327,
+      "name": "north-south corridor",
+      "exits": {
+        "N": 328,
+        "S": 326,
+        "E": null,
+        "W": null
+      },
+      "initial_objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "id": 328,
+      "name": "north-south corridor",
+      "exits": {
+        "N": 329,
+        "S": 327,
+        "E": null,
+        "W": null
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 329,
+      "name": "strange light sculpture room",
+      "exits": {
+        "N": 331,
+        "S": 328,
+        "E": 330,
+        "W": null
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 330,
+      "name": "transporter lobby",
+      "exits": {
+        "N": 332,
+        "S": null,
+        "E": null,
+        "W": 329
+      },
+      "message_key": "FAZ330",
+      "handler": "cm330",
+      "behaviour": "Transporter call point (wigglesnort in the slot).",
+      "initial_objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 71,
+          "name": "slot"
+        }
+      ]
+    },
+    {
+      "id": 331,
+      "name": "room with the granfalloon",
+      "exits": {
+        "N": null,
+        "S": 329,
+        "E": 332,
+        "W": null
+      },
+      "message_key": "FAZ331",
+      "handler": "cm331",
+      "behaviour": "Ticket maker: mongoo (2) -> ravus (18), gongo (12) -> flingle (31), torrel (23) -> greeb (52).",
+      "initial_objects": []
+    },
+    {
+      "id": 332,
+      "name": "cathedral-like room",
+      "exits": {
+        "N": null,
+        "S": 330,
+        "E": 333,
+        "W": 331
+      },
+      "initial_objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 105,
+          "name": "benches"
+        }
+      ]
+    },
+    {
+      "id": 333,
+      "name": "giant ribbenfratz",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": 332
+      },
+      "message_key": "FAZ333",
+      "handler": "cm333",
+      "behaviour": "Movie player: ravus, flingle, greeb play movies 1, 2, 3 (shown in states 330-333).",
+      "initial_objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 106,
+          "name": "ribbenfratz"
+        }
+      ]
+    },
+    {
+      "id": 334,
+      "name": "limbo",
+      "exits": {
+        "N": 334,
+        "S": 334,
+        "E": 334,
+        "W": 334
+      },
+      "message_key": "FAZ334",
+      "handler": "cm334",
+      "behaviour": "'let there be <object>' creates any of the first 69 objects if there is room.",
+      "initial_objects": []
+    },
+    {
+      "id": 335,
+      "name": "low slung passageway",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": 336,
+        "W": null
+      },
+      "initial_objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 70,
+          "name": "dirt"
+        }
+      ]
+    },
+    {
+      "id": 336,
+      "name": "hall with the stone floor",
+      "exits": {
+        "N": 339,
+        "S": null,
+        "E": 337,
+        "W": 335
+      },
+      "message_key": "FAZ336",
+      "handler": "cm336",
+      "behaviour": "Chute slot turns the player into a zleen.",
+      "initial_objects": []
+    },
+    {
+      "id": 337,
+      "name": "among the floating globules",
+      "exits": {
+        "N": 338,
+        "S": null,
+        "E": null,
+        "W": 336
+      },
+      "message_key": "FAZ337",
+      "handler": "cm337",
+      "behaviour": "A player holding a mongoo loses it in a puff of smoke.",
+      "initial_objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 107,
+          "name": "globules"
+        }
+      ]
+    },
+    {
+      "id": 338,
+      "name": "room bathed in indefinable light",
+      "exits": {
+        "N": null,
+        "S": 337,
+        "E": null,
+        "W": 339
+      },
+      "message_key": "FAZ338",
+      "handler": "cm338",
+      "behaviour": "Evaporator: your third carried object vanishes if its id is odd.",
+      "initial_objects": []
+    },
+    {
+      "id": 339,
+      "name": "short passageway",
+      "exits": {
+        "N": 343,
+        "S": 336,
+        "E": 338,
+        "W": null
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 340,
+      "name": "north/south passageway",
+      "exits": {
+        "N": 341,
+        "S": null,
+        "E": null,
+        "W": null
+      },
+      "initial_objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 70,
+          "name": "dirt"
+        }
+      ]
+    },
+    {
+      "id": 341,
+      "name": "observation deck",
+      "exits": {
+        "N": 346,
+        "S": 340,
+        "E": 342,
+        "W": null
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 342,
+      "name": "giant coils",
+      "exits": {
+        "N": 345,
+        "S": null,
+        "E": 343,
+        "W": 341
+      },
+      "initial_objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 109,
+          "name": "coils"
+        }
+      ]
+    },
+    {
+      "id": 343,
+      "name": "room with the large hopper",
+      "exits": {
+        "N": 344,
+        "S": 339,
+        "E": null,
+        "W": 342
+      },
+      "message_key": "FAZ343",
+      "handler": "cm343",
+      "behaviour": "Coil hopper: feed torkus (1), framus (10), tracton (16), snalt (40) in that order.",
+      "initial_objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 110,
+          "name": "hopper"
+        }
+      ]
+    },
+    {
+      "id": 344,
+      "name": "room with many desks",
+      "exits": {
+        "N": 348,
+        "S": 343,
+        "E": null,
+        "W": 345
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 345,
+      "name": "in front of the console",
+      "exits": {
+        "N": 347,
+        "S": 342,
+        "E": 344,
+        "W": null
+      },
+      "message_key": "FAZ345",
+      "handler": "cm345",
+      "behaviour": "Coil console: press its button at coil level 4 to set status bit 3.",
+      "initial_objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 112,
+          "name": "console"
+        }
+      ]
+    },
+    {
+      "id": 346,
+      "name": "hallway",
+      "exits": {
+        "N": 351,
+        "S": 341,
+        "E": 347,
+        "W": null
+      },
+      "message_key": null,
+      "handler": "cm346 (unconfirmed)",
+      "behaviour": "Transporter home position. FAZSRO.C was read as having a call handler for this state, but the state table lists no handler here and the hexagonal slots are placed only in 290 and 330. Verify.",
+      "initial_objects": []
+    },
+    {
+      "id": 347,
+      "name": "hallway junction",
+      "exits": {
+        "N": 350,
+        "S": 345,
+        "E": 348,
+        "W": 346
+      },
+      "initial_objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 113,
+          "name": "ceiling"
+        }
+      ]
+    },
+    {
+      "id": 348,
+      "name": "hallway",
+      "exits": {
+        "N": 349,
+        "S": 344,
+        "E": null,
+        "W": 347
+      },
+      "initial_objects": []
+    },
+    {
+      "id": 349,
+      "name": "room with the box on the wall",
+      "exits": {
+        "N": null,
+        "S": 348,
+        "E": null,
+        "W": 350
+      },
+      "message_key": "FAZ349",
+      "handler": "cm349",
+      "behaviour": "'open box': traset (21), or rebozo (61) after the Orb. Slot cycles ruckus (25) -> rommus (24) -> ravus (18) -> ruckus.",
+      "initial_objects": []
+    },
+    {
+      "id": 350,
+      "name": "room full of white mist",
+      "exits": {
+        "N": null,
+        "S": 347,
+        "E": 349,
+        "W": null
+      },
+      "initial_objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "id": 351,
+      "name": "weird egg-shaped chamber",
+      "exits": {
+        "N": null,
+        "S": 346,
+        "E": null,
+        "W": null
+      },
+      "message_key": "FAZ351",
+      "handler": "cm351",
+      "behaviour": "Transporter interior: frakkle (6) -> 346, rukkle (9) -> 290, snarp (29) -> 330.",
+      "initial_objects": []
+    },
+    {
+      "id": 352,
+      "name": "nowhere (win test)",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": null
+      },
+      "message_key": "FAZ352",
+      "handler": "cm352",
+      "behaviour": "Win test: type the three numbers.",
+      "initial_objects": []
+    }
+  ]
+}

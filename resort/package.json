@@ -1,0 +1,23 @@
+{
+  "name": "fazuul-meridian",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node alpha/start.js",
+    "field": "node field/server.js",
+    "test": "npm --prefix field test && npm --prefix alpha test"
+  },
+  "engines": {
+    "node": ">=22.16"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "three": "^0.187.0",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  },
+  "license": "AGPL-3.0-only"
+}

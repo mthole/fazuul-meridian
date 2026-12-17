@@ -1,0 +1,3622 @@
+{
+  "_provenance": {
+    "compiled": "2026-12-16",
+    "method": "Transcribed from machine-read summaries of FAZGOB.C, FAZGST.C, FAZDAT.H, FAZORU.C, FAZSRO.C, FAZCST.C, FAZCAX.C and FAZGAM.C in github.com/elwynor/galfaz (formerly elwynor/elwfaz), plus GALFAZ.MSG from github.com/tlack/fazuul. Not copied from a clone.",
+    "confidence": "Recipes for tier 2 are confirmed by independent player reports. Everything else comes from one automated reading of the source and should be verified against the files.",
+    "upstream_license": "Source repo is AGPL-3.0 (LICENSE.txt read 2026-12-16). Game content copyright Galacticomm 1984-1992 / Elwynor Technologies."
+  },
+  "_notes": [
+    "id is the index in the source object table; the description text for object N is at message key FAZ(1000+N).",
+    "tier 1 = the five base objects; each crafted object is made from two objects of the tier below.",
+    "Five names are reused on purpose: bagloon (28, 36, 46), kootpod (34, 44, 65), quahog (48, 51, 54), zarkon (32, 38), dweezle (30, 43). Same look, different recipe and often different power.",
+    "flags: OBJTKB takeable, OBJRDA readable, OBJNVS scenery (not listed in room contents), ACTBUT/ACTPNT/ACTKCK/ACTTNK = activated by button / pointing / kicking / thinking.",
+    "appearance and does are paraphrases written for these notes, not game text."
+  ],
+  "objects": [
+    {
+      "id": 0,
+      "name": "gwingus",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "gwing",
+      "timeout_routine": null,
+      "placement_text": "hovering a few feet away",
+      "tier": 1,
+      "base_objects_needed": 1,
+      "used_in": [
+        7,
+        11,
+        13,
+        14
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1000",
+      "appearance": "Roughly spherical, speckled dull silver; small blue pushbutton at one end.",
+      "role": "material",
+      "does": "Base material. Its button only makes it wobble."
+    },
+    {
+      "id": 1,
+      "name": "torkus",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 1,
+      "base_objects_needed": 1,
+      "used_in": [
+        8,
+        10,
+        12,
+        14
+      ],
+      "activation": [],
+      "message_key": "FAZ1001",
+      "appearance": "Long rectangular bar of clear, cool crystal.",
+      "role": "material",
+      "does": "Base material. Also the first offering for the coil hopper (state 343)."
+    },
+    {
+      "id": 2,
+      "name": "mongoo",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 1,
+      "base_objects_needed": 1,
+      "used_in": [
+        6,
+        9,
+        10,
+        13
+      ],
+      "activation": [],
+      "message_key": "FAZ1002",
+      "appearance": "Cold rod about an inch thick.",
+      "role": "material",
+      "does": "Base material. The granfalloon (state 331) turns one into a ravus. Destroyed in the globule room (state 337)."
+    },
+    {
+      "id": 3,
+      "name": "snuge",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "snuge",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 1,
+      "base_objects_needed": 1,
+      "used_in": [
+        5,
+        9,
+        11,
+        12
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1003",
+      "appearance": "Bright red cube; holes on one face, a button on the opposite face.",
+      "role": "material",
+      "does": "Base material. Its button sends you a telepathic message."
+    },
+    {
+      "id": 4,
+      "name": "wigglesnort",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 1,
+      "base_objects_needed": 1,
+      "used_in": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "activation": [],
+      "message_key": "FAZ1004",
+      "appearance": "Hexagonal coin-like disk.",
+      "role": "material",
+      "does": "Base material. Also the token that summons the transporter (hexagonal slots in states 290 and 330)."
+    },
+    {
+      "id": 5,
+      "name": "dampish",
+      "kind": "carryable",
+      "components": [
+        3,
+        4
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "klonk",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        23,
+        24
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1005",
+      "appearance": "Ping-pong-paddle shape; small white button where the handle joins.",
+      "role": "generator",
+      "does": "Push its button: a new mongoo appears in the room, if the room has space."
+    },
+    {
+      "id": 6,
+      "name": "frakkle",
+      "kind": "carryable",
+      "components": [
+        4,
+        2
+      ],
+      "flags": [
+        "OBJTKB",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        22,
+        23
+      ],
+      "activation": [],
+      "message_key": "FAZ1006",
+      "appearance": "Smooth worn pebble carrying the inscription \"Eggs are forever\".",
+      "role": "key",
+      "does": "Transporter destination token: sends the transporter to state 346 (upper hallway). Readable."
+    },
+    {
+      "id": 7,
+      "name": "bilge",
+      "kind": "carryable",
+      "components": [
+        0,
+        4
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "bilge",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        21,
+        22,
+        24
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1007",
+      "appearance": "Small green box with a recessed button.",
+      "role": "flavor",
+      "does": "Button gives a silly message, shown to the room."
+    },
+    {
+      "id": 8,
+      "name": "bork",
+      "kind": "carryable",
+      "components": [
+        1,
+        4
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTTNK"
+      ],
+      "activation_routine": "bork",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        20,
+        21
+      ],
+      "activation": [
+        "think about it"
+      ],
+      "message_key": "FAZ1008",
+      "appearance": "Smooth sphere the size of a bowling ball, oddly light.",
+      "role": "hint",
+      "does": "Think about it: telepathic hint about the coils."
+    },
+    {
+      "id": 9,
+      "name": "rukkle",
+      "kind": "carryable",
+      "components": [
+        2,
+        3
+      ],
+      "flags": [
+        "OBJTKB",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        19,
+        20
+      ],
+      "activation": [],
+      "message_key": "FAZ1009",
+      "appearance": "Small oblong of blue metal with the same inscription as the frakkle.",
+      "role": "key",
+      "does": "Transporter destination token: sends the transporter to state 290 (short corridor). Readable."
+    },
+    {
+      "id": 10,
+      "name": "framus",
+      "kind": "carryable",
+      "components": [
+        1,
+        2
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        18,
+        19
+      ],
+      "activation": [],
+      "message_key": "FAZ1010",
+      "appearance": "Clear crystal bar that feels soothing to hold.",
+      "role": "key",
+      "does": "Second offering for the coil hopper (state 343)."
+    },
+    {
+      "id": 11,
+      "name": "rhubarb",
+      "kind": "carryable",
+      "components": [
+        0,
+        3
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTTNK"
+      ],
+      "activation_routine": "rhuba",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        17,
+        18
+      ],
+      "activation": [
+        "think about it"
+      ],
+      "message_key": "FAZ1011",
+      "appearance": "Spongy orange ball like styrofoam, very light.",
+      "role": "hint",
+      "does": "Think about it: telepathic hint about the tower."
+    },
+    {
+      "id": 12,
+      "name": "gongo",
+      "kind": "carryable",
+      "components": [
+        1,
+        3
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        16,
+        17
+      ],
+      "activation": [],
+      "message_key": "FAZ1012",
+      "appearance": "X-shaped, about five inches across, strangely cold.",
+      "role": "material",
+      "does": "The granfalloon (state 331) turns one into a flingle."
+    },
+    {
+      "id": 13,
+      "name": "moolkoo",
+      "kind": "carryable",
+      "components": [
+        0,
+        2
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTKCK"
+      ],
+      "activation_routine": "moolk",
+      "timeout_routine": null,
+      "placement_text": "floating in the air",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        15,
+        16
+      ],
+      "activation": [
+        "kick it"
+      ],
+      "message_key": "FAZ1013",
+      "appearance": "Yellow ovoid of odd material that seems to be trying to communicate.",
+      "role": "hint",
+      "does": "Kick it: announces a hint about the grinfrazzitz to the room."
+    },
+    {
+      "id": 14,
+      "name": "wufflar",
+      "kind": "carryable",
+      "components": [
+        0,
+        1
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "wufflar",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 2,
+      "base_objects_needed": 2,
+      "used_in": [
+        15
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1014",
+      "appearance": "Torus with a red pushbutton inside the hole.",
+      "role": "generator",
+      "does": "Push its button: a new torkus appears in the room."
+    },
+    {
+      "id": 15,
+      "name": "nylarx",
+      "kind": "carryable",
+      "components": [
+        14,
+        13
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        33
+      ],
+      "activation": [],
+      "message_key": "FAZ1015",
+      "appearance": "Roughly spherical with a jagged ridge; it whirs and something bumps around inside.",
+      "role": "hazard",
+      "does": "Passive. Eats an item during a give (exact trigger unclear in the reading - verify in FAZCAX.C)."
+    },
+    {
+      "id": 16,
+      "name": "tracton",
+      "kind": "carryable",
+      "components": [
+        13,
+        12
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        32,
+        34
+      ],
+      "activation": [],
+      "message_key": "FAZ1016",
+      "appearance": "Bundle of very fine crystalline filaments.",
+      "role": "key",
+      "does": "Third offering for the coil hopper (state 343)."
+    },
+    {
+      "id": 17,
+      "name": "suvar",
+      "kind": "carryable",
+      "components": [
+        12,
+        11
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "suvar",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        31,
+        33
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1017",
+      "appearance": "Brown cylinder with a gold stripe; switch at one end, horn-shaped opening at the other.",
+      "role": "generator",
+      "does": "Push its button: a new wigglesnort appears in the room."
+    },
+    {
+      "id": 18,
+      "name": "ravus",
+      "kind": "carryable",
+      "components": [
+        11,
+        10
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "whirling around your feet",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        30,
+        32
+      ],
+      "activation": [],
+      "message_key": "FAZ1018",
+      "appearance": "Two thin parallel boxes joined by a bar; light sparkles inside the transparent edges.",
+      "role": "key",
+      "does": "Ticket: the ribbenfratz (state 333) plays movie 1 for it. Also produced by the granfalloon from a mongoo; the wall box turns it into a ruckus."
+    },
+    {
+      "id": 19,
+      "name": "sepper",
+      "kind": "carryable",
+      "components": [
+        10,
+        9
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "seppe",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        29,
+        31,
+        34
+      ],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1019",
+      "appearance": "Cone-shaped body tapering to a point, with two handles; smells of ozone.",
+      "role": "key",
+      "does": "Point it (moving east in state 299): dissolves the wall between the ozone chamber and state 304."
+    },
+    {
+      "id": 20,
+      "name": "palt",
+      "kind": "carryable",
+      "components": [
+        9,
+        8
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "palt",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        28,
+        30
+      ],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1020",
+      "appearance": "Pocket-sized curve of bright blue metal tapering to a point.",
+      "role": "key",
+      "does": "Point it: restores the wall the sepper dissolved."
+    },
+    {
+      "id": 21,
+      "name": "traset",
+      "kind": "carryable",
+      "components": [
+        8,
+        7
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        27,
+        29
+      ],
+      "activation": [],
+      "message_key": "FAZ1021",
+      "appearance": "Greenish-white cylinders held together by a force field; they clank when moved.",
+      "role": "material",
+      "does": "No routine. Also what the wall box in state 349 gives when opened normally."
+    },
+    {
+      "id": 22,
+      "name": "cistle",
+      "kind": "carryable",
+      "components": [
+        7,
+        6
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "cistl",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        25,
+        26,
+        28
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1022",
+      "appearance": "Ring made of small blue rings, with a small blue button between two of them.",
+      "role": "generator",
+      "does": "Push its button: a new snuge appears in the room."
+    },
+    {
+      "id": 23,
+      "name": "torrel",
+      "kind": "carryable",
+      "components": [
+        6,
+        5
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        25,
+        27
+      ],
+      "activation": [],
+      "message_key": "FAZ1023",
+      "appearance": "Leathery, like an inflated bag; cold to the touch.",
+      "role": "material",
+      "does": "The granfalloon (state 331) turns one into a greeb."
+    },
+    {
+      "id": 24,
+      "name": "rommus",
+      "kind": "carryable",
+      "components": [
+        7,
+        5
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "rommu",
+      "timeout_routine": null,
+      "placement_text": "making strange noises %s",
+      "tier": 3,
+      "base_objects_needed": 4,
+      "used_in": [
+        26
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1024",
+      "appearance": "Flat, battered black box with a recessed button.",
+      "role": "flavor",
+      "does": "Button gives a silly message. The wall box turns it into a ravus."
+    },
+    {
+      "id": 25,
+      "name": "ruckus",
+      "kind": "carryable",
+      "components": [
+        22,
+        23
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTKCK"
+      ],
+      "activation_routine": "rucku",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        42,
+        43
+      ],
+      "activation": [
+        "kick it"
+      ],
+      "message_key": "FAZ1025",
+      "appearance": "Flexible, mushy bag about the size of a football; scuffed.",
+      "role": "flavor",
+      "does": "Kick it: tells a bad joke to the room. The wall box turns it into a rommus."
+    },
+    {
+      "id": 26,
+      "name": "bundle",
+      "kind": "carryable",
+      "components": [
+        22,
+        24
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "bundl",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        41
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1026",
+      "appearance": "Small silver box with a dangling wire and a switch.",
+      "role": "hint",
+      "does": "Button: telepathic hint about the green lights."
+    },
+    {
+      "id": 27,
+      "name": "nabob",
+      "kind": "carryable",
+      "components": [
+        21,
+        23
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "nabob",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        40,
+        43
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1027",
+      "appearance": "Three-foot spiral tube; button at one end, glowing metal plate at the other.",
+      "role": "generator",
+      "does": "Push its button: a new gwingus appears in the room."
+    },
+    {
+      "id": 28,
+      "name": "bagloon",
+      "kind": "carryable",
+      "components": [
+        20,
+        22
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "bagl3",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        39,
+        42
+      ],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1028",
+      "appearance": "Complicated device of tubing and crystal wires with two handles and a focusing mechanism.",
+      "role": "duplicator",
+      "does": "Point it at an object with id below 15: a copy materialises in the room."
+    },
+    {
+      "id": 29,
+      "name": "snarp",
+      "kind": "carryable",
+      "components": [
+        19,
+        21
+      ],
+      "flags": [
+        "OBJTKB",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        38,
+        41
+      ],
+      "activation": [],
+      "message_key": "FAZ1029",
+      "appearance": "Slender metallic ellipsoid with the same inscription as the frakkle.",
+      "role": "key",
+      "does": "Transporter destination token: sends the transporter to state 330 (transporter lobby). Readable."
+    },
+    {
+      "id": 30,
+      "name": "dweezle",
+      "kind": "carryable",
+      "components": [
+        18,
+        20
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "dweez",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        37,
+        40
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1030",
+      "appearance": "Milky hemisphere joined to a cube that has a pushbutton.",
+      "role": "hazard",
+      "does": "Push its button: every takeable object in the room with id above 4 implodes."
+    },
+    {
+      "id": 31,
+      "name": "flingle",
+      "kind": "carryable",
+      "components": [
+        17,
+        19
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "whirling around your feet",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        36,
+        39
+      ],
+      "activation": [],
+      "message_key": "FAZ1031",
+      "appearance": "Round flat solid; opaque gold faces, transparent edge.",
+      "role": "key",
+      "does": "Ticket: the ribbenfratz plays movie 2 for it. Also produced by the granfalloon from a gongo."
+    },
+    {
+      "id": 32,
+      "name": "zarkon",
+      "kind": "carryable",
+      "components": [
+        16,
+        18
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "zarpnt",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        35,
+        38
+      ],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1032",
+      "appearance": "Dull black sphere the size of a golf ball that seems to keep getting heavier.",
+      "role": "key",
+      "does": "Point it at the hidden oolgorboid (state 238) to free it; the freed oolgorboid is needed for the final transfer."
+    },
+    {
+      "id": 33,
+      "name": "cacapoo",
+      "kind": "carryable",
+      "components": [
+        15,
+        17
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTKCK"
+      ],
+      "activation_routine": "cacap",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        35,
+        37
+      ],
+      "activation": [
+        "kick it"
+      ],
+      "message_key": "FAZ1033",
+      "appearance": "Flexible green band of plastic-like material.",
+      "role": "hint",
+      "does": "Kick it: gives a clue about building the nebbish, then vanishes."
+    },
+    {
+      "id": 34,
+      "name": "kootpod",
+      "kind": "carryable",
+      "components": [
+        16,
+        19
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTKCK"
+      ],
+      "activation_routine": "koot4",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 4,
+      "base_objects_needed": 8,
+      "used_in": [
+        36
+      ],
+      "activation": [
+        "kick it"
+      ],
+      "message_key": "FAZ1034",
+      "appearance": "Five cylinders around a glass hub with a visible mechanism; the outer faces glow.",
+      "role": "transformer",
+      "does": "Kick it: it turns into a random object with id 0-24."
+    },
+    {
+      "id": 35,
+      "name": "dongle",
+      "kind": "carryable",
+      "components": [
+        33,
+        32
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 5,
+      "base_objects_needed": 16,
+      "used_in": [
+        51
+      ],
+      "activation": [],
+      "message_key": "FAZ1035",
+      "appearance": "Glowing purple perforated sphere, baseball-sized.",
+      "role": "social",
+      "does": "Passive: lets you 'say to <player>' at a distance."
+    },
+    {
+      "id": 36,
+      "name": "bagloon",
+      "kind": "carryable",
+      "components": [
+        34,
+        31
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "bagl4",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 5,
+      "base_objects_needed": 16,
+      "used_in": [
+        50,
+        51
+      ],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1036",
+      "appearance": "Complicated device of tubing and crystal wires with two handles and a focusing mechanism.",
+      "role": "duplicator",
+      "does": "Point it at an object with id below 25: a copy materialises in the room."
+    },
+    {
+      "id": 37,
+      "name": "felafel",
+      "kind": "carryable",
+      "components": [
+        33,
+        30
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 5,
+      "base_objects_needed": 16,
+      "used_in": [
+        49,
+        50
+      ],
+      "activation": [],
+      "message_key": "FAZ1037",
+      "appearance": "Thin wire-mesh hemisphere with a tiny black box embedded in it.",
+      "role": "defense",
+      "does": "Passive: blocks other players grabbing things from you and zaps them."
+    },
+    {
+      "id": 38,
+      "name": "zarkon",
+      "kind": "carryable",
+      "components": [
+        32,
+        29
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 5,
+      "base_objects_needed": 16,
+      "used_in": [
+        48,
+        49
+      ],
+      "activation": [],
+      "message_key": "FAZ1038",
+      "appearance": "Dull black sphere the size of a golf ball that seems to keep getting heavier.",
+      "role": "key",
+      "does": "Feed it to the oddlewokkus (state 251) to get a slosh: first step of the ring chain."
+    },
+    {
+      "id": 39,
+      "name": "kwish",
+      "kind": "carryable",
+      "components": [
+        31,
+        28
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "kwish",
+      "timeout_routine": null,
+      "placement_text": "airing itself out %s",
+      "tier": 5,
+      "base_objects_needed": 16,
+      "used_in": [
+        47,
+        48
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1039",
+      "appearance": "Three-lobed object with a triangular hole and a button.",
+      "role": "hint",
+      "does": "Button: hint about the monoliths."
+    },
+    {
+      "id": 40,
+      "name": "snalt",
+      "kind": "carryable",
+      "components": [
+        30,
+        27
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 5,
+      "base_objects_needed": 16,
+      "used_in": [
+        46,
+        47
+      ],
+      "activation": [],
+      "message_key": "FAZ1040",
+      "appearance": "Crystal cube with a glowing green sphere inside.",
+      "role": "key",
+      "does": "Fourth offering for the coil hopper (state 343)."
+    },
+    {
+      "id": 41,
+      "name": "quorum",
+      "kind": "carryable",
+      "components": [
+        29,
+        26
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "quoru",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 5,
+      "base_objects_needed": 16,
+      "used_in": [
+        45,
+        46
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1041",
+      "appearance": "Round red box with a large red button ringed in gold.",
+      "role": "hint",
+      "does": "Button: hint about the dongle."
+    },
+    {
+      "id": 42,
+      "name": "fracas",
+      "kind": "carryable",
+      "components": [
+        28,
+        25
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 5,
+      "base_objects_needed": 16,
+      "used_in": [
+        44,
+        45
+      ],
+      "activation": [],
+      "message_key": "FAZ1042",
+      "appearance": "Bowed metallic green disk with a handle made of three tetrahedra.",
+      "role": "defense",
+      "does": "Passive: lets you perceive invisible players."
+    },
+    {
+      "id": 43,
+      "name": "dweezle",
+      "kind": "carryable",
+      "components": [
+        27,
+        25
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "dweez",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 5,
+      "base_objects_needed": 16,
+      "used_in": [
+        44
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1043",
+      "appearance": "Milky hemisphere joined to a cube that has a pushbutton.",
+      "role": "hazard",
+      "does": "Same as the other dweezle: implodes the room's non-base objects."
+    },
+    {
+      "id": 44,
+      "name": "kootpod",
+      "kind": "carryable",
+      "components": [
+        42,
+        43
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTKCK"
+      ],
+      "activation_routine": "koot5",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 6,
+      "base_objects_needed": 32,
+      "used_in": [
+        60,
+        62
+      ],
+      "activation": [
+        "kick it"
+      ],
+      "message_key": "FAZ1044",
+      "appearance": "Five cylinders around a glass hub with a visible mechanism; the outer faces glow.",
+      "role": "transformer",
+      "does": "Kick it: it turns into a random object with id 0-43."
+    },
+    {
+      "id": 45,
+      "name": "wapple",
+      "kind": "carryable",
+      "components": [
+        41,
+        42
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "wappl",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 6,
+      "base_objects_needed": 32,
+      "used_in": [
+        58,
+        62
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1045",
+      "appearance": "Blue toroid on a long wire; it can pass through itself but only stretches so far.",
+      "role": "hint",
+      "does": "Button: announces a hint about finding the Orb."
+    },
+    {
+      "id": 46,
+      "name": "bagloon",
+      "kind": "carryable",
+      "components": [
+        40,
+        41
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "bagl5",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 6,
+      "base_objects_needed": 32,
+      "used_in": [
+        56,
+        60
+      ],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1046",
+      "appearance": "Complicated device of tubing and crystal wires with two handles and a focusing mechanism.",
+      "role": "duplicator",
+      "does": "Point it at an object with id below 35: a copy materialises in the room."
+    },
+    {
+      "id": 47,
+      "name": "nebbish",
+      "kind": "carryable",
+      "components": [
+        39,
+        40
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "nebbi",
+      "timeout_routine": null,
+      "placement_text": "taking five",
+      "tier": 6,
+      "base_objects_needed": 32,
+      "used_in": [
+        54,
+        58
+      ],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1047",
+      "appearance": "Three clear tubes held by a sheet of red fire, with a pistol grip.",
+      "role": "social",
+      "does": "Point it at a player: says hotter or colder depending on whether their connection speed is faster or slower than yours."
+    },
+    {
+      "id": 48,
+      "name": "quahog",
+      "kind": "carryable",
+      "components": [
+        38,
+        39
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 6,
+      "base_objects_needed": 32,
+      "used_in": [
+        53,
+        56
+      ],
+      "activation": [],
+      "message_key": "FAZ1048",
+      "appearance": "Interlinked energy elements; sparks held in by a corona of ionized air.",
+      "role": "defense",
+      "does": "Passive: absorbs the scroom ray."
+    },
+    {
+      "id": 49,
+      "name": "wongum",
+      "kind": "carryable",
+      "components": [
+        37,
+        38
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTTNK"
+      ],
+      "activation_routine": "wongu",
+      "timeout_routine": "wongo",
+      "placement_text": "lying %s",
+      "tier": 6,
+      "base_objects_needed": 32,
+      "used_in": [
+        52,
+        54
+      ],
+      "activation": [
+        "think about it"
+      ],
+      "message_key": "FAZ1049",
+      "appearance": "Shapeless light-green energy field that resists being squeezed.",
+      "role": "hazard",
+      "does": "Think about it: gives a hint, then after five moves it eats one of your other objects."
+    },
+    {
+      "id": 50,
+      "name": "narret",
+      "kind": "carryable",
+      "components": [
+        36,
+        37
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTTNK"
+      ],
+      "activation_routine": "narre",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 6,
+      "base_objects_needed": 32,
+      "used_in": [
+        53
+      ],
+      "activation": [
+        "think about it"
+      ],
+      "message_key": "FAZ1050",
+      "appearance": "Featureless gold sphere, basketball-sized, about ten pounds.",
+      "role": "hint",
+      "does": "Think about it: assorted high-level hints."
+    },
+    {
+      "id": 51,
+      "name": "quahog",
+      "kind": "carryable",
+      "components": [
+        35,
+        36
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 6,
+      "base_objects_needed": 32,
+      "used_in": [
+        52
+      ],
+      "activation": [],
+      "message_key": "FAZ1051",
+      "appearance": "Interlinked energy elements; sparks held in by a corona of ionized air.",
+      "role": "defense",
+      "does": "Passive: protects against the babbalisk (which side must hold it is unclear in the reading - verify)."
+    },
+    {
+      "id": 52,
+      "name": "greeb",
+      "kind": "carryable",
+      "components": [
+        51,
+        49
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "whirling around your feet",
+      "tier": 7,
+      "base_objects_needed": 64,
+      "used_in": [
+        67,
+        68
+      ],
+      "activation": [],
+      "message_key": "FAZ1052",
+      "appearance": "Spiral-wound metallic mesh tube with a sparkling light inside.",
+      "role": "key",
+      "does": "Ticket: the ribbenfratz plays movie 3 for it. Also produced by the granfalloon from a torrel."
+    },
+    {
+      "id": 53,
+      "name": "drivel",
+      "kind": "carryable",
+      "components": [
+        50,
+        48
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "drive",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 7,
+      "base_objects_needed": 64,
+      "used_in": [
+        66
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1053",
+      "appearance": "Four boxes in a square on transparent rods, with a button underneath.",
+      "role": "hint",
+      "does": "Button: hint about 'Galaxenter'."
+    },
+    {
+      "id": 54,
+      "name": "quahog",
+      "kind": "carryable",
+      "components": [
+        49,
+        47
+      ],
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 7,
+      "base_objects_needed": 64,
+      "used_in": [
+        65,
+        68
+      ],
+      "activation": [],
+      "message_key": "FAZ1054",
+      "appearance": "Interlinked energy elements; sparks held in by a corona of ionized air.",
+      "role": "defense",
+      "does": "Passive: hides your inventory from players who look at you."
+    },
+    {
+      "id": 55,
+      "name": "foonprize",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1055",
+      "appearance": "Silver dodecahedron about an inch across, weighing about a pound.",
+      "role": "prize",
+      "does": "Foon-Ball prize. Not craftable. Further use unknown."
+    },
+    {
+      "id": 56,
+      "name": "narn",
+      "kind": "carryable",
+      "components": [
+        48,
+        46
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTTNK"
+      ],
+      "activation_routine": "pasta",
+      "timeout_routine": null,
+      "placement_text": "hanging suspended in space",
+      "tier": 7,
+      "base_objects_needed": 64,
+      "used_in": [
+        64,
+        67
+      ],
+      "activation": [
+        "think about it"
+      ],
+      "message_key": "FAZ1056",
+      "appearance": "Central cluster of mixed elements that pulses out waves every few seconds.",
+      "role": "hint",
+      "does": "Think about it: hint about the quilbert and the gwirg."
+    },
+    {
+      "id": 57,
+      "name": "zleen",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "wiggling around %s",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1057",
+      "appearance": "Small round furry creature: beady eyes, whiskers, no legs, rubbery wiggle.",
+      "role": "prize",
+      "does": "Osmotic prize object. Not craftable. (Players can also be turned into zleens at the chute in state 336.)"
+    },
+    {
+      "id": 58,
+      "name": "noodle",
+      "kind": "carryable",
+      "components": [
+        47,
+        45
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTTNK"
+      ],
+      "activation_routine": "noodl",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 7,
+      "base_objects_needed": 64,
+      "used_in": [
+        63,
+        66
+      ],
+      "activation": [
+        "think about it"
+      ],
+      "message_key": "FAZ1058",
+      "appearance": "Foamy blue mass that holds together and does not stick to skin.",
+      "role": "social",
+      "does": "Think about a player to see the description of the room they are in."
+    },
+    {
+      "id": 59,
+      "name": "flungoon",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1059",
+      "appearance": "Flat gold disk with raised edges and bumps on its surface.",
+      "role": "prize",
+      "does": "Umflungoo prize. Not craftable. 'crack flungoon' destroys it for 2, 5 or 12 crackers."
+    },
+    {
+      "id": 60,
+      "name": "scroom",
+      "kind": "carryable",
+      "components": [
+        46,
+        44
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "scroo",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 7,
+      "base_objects_needed": 64,
+      "used_in": [
+        65
+      ],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1060",
+      "appearance": "Black tube with a pistol grip, an antenna and red lights.",
+      "role": "pvp",
+      "does": "Point it at a player: they drop their items one by one (blocked by a quahog). Recharges for 10 ticks."
+    },
+    {
+      "id": 61,
+      "name": "rebozo",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1061",
+      "appearance": "Saucer shape with a sharp edge; beeps softly; its weight is uneven.",
+      "role": "key",
+      "does": "Teleporter: 'teleport <state number>' (states 313-319 refused). Not craftable; comes from the wall box (state 349) after touching the Orb That Talks (state 193)."
+    },
+    {
+      "id": 62,
+      "name": "fashnork",
+      "kind": "carryable",
+      "components": [
+        45,
+        44
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "fashn",
+      "timeout_routine": "fasho",
+      "placement_text": "lying %s",
+      "tier": 7,
+      "base_objects_needed": 64,
+      "used_in": [
+        63,
+        64
+      ],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1062",
+      "appearance": "Three-armed object with a glowing gold button.",
+      "role": "stealth",
+      "does": "Button: makes you invisible for 15 ticks, then it explodes. Can be switched off early."
+    },
+    {
+      "id": 63,
+      "name": "ceeveese",
+      "kind": "carryable",
+      "components": [
+        58,
+        62
+      ],
+      "flags": [
+        "OBJTKB",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 8,
+      "base_objects_needed": 128,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1063",
+      "appearance": "Black box with three white spheres at one end and a small readout bezel.",
+      "role": "unknown",
+      "does": "Readable device with a readout. Reading it is special-cased for states 277-284; purpose unclear - verify."
+    },
+    {
+      "id": 64,
+      "name": "quice",
+      "kind": "carryable",
+      "components": [
+        56,
+        62
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTTNK"
+      ],
+      "activation_routine": "quice",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 8,
+      "base_objects_needed": 128,
+      "used_in": [],
+      "activation": [
+        "think about it"
+      ],
+      "message_key": "FAZ1064",
+      "appearance": "Warm, furry round thing that whooshes and may or may not be alive.",
+      "role": "hint",
+      "does": "Think about it: clue about the trail to the nofzinger."
+    },
+    {
+      "id": 65,
+      "name": "kootpod",
+      "kind": "carryable",
+      "components": [
+        54,
+        60
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTKCK"
+      ],
+      "activation_routine": "koot6",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 8,
+      "base_objects_needed": 128,
+      "used_in": [],
+      "activation": [
+        "kick it"
+      ],
+      "message_key": "FAZ1065",
+      "appearance": "Five cylinders around a glass hub with a visible mechanism; the outer faces glow.",
+      "role": "transformer",
+      "does": "Kick it: it turns into a random object with id 0-54."
+    },
+    {
+      "id": 66,
+      "name": "snaack",
+      "kind": "carryable",
+      "components": [
+        53,
+        58
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTBUT"
+      ],
+      "activation_routine": "snaac",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 8,
+      "base_objects_needed": 128,
+      "used_in": [],
+      "activation": [
+        "push its button"
+      ],
+      "message_key": "FAZ1066",
+      "appearance": "Stack of metal plates held up by antigravity, with a button on the front.",
+      "role": "hint",
+      "does": "Button: clue about the trail to the blub."
+    },
+    {
+      "id": 67,
+      "name": "babbalisk",
+      "kind": "carryable",
+      "components": [
+        52,
+        56
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "babba",
+      "timeout_routine": null,
+      "placement_text": "lying %s",
+      "tier": 8,
+      "base_objects_needed": 128,
+      "used_in": [],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1067",
+      "appearance": "Red glowing ball with six spikes and a closed door between two of them.",
+      "role": "pvp",
+      "does": "Point it at a player: steals their first item (fails if your hands are full)."
+    },
+    {
+      "id": 68,
+      "name": "quilbert",
+      "kind": "carryable",
+      "components": [
+        52,
+        54
+      ],
+      "flags": [
+        "OBJTKB",
+        "ACTPNT"
+      ],
+      "activation_routine": "quilbert",
+      "timeout_routine": null,
+      "placement_text": "laying around unprotected",
+      "tier": 8,
+      "base_objects_needed": 128,
+      "used_in": [],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1068",
+      "appearance": "Foot-long cylinder with a spongy plastic cube that rattles when tilted.",
+      "role": "key",
+      "does": "Lets you capture the gwirg: picking up the gwirg consumes the quilbert."
+    },
+    {
+      "id": 69,
+      "name": "desk",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1069",
+      "appearance": "Metal desk with no drawers (purple or gold versions exist); this one is inscribed.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 70,
+      "name": "dirt",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1070",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 71,
+      "name": "slot",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "hexagonal slot",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1071",
+      "appearance": "Hexagonal slot for inserting objects.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 72,
+      "name": "slot",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "egg-shaped slot inside the transporter",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1072",
+      "appearance": "Egg-shaped slot with a black hole inside.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 73,
+      "name": "map",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1073",
+      "appearance": "Faded map with a you-are-here mark.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 74,
+      "name": "osmotic",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1074",
+      "appearance": "Mirror-finished hemisphere floating an inch or two above the floor.",
+      "role": "minigame",
+      "does": "The Osmotic (state 299): demands a randomly chosen object; feeding it the right one wins a zleen."
+    },
+    {
+      "id": 75,
+      "name": "case",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1075",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 76,
+      "name": "substances",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1076",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 77,
+      "name": "globe",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1077",
+      "appearance": "Pearly white glowing sphere about 50 feet across.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 78,
+      "name": "sphere",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1078",
+      "appearance": "Pearly white glowing sphere about 50 feet across.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 79,
+      "name": "gate",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "courtyard gate",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1079",
+      "appearance": "Small swinging gate.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 80,
+      "name": "gate",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "outside gate in the city wall",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1080",
+      "appearance": "Grand stone archway through the city wall.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 81,
+      "name": "instructions",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "Foon-Ball rules text lives at this object's message key",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1081",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 82,
+      "name": "lights",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1082",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 83,
+      "name": "machine",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1083",
+      "appearance": "Purple spheroid, a cluster of parts and a pulley conduit feeding a waist-level chute.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 84,
+      "name": "spare",
+      "kind": "unused",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "not used",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1084",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 85,
+      "name": "spare",
+      "kind": "unused",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "not used",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1085",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 86,
+      "name": "spare",
+      "kind": "unused",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "not used",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1086",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 87,
+      "name": "spare",
+      "kind": "unused",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "not used",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1087",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 88,
+      "name": "wheel",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1088",
+      "appearance": "Roulette-style wheel numbered 1-36 in red and black, with a silver ball.",
+      "role": "device",
+      "does": "Spin it for a random number 1-36 (state 306)."
+    },
+    {
+      "id": 89,
+      "name": "grinfrazzitz",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1089",
+      "appearance": "Vertical bars with crystal rings and a control panel with a pushbutton.",
+      "role": "device",
+      "does": "Three-press cycle (state 307): lock the doors, make everyone drop their objects, reopen."
+    },
+    {
+      "id": 90,
+      "name": "tables",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1090",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 91,
+      "name": "sparks",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1091",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 92,
+      "name": "carpeting",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1092",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 93,
+      "name": "stars",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1093",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 94,
+      "name": "sign",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1094",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 95,
+      "name": "machinery",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1095",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 96,
+      "name": "panel",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1096",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 97,
+      "name": "hopper",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1097",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 98,
+      "name": "console",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1098",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 99,
+      "name": "buttons",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1099",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 100,
+      "name": "globes",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1100",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 101,
+      "name": "desk",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1101",
+      "appearance": "Metal desk with no drawers.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 102,
+      "name": "pattern",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1102",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 103,
+      "name": "light",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1103",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 104,
+      "name": "granfalloon",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1104",
+      "appearance": "Gold sections joined by black cylinders, with a slot and a dish aimed at the floor.",
+      "role": "device",
+      "does": "Ticket maker (state 331): mongoo -> ravus, gongo -> flingle, torrel -> greeb."
+    },
+    {
+      "id": 105,
+      "name": "benches",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1105",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 106,
+      "name": "ribbenfratz",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1106",
+      "appearance": "Three tubes rising into a red cube that has a slot.",
+      "role": "device",
+      "does": "Movie player (state 333): ravus, flingle and greeb play movies 1, 2 and 3."
+    },
+    {
+      "id": 107,
+      "name": "globules",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1107",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 108,
+      "name": "light",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1108",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 109,
+      "name": "coils",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1109",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 110,
+      "name": "hopper",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1110",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 111,
+      "name": "desks",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1111",
+      "appearance": "Metal desks with no drawers.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 112,
+      "name": "console",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1112",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 113,
+      "name": "ceiling",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1113",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 114,
+      "name": "box",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1114",
+      "appearance": null,
+      "role": "device",
+      "does": "Wall box (state 349): open it for a traset (or a rebozo after touching the Orb); its slot cycles ruckus -> rommus -> ravus -> ruckus."
+    },
+    {
+      "id": 115,
+      "name": "ball",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1115",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 116,
+      "name": "gwirg",
+      "kind": "creature",
+      "components": null,
+      "flags": [
+        "ACTPNT"
+      ],
+      "activation_routine": "quilb",
+      "timeout_routine": null,
+      "placement_text": "whirring breathlessly at your feet",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [
+        "point/aim it at a target"
+      ],
+      "message_key": "FAZ1116",
+      "appearance": "Beachball-sized robot with an antenna, floating on an energy field.",
+      "role": "npc",
+      "does": "Roaming robot: moves every 5 ticks along a fixed ~89-step route and eats the last object in any full room it enters. Once captured (needs a quilbert), pointing it up in state 301 lifts you to state 313; down in 313 returns."
+    },
+    {
+      "id": 117,
+      "name": "oolgorboid",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "just sitting around",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1117",
+      "appearance": "Limp broccoli-like thing with green crowns.",
+      "role": "key",
+      "does": "Hidden until freed with the tier-4 zarkon. The player in the transfer chamber (state 319) must hold only this."
+    },
+    {
+      "id": 118,
+      "name": "spare",
+      "kind": "unused",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1118",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 119,
+      "name": "wall",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1119",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 120,
+      "name": "hieroglyphics",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1120",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 121,
+      "name": "plaque",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1121",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 122,
+      "name": "spaceship",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1122",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 123,
+      "name": "hole",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1123",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 124,
+      "name": "panel",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "Umflungoo rules text lives at this object's message key",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1124",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 125,
+      "name": "cylinder",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1125",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 126,
+      "name": "hemisphere",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1126",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 127,
+      "name": "monolith",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "carries a poem",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1127",
+      "appearance": "Inscribed monolith.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 128,
+      "name": "gwamp",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "glittering %s",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1128",
+      "appearance": "Smooth ring (the three rings are blue, red and purple; reading order suggests gwamp is blue - verify).",
+      "role": "key",
+      "does": "Ring. Golden hopper setting 0, the one the win test requires. Made from a tuskaloosa at the nofzinger (state 137)."
+    },
+    {
+      "id": 129,
+      "name": "slosh",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "glittering %s",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1129",
+      "appearance": "Smooth ring (reading order suggests slosh is red - verify).",
+      "role": "key",
+      "does": "Ring. Golden hopper setting 1. Made from the tier-5 zarkon at the oddlewokkus (state 251)."
+    },
+    {
+      "id": 130,
+      "name": "tuskaloosa",
+      "kind": "carryable",
+      "components": null,
+      "flags": [
+        "OBJTKB"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "glittering %s",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1130",
+      "appearance": "Smooth ring (reading order suggests tuskaloosa is purple - verify).",
+      "role": "key",
+      "does": "Ring. Golden hopper setting 2. Made from a slosh at the blub (state 284)."
+    },
+    {
+      "id": 131,
+      "name": "freenish",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1131",
+      "appearance": "Machine with a spout; a stream of pale blue fluid vanishes as it hits the ground.",
+      "role": "device",
+      "does": "The freenish (state 108): a gusher of blue juice that runs 60 ticks, rests 900. Drinking triggers four hallucination messages."
+    },
+    {
+      "id": 132,
+      "name": "freenish",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1132",
+      "appearance": "Machine with a spout; a stream of pale blue fluid vanishes as it hits the ground.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 133,
+      "name": "mongooosk",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1133",
+      "appearance": "Leathery rhino-like mass with three sweenars.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 134,
+      "name": "sweenars",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1134",
+      "appearance": "Black globes swinging on silver shafts.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 135,
+      "name": "rock",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1135",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 136,
+      "name": "spaceship",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1136",
+      "appearance": "Derelict ship with a transparent cap and odd red inscriptions.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 137,
+      "name": "hull",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1137",
+      "appearance": null,
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 138,
+      "name": "oddlewokkus",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1138",
+      "appearance": "Energy field three to four feet across.",
+      "role": "device",
+      "does": "Converter (state 251): tier-5 zarkon -> slosh."
+    },
+    {
+      "id": 139,
+      "name": "blub",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1139",
+      "appearance": "Energy field three to four feet across.",
+      "role": "device",
+      "does": "Converter (state 284): slosh -> tuskaloosa."
+    },
+    {
+      "id": 140,
+      "name": "nofzinger",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1140",
+      "appearance": "Energy field three to four feet across.",
+      "role": "device",
+      "does": "Converter (state 137): tuskaloosa -> gwamp."
+    },
+    {
+      "id": 141,
+      "name": "statue",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1141",
+      "appearance": "Jet-black alien statue about 20 feet tall.",
+      "role": "npc",
+      "does": "Four statues (states 104, 109, 113, 116): 1-in-16 chance of a hint when someone talks nearby."
+    },
+    {
+      "id": 142,
+      "name": "monolith",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1142",
+      "appearance": "Inscribed monolith.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 143,
+      "name": "orb",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1143",
+      "appearance": "Pearly white translucent sphere about 20 feet across.",
+      "role": "device",
+      "does": "The Orb That Talks (state 193): touching or stroking it changes what the wall box gives next (rebozo instead of traset)."
+    },
+    {
+      "id": 144,
+      "name": "pedestal",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1144",
+      "appearance": "Granite-like block with a ring glyph in pearly white and red.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 145,
+      "name": "monolith",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "coordinate digits",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1145",
+      "appearance": "Inscribed monolith.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 146,
+      "name": "monolith",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "coordinate digits / road-sign joke",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1146",
+      "appearance": "Inscribed monolith.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 147,
+      "name": "monolith",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "coordinate digits",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1147",
+      "appearance": "Inscribed monolith.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 148,
+      "name": "monolith",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "coordinate digits",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1148",
+      "appearance": "Inscribed monolith.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 149,
+      "name": "monolith",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "coordinate digits",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1149",
+      "appearance": "Inscribed monolith.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 150,
+      "name": "monolith",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "coordinate digits",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1150",
+      "appearance": "Inscribed monolith.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 151,
+      "name": "monolith",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS",
+        "OBJRDA"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "note": "coordinate digits",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1151",
+      "appearance": "Inscribed monolith.",
+      "role": null,
+      "does": null
+    },
+    {
+      "id": 152,
+      "name": "platform",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1152",
+      "appearance": "Worn platform of hard blue metal.",
+      "role": "device",
+      "does": "Platform (state 77): standing on it gives a vision."
+    },
+    {
+      "id": 153,
+      "name": "fluid",
+      "kind": "fixture",
+      "components": null,
+      "flags": [
+        "OBJNVS"
+      ],
+      "activation_routine": null,
+      "timeout_routine": null,
+      "placement_text": "sitting there",
+      "tier": null,
+      "base_objects_needed": null,
+      "used_in": [],
+      "activation": [],
+      "message_key": "FAZ1153",
+      "appearance": "Pale blue fluid full of bubbles.",
+      "role": null,
+      "does": null
+    }
+  ]
+}

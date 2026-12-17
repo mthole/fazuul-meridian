@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 654 125" role="img" aria-label="Fazuul">
+<defs>
+  <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fffbe5"/><stop offset="1" stop-color="#ffdc9c"/></linearGradient>
+</defs>
+<g transform="translate(17,3) skewX(-8)" fill="url(#sun)">
+ <path d="M0 118V23Q0 2 21 2H103L95 27H35Q31 27 31 32V50H86L79 75H31V118Z"/>
+ <path d="M72 118L127 13Q133 2 147 2H169L206 118H174L150 36L105 118Z"/>
+ <path d="m144 67 5 15 14 5-14 5-5 15-5-15-14-5 14-5Z" fill="#ffad58"/>
+ <path d="M207 2H310V24L248 93H310L304 118H208V96L270 27H201Z"/>
+ <path id="u" d="M320 2H351V76C351 91 357 95 373 95S395 91 395 76V2H426V76Q426 120 373 120Q320 120 320 76Z"/>
+ <use href="#u" x="118"/>
+ <path d="M556 2H587V85Q587 93 595 93H643L637 118H578Q556 118 556 96Z"/>
+</g></svg>

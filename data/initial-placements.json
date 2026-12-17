@@ -1,0 +1,1783 @@
+{
+  "_provenance": {
+    "compiled": "2026-12-16",
+    "method": "Transcribed from machine-read summaries of FAZGOB.C, FAZGST.C, FAZDAT.H, FAZORU.C, FAZSRO.C, FAZCST.C, FAZCAX.C and FAZGAM.C in github.com/elwynor/galfaz (formerly elwynor/elwfaz), plus GALFAZ.MSG from github.com/tlack/fazuul. Not copied from a clone.",
+    "confidence": "Recipes for tier 2 are confirmed by independent player reports. Everything else comes from one automated reading of the source and should be verified against the files.",
+    "upstream_license": "Source repo is AGPL-3.0 (LICENSE.txt read 2026-12-16). Game content copyright Galacticomm 1984-1992 / Elwynor Technologies."
+  },
+  "_notes": [
+    "State id -> objects present when the world starts, for every state that holds a carryable object, the gwirg or the oolgorboid.",
+    "Base objects sit on a regular pattern: gwingus in states ending in 0, torkus in 2, mongoo in 3, snuge in 5, wigglesnort in 7.",
+    "States holding only scenery are not listed."
+  ],
+  "placements": [
+    {
+      "state": 0,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "state": 2,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "state": 3,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "state": 5,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 7,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 120,
+          "name": "hieroglyphics"
+        },
+        {
+          "id": 119,
+          "name": "wall"
+        }
+      ]
+    },
+    {
+      "state": 10,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 12,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 13,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 15,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 17,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 20,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 22,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 23,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 25,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 27,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 30,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 32,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 33,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 35,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 37,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 40,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 42,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 43,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 45,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 47,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 50,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 52,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 53,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 55,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 57,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 60,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 62,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 63,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 65,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 67,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 70,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 72,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 73,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 75,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 77,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 152,
+          "name": "platform"
+        }
+      ]
+    },
+    {
+      "state": 80,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 82,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 83,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 85,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 87,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 90,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 92,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 93,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 95,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 97,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 100,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 102,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 103,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 105,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 107,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 110,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 112,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 113,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 141,
+          "name": "statue"
+        }
+      ]
+    },
+    {
+      "state": 115,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 117,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 120,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 122,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 123,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 125,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 127,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 130,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 132,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 133,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 135,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 137,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 140,
+          "name": "nofzinger"
+        }
+      ]
+    },
+    {
+      "state": 140,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 142,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 143,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 145,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 147,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 150,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 152,
+      "objects": [
+        {
+          "id": 133,
+          "name": "mongooosk"
+        },
+        {
+          "id": 134,
+          "name": "sweenars"
+        },
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 153,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 155,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 157,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 160,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 162,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 163,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 165,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 167,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 170,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 172,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 135,
+          "name": "rock"
+        }
+      ]
+    },
+    {
+      "state": 173,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 175,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 177,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 180,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 182,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 183,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 185,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 187,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 190,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 192,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 193,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 143,
+          "name": "orb"
+        },
+        {
+          "id": 144,
+          "name": "pedestal"
+        }
+      ]
+    },
+    {
+      "state": 195,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 197,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 200,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 202,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 136,
+          "name": "spaceship"
+        },
+        {
+          "id": 137,
+          "name": "hull"
+        }
+      ]
+    },
+    {
+      "state": 203,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 205,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 207,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 210,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 212,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 213,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 215,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 150,
+          "name": "monolith"
+        }
+      ]
+    },
+    {
+      "state": 217,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 220,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 222,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 223,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 225,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 227,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 230,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 232,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 233,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 235,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 237,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 146,
+          "name": "monolith"
+        }
+      ]
+    },
+    {
+      "state": 238,
+      "objects": [
+        {
+          "id": 117,
+          "name": "oolgorboid"
+        }
+      ]
+    },
+    {
+      "state": 240,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 242,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 243,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 245,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 247,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 250,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 252,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 253,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 255,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 257,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 260,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 263,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 265,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 267,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 270,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 272,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 273,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 275,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 277,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 280,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 282,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        }
+      ]
+    },
+    {
+      "state": 283,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 285,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 69,
+          "name": "desk"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "state": 286,
+      "objects": [
+        {
+          "id": 80,
+          "name": "gate"
+        },
+        {
+          "id": 116,
+          "name": "gwirg"
+        }
+      ]
+    },
+    {
+      "state": 287,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 80,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "state": 288,
+      "objects": [
+        {
+          "id": 80,
+          "name": "gate"
+        },
+        {
+          "id": 69,
+          "name": "desk"
+        }
+      ]
+    },
+    {
+      "state": 290,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 71,
+          "name": "slot"
+        }
+      ]
+    },
+    {
+      "state": 292,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 70,
+          "name": "dirt"
+        }
+      ]
+    },
+    {
+      "state": 293,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 70,
+          "name": "dirt"
+        }
+      ]
+    },
+    {
+      "state": 295,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 75,
+          "name": "case"
+        },
+        {
+          "id": 76,
+          "name": "substances"
+        }
+      ]
+    },
+    {
+      "state": 297,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 79,
+          "name": "gate"
+        }
+      ]
+    },
+    {
+      "state": 300,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    },
+    {
+      "state": 302,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 82,
+          "name": "lights"
+        }
+      ]
+    },
+    {
+      "state": 303,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 307,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 89,
+          "name": "grinfrazzitz"
+        }
+      ]
+    },
+    {
+      "state": 310,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 91,
+          "name": "sparks"
+        }
+      ]
+    },
+    {
+      "state": 312,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 91,
+          "name": "sparks"
+        }
+      ]
+    },
+    {
+      "state": 313,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        }
+      ]
+    },
+    {
+      "state": 315,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 93,
+          "name": "stars"
+        }
+      ]
+    },
+    {
+      "state": 320,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 97,
+          "name": "hopper"
+        }
+      ]
+    },
+    {
+      "state": 322,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 99,
+          "name": "buttons"
+        }
+      ]
+    },
+    {
+      "state": 323,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 100,
+          "name": "globes"
+        }
+      ]
+    },
+    {
+      "state": 325,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        }
+      ]
+    },
+    {
+      "state": 327,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        }
+      ]
+    },
+    {
+      "state": 330,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 71,
+          "name": "slot"
+        }
+      ]
+    },
+    {
+      "state": 332,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 105,
+          "name": "benches"
+        }
+      ]
+    },
+    {
+      "state": 333,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 106,
+          "name": "ribbenfratz"
+        }
+      ]
+    },
+    {
+      "state": 335,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 70,
+          "name": "dirt"
+        }
+      ]
+    },
+    {
+      "state": 337,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 107,
+          "name": "globules"
+        }
+      ]
+    },
+    {
+      "state": 340,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        },
+        {
+          "id": 70,
+          "name": "dirt"
+        }
+      ]
+    },
+    {
+      "state": 342,
+      "objects": [
+        {
+          "id": 1,
+          "name": "torkus"
+        },
+        {
+          "id": 109,
+          "name": "coils"
+        }
+      ]
+    },
+    {
+      "state": 343,
+      "objects": [
+        {
+          "id": 2,
+          "name": "mongoo"
+        },
+        {
+          "id": 110,
+          "name": "hopper"
+        }
+      ]
+    },
+    {
+      "state": 345,
+      "objects": [
+        {
+          "id": 3,
+          "name": "snuge"
+        },
+        {
+          "id": 112,
+          "name": "console"
+        }
+      ]
+    },
+    {
+      "state": 347,
+      "objects": [
+        {
+          "id": 4,
+          "name": "wigglesnort"
+        },
+        {
+          "id": 113,
+          "name": "ceiling"
+        }
+      ]
+    },
+    {
+      "state": 350,
+      "objects": [
+        {
+          "id": 0,
+          "name": "gwingus"
+        }
+      ]
+    }
+  ]
+}

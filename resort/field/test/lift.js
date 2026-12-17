@@ -1,0 +1,116 @@
+// Actual web clients, held packets and an isolated server. No test inputs
+// or instrumentation are exposed in the shipped client.
+import { session } from './encounters.js'
+import assert from 'node:assert/strict'
+import { local, inside } from '../public/lift.js'
+
+await session(
+  (g, add) => [
+    add('Voyager', 340, [61, 116], 0, -2),
+    add('Watcher', 340, [], 2, -0.5, 4),
+    add('Receiver', 293, [], 0, 2, 5),
+    add('Engineer', 301, [116], 1, 0, 3),
+  ],
+  async ({ open }) => {
+    const p = await open(0, 1080, 710)
+    const watcher = await open(1, 390, 844, true)
+    const receiver = await open(2, 860, 570)
+    await p.act('#audio')
+    await receiver.act('#audio')
+    const state = (page) => page.evaluate(() => window.inspectLift())
+    const enter = (page) => page.waitForSelector('#passage:not([hidden])')
+    const meter = (page) => page.evaluate(() => document.querySelector('#passage progress').value)
+    await p.site()
+    await p.act('[data-arg="lift city"]')
+    await p.waitForSelector('#boarding[data-phase=calling]')
+    await watcher.waitForSelector('#liftAction')
+    assert.match(await watcher.innerText('#liftAction'), /Meet lift/)
+    assert.match(await receiver.innerText('#boarding b'), /Coil.*City/)
+    await watcher.act('#liftAction')
+    await watcher.waitForFunction(() => inspectLift().guide === 'board')
+    await watcher.act('#liftAction')
+    await watcher.waitForFunction(() => !inspectLift().guide)
+    await p.waitForTimeout(1250)
+    await p.snap('CallLift')
+    assert(!(await state(p)).riding)
+    // Walk under direct keyboard control. A closed door must stop the suit.
+    await p.keyboard.down('w')
+    await p.waitForFunction(() => !inspectLift().guide)
+    await p.waitForTimeout(360)
+    const wait = await state(p)
+    assert(!wait.riding && !inside(340, wait))
+    assert(local(340, wait).z > 1.84)
+    await p.waitForFunction(() => inspectLift().riding)
+    await p.keyboard.up('w')
+    await p.waitForTimeout(165)
+    assert(inside(340, await state(p)))
+    assert.equal((await state(watcher)).cab.count, 1)
+    await p.keyboard.down('s')
+    await p.waitForFunction(() => !inspectLift().riding)
+    await p.keyboard.up('s')
+    await p.locator('#liftAction', { hasText: 'Walk in' }).waitFor()
+    await p.act('#liftAction')
+    await p.waitForFunction(() => inspectLift().guide === 'board')
+    const boardingToken = (await state(p)).token
+    await p.evaluate(() => window.dropOnce('position', 340))
+    await p.waitForSelector('#liftGo')
+    await p.waitForFunction((old) => inspectLift().token > old, boardingToken)
+    await p.snap('StepIntoLift')
+    await p.act('#liftGo')
+    await p.waitForSelector('#boarding[data-phase=closing]')
+    await enter(p)
+    const start = await meter(p)
+    await p.waitForTimeout(745)
+    assert((await meter(p)) > start)
+    assert.match(await p.innerText('#passage small'), /ascending/i)
+    await Promise.all([p.snap('LiftUp'), watcher.snap('LiftDeparts'), receiver.snap('LiftEnters')])
+    assert(await watcher.isHidden('#passage'))
+    await p.keyboard.press('Escape')
+    await p.at(293)
+    await p.waitForFunction(() => !inspectLift().guide)
+    await p.waitForSelector('#boarding', { state: 'hidden' })
+    assert((await state(watcher)).room === 340)
+    assert((await state(receiver)).room === 293)
+    assert(!inside(293, await state(p)))
+    await p.snap('CityLanding')
+    console.log(
+      'Manual walk in, back out, touch cancel, early departure and independent landing views passed',
+    )
+    for (const page of [p, watcher, receiver]) await page.close()
+
+    const a = await open(3, 390, 844, true)
+    await a.act('#audio')
+    await a.evaluate(() => window.dropOnce('room', 316))
+    await a.command('aim #1 up')
+    await enter(a)
+    await a.waitForSelector('#passage .tripWait:not([hidden])')
+    assert.equal(await meter(a), 49)
+    await a.at(316)
+    assert.equal(a.events.filter((m) => m.what === 'depart' && m.trip === 'shaft').length, 1)
+    await a.evaluate(() => window.delayArrival(301))
+    await a.command('down')
+    await enter(a)
+    await a.waitForSelector('#passage .tripWait:not([hidden])')
+    await a.snap('DelayedLanding')
+    await a.act('#passage button')
+    assert(await a.isHidden('#passage'))
+    assert(await a.isVisible('#cover'))
+    assert((await a.evaluate(() => window.deliverArrival())) > 1)
+    await a.at(301)
+    await a.waitForSelector('#cover', { state: 'hidden' })
+    await a.evaluate(() => window.dropOnce('position', 316))
+    await a.command('up')
+    await enter(a)
+    await a.act('#passage button')
+    await a.at(316)
+    await a.waitForSelector('#cover', { state: 'hidden' })
+    await a.command('down')
+    await enter(a)
+    await a.keyboard.press('Escape')
+    await a.at(301)
+    assert.equal(a.events.filter((m) => m.what === 'depart' && m.trip === 'shaft').length, 4)
+    console.log(
+      'Shaft progress, automatic snapshot recovery, touch Skip with delayed arrival and Escape passed',
+    )
+  },
+)

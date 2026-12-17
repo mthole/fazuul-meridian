@@ -1,0 +1,249 @@
+.desk {
+  --edge: clamp(16px, 4vw, 70px);
+  width: min(1320px, 100%);
+  margin: auto;
+  padding: 28px var(--edge) 50px;
+  background: radial-gradient(ellipse at 40% -30%, #103d48, transparent 72%);
+}
+.desk .top {
+  padding-bottom: 23px;
+  border-bottom: 1px solid var(--line);
+}
+.badge,
+.desk small,
+.stats span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.connect {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 38px 0 27px;
+}
+.connect > div {
+  min-width: 0;
+}
+.connect h1 {
+  font-size: clamp(23px, 2.7vw, 37px);
+  word-break: break-word;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+  margin: 9px 0;
+}
+#state {
+  color: var(--gold);
+  font:
+    13px Term,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+#state[data-online='true'],
+#local,
+.desk details summary {
+  color: var(--aqua);
+}
+.desk p,
+.desk ol {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.desk ol {
+  padding-left: 19px;
+  margin: 15px 0 22px;
+}
+.desk li {
+  padding: 0 0 10px 5px;
+}
+.actions,
+.heading,
+.pilot,
+.pass,
+.stats,
+.entry {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.desk main button,
+.actions a {
+  border-radius: 10px;
+  border: 1px solid #69958e89;
+  background: #163b46;
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 10px 15px;
+  transition: background 0.18s;
+}
+.desk main button:hover,
+.actions a:hover {
+  background: #26515b;
+}
+.desk main .accent {
+  background: var(--gold);
+  color: #132932;
+  border-color: #ffd67f;
+}
+.desk main .accent:hover {
+  background: #ffe3a3;
+}
+.desk #reset,
+.desk #problem,
+.desk #error[data-error='true'],
+.desk #health[data-error='true'] {
+  color: #ffb7a1;
+}
+.desk #error:not(:empty) {
+  margin-bottom: 16px;
+  color: var(--aqua);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: #102d38;
+  padding: 21px 0;
+  gap: 0;
+}
+.stats > div {
+  display: grid;
+  padding: 0 clamp(15px, 2.2vw, 35px);
+}
+.stats > div + div {
+  border-left: 1px solid var(--line);
+}
+.stats b {
+  font-size: clamp(22px, 2.5vw, 37px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+.stats > div:first-child b {
+  color: var(--aqua);
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr);
+  gap: 22px;
+}
+.card {
+  padding: 24px;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  background: #0d2732;
+  margin-top: 22px;
+}
+.card h2 {
+  font-size: 22px;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+.card p {
+  margin-top: 14px;
+}
+.card .actions,
+.card details {
+  margin-top: 17px;
+}
+.card summary {
+  cursor: pointer;
+}
+.heading,
+.pilot,
+.pass {
+  justify-content: space-between;
+}
+.pilot,
+.pass {
+  padding-top: 15px;
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.entry {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.entry span,
+.desk small {
+  word-break: break-word;
+}
+.desk .pilot button,
+.desk .pass button {
+  font-size: 13px;
+  padding: 8px 11px;
+}
+.desk .pilot .actions {
+  margin: 0;
+  gap: 6px;
+}
+.desk .here {
+  color: var(--aqua);
+}
+.desk #saves small {
+  display: block;
+  margin-top: 10px;
+}
+.desk #privateLink,
+.desk #code {
+  font-family: Term, monospace;
+  letter-spacing: -0.04em;
+}
+@media (max-width: 850px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .connect {
+    padding: 24px 0;
+  }
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 20px;
+  }
+  .stats > div:nth-child(4) {
+    border: none;
+  }
+  .stats span {
+    font-size: 13px;
+  }
+  .desk .card {
+    padding: 18px;
+  }
+  .desk .edition {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stats > div:last-child {
+    display: none;
+  }
+  .stats > div:nth-child(3) {
+    border: none;
+  }
+  .stats > div:nth-child(4) {
+    border-left: 1px solid var(--line);
+  }
+  .desk main button,
+  .actions a {
+    padding: 9px 10px;
+  }
+  .desk .badge {
+    font-size: 12px;
+  }
+  .desk .top .brand {
+    font-size: 13px;
+    gap: 8px;
+  }
+}

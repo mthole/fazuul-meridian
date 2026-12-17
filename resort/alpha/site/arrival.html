@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#071c25" />
+    <meta
+      name="description"
+      content="Explore an alien island with friends in Fazuul, a multiplayer 3D puzzle adventure that runs in your browser."
+    />
+    <title>Fazuul · Meridian</title>
+    <link rel="icon" href="/sun.svg" />
+    <link rel="stylesheet" href="/arrival.css" />
+    <link rel="preload" as="image" href="/gate.jpg" />
+    <script type="module" src="/arrival.js"></script>
+  </head>
+  <body class="arrival">
+    <div class="vista" aria-hidden="true">
+      <video playsinline muted loop preload="none" poster="/gate.jpg" id="sky"></video>
+    </div>
+    <header class="top">
+      <div class="brand">
+        <img src="/sun.svg" alt="" /><span>Meridian</span><span class="edition">Private alpha</span>
+      </div>
+      <div class="status">
+        <span id="population">Connecting</span><button id="session" class="subtle">Sign in</button>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <div class="kicker"><i></i>Multiplayer puzzle adventure</div>
+        <h1><img src="/mark.svg" alt="Fazuul" width="654" height="125" /></h1>
+        <p>
+          Flights are grounded. Explore an alien island, piece together strange machines and find a way home
+          with friends.
+        </p>
+        <div class="enter">
+          <button class="go" id="play">
+            <span>Play Fazuul</span
+            ><svg
+              width="23"
+              height="23"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 12h17m-7-7 7 7-7 7" />
+            </svg>
+          </button>
+          <span id="condition">Invite required</span>
+        </div>
+        <p role="status" id="notice"></p>
+        <noscript>Enable JavaScript to join the island.</noscript>
+      </div>
+    </main>
+    <footer>
+      <div class="links">
+        <button id="help">How to play</button><button id="credits">Credits</button
+        ><a href="/source.tar.gz" download>Source code <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="location">
+        <span>001 &nbsp; / &nbsp; Spaceport Tarmac</span>
+        <button class="control" id="motion" aria-label="Pause scene" title="Pause scene" hidden>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path d="M3 2h3v12H3zm7 0h3v12h-3z" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+    <dialog id="panel" aria-labelledby="panelTitle">
+      <div class="head">
+        <div class="brand"><img src="/sun.svg" alt="" />Meridian</div>
+        <button type="button" class="control" aria-label="Close" id="close">×</button>
+      </div>
+      <h2 id="panelTitle">Join the alpha</h2>
+      <p id="guide"></p>
+      <form id="access" method="post">
+        <label id="invite"
+          >Invite code<input
+            id="code"
+            name="code"
+            maxlength="32"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            required
+            placeholder="Enter your code"
+        /></label>
+        <label id="handleLabel"
+          >Pilot ID<input
+            id="handle"
+            name="handle"
+            minlength="3"
+            maxlength="16"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="e.g. Starling"
+            required
+        /></label>
+        <label
+          >Password<input
+            id="password"
+            name="password"
+            required
+            type="password"
+            autocomplete="new-password"
+            minlength="12"
+            maxlength="128"
+            placeholder="At least 12 characters"
+        /></label>
+        <p id="problem" role="alert"></p>
+        <button class="go" id="submit">Create pilot</button>
+        <button class="switch" type="button" id="other">Already a pilot? Sign in</button>
+      </form>
+      <section id="account" hidden>
+        <button class="go" id="resume">Return to game</button
+        ><button class="switch" id="logout">Sign out of this device</button>
+      </section>
+      <section id="about" hidden>
+        <p>
+          Fazuul began as a Galacticomm multiplayer text adventure. This independent 3D adaptation draws on
+          the MajorBBS archive preserved by tlack and the
+          <a href="https://github.com/elwynor/galfaz" rel="noreferrer">GALFAZ release</a> by Elwynor
+          Technologies.
+        </p>
+        <p>
+          Built with Three.js, Space Grotesk and IBM Plex Mono.
+          <span id="studio" hidden
+            >Music and voices in this hosted edition include recordings generated with ElevenLabs.</span
+          >
+        </p>
+        <p>
+          Meridian is free software under
+          <a href="https://opensource.org/license/agpl-3.0" rel="noreferrer">AGPLv3</a>. The download includes
+          the code for this build, license notices and game data. It contains spoilers.
+        </p>
+        <p>
+          <a href="/source.tar.gz" download>Download source code ↓</a>
+          <a id="repo" hidden rel="noreferrer">View on GitHub ↗</a>
+        </p>
+        <h3>Your data</h3>
+        <p>
+          Use a nickname. The host stores your pilot ID, a password hash, sign-in sessions, play times and
+          game progress on this Mac and in local backups. The host can see your location in the game. Chat
+          stays out of the save. Cloudflare carries the connection. Contact your host for recovery or removal.
+        </p>
+      </section>
+      <section id="instructions" hidden>
+        <p>
+          <strong>Start at the spaceport.</strong> Head west through the circular gate. Look for loose
+          objects, then experiment with them in your pack. Your notebook remembers clues.
+        </p>
+        <p>
+          <strong>On a phone</strong> use the left stick to walk and drag the view to look around. Tap signs,
+          objects and travelers to interact.
+        </p>
+        <p>
+          <strong>On a computer</strong> walk with WASD or both mouse buttons. Drag to look and press E to
+          interact. Press H for help.
+        </p>
+        <p>
+          Tap the speaker to hear the island. Use the player count to change your suit or get back to your
+          account. Bring two friends for the final escape.
+        </p>
+      </section>
+    </dialog>
+  </body>
+</html>

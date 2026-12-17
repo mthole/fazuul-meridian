@@ -1,0 +1,146 @@
+// Run the shipped client and server against a throwaway multiplayer save.
+// No browser hooks are shipped to players or exposed by the game server.
+import { launchBrowser } from './browser-engine.js'
+import { DatabaseSync } from 'node:sqlite'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdtempSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import assert from 'node:assert/strict'
+import { Game } from '../engine.js'
+
+export async function session(prepare, run) {
+  const file = join(mkdtempSync(join(tmpdir(), 'meridian-test-')), 'encounters.sqlite')
+  const db = new DatabaseSync(file)
+  const game = new Game(db)
+  const add = (name, room, bag, x, z, color = 0) => {
+    const p = game.join(() => {})
+    game.enter(p, room)
+    Object.assign(p.d, { name, bag, x, z, color, angle: 0 })
+    return p.key
+  }
+  const keys = prepare(game, add)
+  game.save()
+  db.close()
+  const server = spawn(process.execPath, ['server.js'], {
+    env: { ...process.env, DB: file, PORT: '0' },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  let browser
+  try {
+    const [out] = await once(server.stdout, 'data')
+    const url = out.toString().match(/http:\/\/[^\s]*/)[0]
+    browser = await launchBrowser()
+    const problems = []
+    async function open(index, width, height, touch = false) {
+      const p = await browser.newPage({ isMobile: touch, hasTouch: touch, viewport: { width, height } })
+      p.setDefaultTimeout(11000)
+      p.on('pageerror', (e) => problems.push(e.message))
+      p.on('console', (m) => {
+        if (m.type() === 'error' || /NaN|WebGL: INVALID|WebGL context lost/.test(m.text()))
+          problems.push(m.text().slice(0, 178))
+      })
+      p.events = []
+      p.on('websocket', (ws) =>
+        ws.on('framereceived', ({ payload }) => {
+          const m = JSON.parse(payload)
+          if (['fx', 'line', 'voyage'].includes(m.t)) p.events.push(m)
+        }),
+      )
+      await p.addInitScript((key) => {
+        sessionStorage.meridian = key
+        window.lines = []
+        window.takes = []
+        const start = AudioBufferSourceNode.prototype.start
+        AudioBufferSourceNode.prototype.start = function (...args) {
+          const d = this.buffer?.duration
+          if (d && d < 27 && Math.abs(d - 3.6) > 0.09) {
+            const rec = { duration: d, ended: false, delay: args[0] - this.context.currentTime }
+            takes.push(rec)
+            this.addEventListener('ended', () => (rec.ended = true))
+          }
+          return start.apply(this, args)
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+          new MutationObserver(() => {
+            for (const el of document.querySelectorAll('.subtitle:not([hidden])')) {
+              if (el.textContent && el.textContent !== lines.at(-1)?.text)
+                lines.push({ text: el.textContent, t: performance.now() })
+            }
+          }).observe(document.querySelector('#tags'), {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['hidden'],
+          })
+        })
+      }, keys[index])
+      await p.route('**/view.js', async (r) => {
+        const response = await r.fetch()
+        await r.fulfill({
+          response,
+          body:
+            (await response.text()) +
+            '\nwindow.stands=()=>sceneArt.parts.floats.map(o=>({index:o.i,k:o.k,show:o.q.visible}));window.resources=()=>({...engine.info.memory})',
+        })
+      })
+      p.act = async (sel) => (touch ? p.tap(sel) : p.click(sel))
+      p.command = async (text) => {
+        await p.keyboard.press('Enter')
+        await p.fill('#command', text)
+        await p.press('#command', 'Enter')
+      }
+      p.snap = async (tag) =>
+        p.screenshot({ path: join(tmpdir(), 'resort-field' + tag + '.jpg'), quality: 92 })
+      p.at = async (id) => {
+        await p.locator('#number', { hasText: String(id).padStart(3, '0') }).waitFor({ state: 'attached' })
+        await p.waitForSelector('#passage', { state: 'hidden' })
+      }
+      p.site = async () => {
+        await p.act('#look')
+        await p.act('[data-op=site]')
+      }
+      await p.route('**/main.js', async (r) => {
+        const response = await r.fetch()
+        const hooks = `
+          window.inspectLift=()=>({x:S.pos.x,z:S.pos.z,room:S.pos.room,riding:S.pack.riding,guide:S.pack.guide,
+            cab:S.room.device.cab,yaw:S.yaw,token:S.token})
+          window.dropOnce=(kind,id)=>{
+            const handle=ws.onmessage
+            ws.onmessage=e=>{
+              const data=JSON.parse(e.data)
+              if(data.t===kind && (data.room??data.id)===id){
+                ws.onmessage=handle
+                return
+              }
+              handle(e)
+            }
+          }
+          window.delayArrival=(id=351)=>{
+            const handle=ws.onmessage,packets=[]
+            ws.onmessage=e=>{
+              const data=JSON.parse(e.data)
+              if(packets.length || (data.t==='room' && data.id===id))packets.push(e)
+              else handle(e)
+            }
+            window.deliverArrival=()=>{
+              ws.onmessage=handle
+              for(const e of packets)handle(e)
+              return packets.length
+            }
+          }
+        `
+        await r.fulfill({ response, body: (await response.text()) + hooks })
+      })
+      await p.goto(url)
+      await p.waitForSelector('#cover', { state: 'hidden' })
+      return p
+    }
+    await run({ open, url })
+    assert.deepEqual(problems, [])
+  } finally {
+    await browser?.close()
+    server.kill()
+  }
+}

@@ -1,0 +1,291 @@
+import * as T from './three.js'
+import { colors } from './layout.js'
+export const PI = Math.PI,
+  tau = PI * 2
+export const ink = 0x172f38,
+  steel = 0x42606a,
+  ivory = 0xffedca,
+  bone = 0xd9c4a2,
+  brass = 0xd99749,
+  mint = 0x1ebfa4,
+  flame = 0xe85f31
+export const light = '#fff3bf',
+  ion = '#7affef'
+const shapes = new Map()
+function geo(key, make) {
+  if (!shapes.has(key)) shapes.set(key, make())
+  return shapes.get(key)
+}
+const coats = new Map()
+function mat(c) {
+  if (c?.isMaterial) return c
+  if (!coats.has(c))
+    coats.set(
+      c,
+      typeof c === 'string'
+        ? new T.MeshBasicMaterial({ color: c })
+        : new T.MeshStandardMaterial({ color: c, roughness: 0.72, metalness: 0.05 }),
+    )
+  return coats.get(c)
+}
+export function add(parent, o, x = 0, y = 0, z = 0) {
+  o.position.set(x, y, z)
+  parent.add(o)
+  return o
+}
+export const group = (p, ...xyz) => add(p, new T.Group(), ...xyz)
+export function mesh(p, shape, c, x, y, z, w = 1, h = 1, d = 1) {
+  const o = add(p, new T.Mesh(shape, mat(c)), x, y, z)
+  o.scale.set(w, h, d)
+  o.castShadow = o.receiveShadow = !o.material.isMeshBasicMaterial
+  return o
+}
+export const box = (p, c, x, y, z, w, h, d) =>
+  mesh(
+    p,
+    geo('box', () => new T.BoxGeometry()),
+    c,
+    x,
+    y,
+    z,
+    w,
+    h,
+    d,
+  )
+export const orb = (p, c, x, y, z, w, h = w, d = w) =>
+  mesh(
+    p,
+    geo('orb', () => new T.SphereGeometry(1, 20, 14)),
+    c,
+    x,
+    y,
+    z,
+    w,
+    h,
+    d,
+  )
+export const gem = (p, c, x, y, z, w, h = w, d = w) =>
+  mesh(
+    p,
+    geo('gem', () => new T.DodecahedronGeometry(1)),
+    c,
+    x,
+    y,
+    z,
+    w,
+    h,
+    d,
+  )
+export const jewel = (p, c, x, y, z, w, h = w, d = w) =>
+  mesh(
+    p,
+    geo('jewel', () => new T.OctahedronGeometry(1)),
+    c,
+    x,
+    y,
+    z,
+    w,
+    h,
+    d,
+  )
+export function cyl(p, c, x, y, z, r, h, top = r, n = 16) {
+  const k = +(top / r).toFixed(3)
+  return mesh(
+    p,
+    geo('c' + k + '_' + n, () => new T.CylinderGeometry(k, 1, 1, n)),
+    c,
+    x,
+    y,
+    z,
+    r,
+    h,
+    r,
+  )
+}
+export function ring(p, c, x, y, z, r, t = 0.04, flat = false) {
+  const k = +(t / r).toFixed(4)
+  const o = mesh(
+    p,
+    geo('r' + k, () => new T.TorusGeometry(1, k, 7, 48)),
+    c,
+    x,
+    y,
+    z,
+    r,
+    r,
+    r,
+  )
+  if (flat) o.rotation.x = PI / 2
+  return o
+}
+export function rod(p, c, a, b, r, s = r, n = 8) {
+  const begin = new T.Vector3(...a),
+    end = new T.Vector3(...b)
+  const mid = begin.clone().lerp(end, 0.5)
+  const m = cyl(p, c, ...mid.toArray(), r, begin.distanceTo(end), s, n)
+  m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), end.sub(begin).normalize())
+  return m
+}
+export function polar(p, n, f, phase = 0) {
+  for (let i = 0; i < n; i++) {
+    const q = group(p)
+    q.rotation.y = phase + (i * tau) / n
+    f(q, i)
+  }
+}
+export function seeded(seed) {
+  let s = seed + 17
+  return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296
+}
+// Batch stationery architectural fragments by geometry, material class and
+// lighting. Matrix transforms are relative to the room, not world space.
+const diffuse = new T.MeshStandardMaterial({ roughness: 0.77, metalness: 0.035 })
+const unlit = new T.MeshBasicMaterial()
+export function batch(root, shadows = true) {
+  root.updateWorldMatrix(true, true)
+  const inv = root.matrixWorld.clone().invert()
+  const bins = new Map()
+  root.traverse((m) => {
+    if (
+      !m.isMesh ||
+      m.isInstancedMesh ||
+      m.userData.solo ||
+      m.userData.moving ||
+      m.material.map ||
+      m.material.isShaderMaterial ||
+      m.material.transparent
+    )
+      return
+    const key = m.geometry.uuid + (m.material.isMeshBasicMaterial ? 'b' : 'd')
+    if (!bins.has(key)) bins.set(key, [])
+    bins.get(key).push(m)
+  })
+  for (const bin of bins.values()) {
+    const base = bin[0],
+      lit = !base.material.isMeshBasicMaterial
+    const inst = new T.InstancedMesh(base.geometry, lit ? diffuse : unlit, bin.length)
+    inst.castShadow = shadows && lit
+    inst.receiveShadow = lit
+    const matrix = new T.Matrix4()
+    bin.forEach((m, i) => {
+      inst.setMatrixAt(i, matrix.multiplyMatrices(inv, m.matrixWorld))
+      inst.setColorAt(i, m.material.color)
+      m.removeFromParent()
+    })
+    root.add(inst)
+  }
+  return root
+}
+export function destroy(root) {
+  root.traverse((o) => {
+    o.userData.release?.()
+    if (o.isInstancedMesh) o.dispose()
+    if (o.userData.solo) {
+      o.geometry?.dispose()
+      o.material?.map?.dispose()
+      o.material?.dispose()
+    }
+  })
+  root.removeFromParent()
+}
+export function pilot(p, tint = 0, zleen = false) {
+  const c = new T.Color(colors[tint]).getHex()
+  const root = group(p),
+    body = group(root, 0, 1.02),
+    head = group(body, 0, 0.79)
+  const legs = [],
+    knees = [],
+    arms = [],
+    elbows = [],
+    hands = []
+  // Suit faces -Z. The neck and shoulder roots keep the arms clear of the pack.
+  if (zleen) {
+    orb(body, 0xc77d51, 0, -0.3, 0, 0.67, 0.63, 0.66)
+    orb(body, 0xffd79c, 0, -0.43, -0.29, 0.5, 0.41, 0.42)
+    for (const s of [-1, 1]) {
+      orb(body, ink, s * 0.215, -0.24, -0.607, 0.084)
+      orb(body, light, s * 0.21, -0.21, -0.678, 0.025)
+      gem(body, 0x834637, s * 0.4, 0.22, 0, 0.18, 0.25, 0.18)
+      for (let j = 0; j < 3; j++)
+        rod(body, bone, [0.12 * s, -0.43, -0.67], [0.82 * s, -0.61 + 0.14 * j, -0.83], 0.014, 0.003)
+    }
+    orb(body, ink, 0, -0.4, -0.707, 0.07, 0.05, 0.05)
+    ring(body, c, 0, -0.55, 0, 0.61, 0.05, true)
+  } else {
+    orb(body, 0xf9e5c9, 0, 0.12, 0, 0.377, 0.49, 0.28)
+    cyl(body, ink, 0, -0.11, 0, 0.34, 0.13, 0.345).scale.z *= 0.8
+    box(body, brass, 0, -0.1, -0.265, 0.17, 0.14, 0.045)
+    cyl(body, steel, 0, 0.46, 0, 0.301, 0.16)
+    // Layered hard-shell helmet, gasket and double reflections on the smoked visor.
+    orb(head, ivory, 0, 0.11, 0, 0.478, 0.46, 0.456)
+    orb(head, ink, 0, 0.105, -0.17, 0.46, 0.39, 0.381)
+    orb(head, 0x1b4152, 0, 0.106, -0.191, 0.435, 0.358, 0.382)
+    orb(head, 0x307182, 0, 0.192, -0.24, 0.409, 0.241, 0.332)
+    orb(head, 0x0b2432, 0, 0.058, -0.244, 0.418, 0.301, 0.348)
+    orb(head, '#cfedf1', -0.19, 0.264, -0.478, 0.106, 0.039, 0.04).rotation.z = 0.33
+    orb(head, ion, -0.06, 0.289, -0.49, 0.033, 0.018, 0.03)
+    for (const s of [-1, 1]) {
+      for (const [off, k, r] of [
+        [0.43, ink, 0.177],
+        [0.466, c, 0.143],
+        [0.502, bone, 0.093],
+      ]) {
+        cyl(head, k, s * off, 0.076, 0, r, 0.092).rotation.z = PI / 2
+      }
+      const a = group(body, 0.397 * s, 0.335, 0)
+      arms.push(a)
+      orb(a, c, 0, -0.074, 0, 0.16, 0.188, 0.177)
+      cyl(a, ivory, 0, -0.225, 0, 0.126, 0.19, 0.143)
+      const elbow = group(a, 0, -0.32, 0)
+      elbows.push(elbow)
+      orb(elbow, steel, 0, 0, 0, 0.125, 0.115, 0.126)
+      cyl(elbow, ivory, 0, -0.1, 0, 0.123, 0.172, 0.129)
+      cyl(elbow, ink, 0, -0.195, 0, 0.129, 0.076)
+      cyl(elbow, c, 0, -0.166, 0, 0.13, 0.027)
+      const hand = group(elbow, 0, -0.32, 0)
+      hands.push(hand)
+      orb(hand, steel, 0, 0, -0.016, 0.115, 0.142, 0.135)
+      orb(hand, ink, -s * 0.087, 0.021, -0.089, 0.065, 0.099, 0.068)
+      const leg = group(root, 0.169 * s, 0.92, 0)
+      legs.push(leg)
+      cyl(leg, 0x2c4854, 0, -0.235, 0, 0.142, 0.394, 0.16)
+      orb(leg, ink, 0, -0.418, 0, 0.147, 0.135, 0.148)
+      const knee = group(leg, 0, -0.418, 0)
+      knees.push(knee)
+      cyl(knee, ivory, 0, -0.162, 0, 0.146, 0.285, 0.145)
+      cyl(knee, c, 0, -0.096, 0, 0.15, 0.06)
+      orb(knee, 0x283842, 0, -0.348, -0.042, 0.156, 0.129, 0.216)
+      box(knee, ink, 0, -0.446, -0.045, 0.298, 0.084, 0.395)
+    }
+    // Retro life support unit, vent ribs, aerial and a wrapped scarf.
+    box(body, ink, 0, 0.13, 0.297, 0.584, 0.612, 0.298)
+    box(body, bone, 0, 0.153, 0.361, 0.528, 0.55, 0.23)
+    box(body, steel, 0, 0.157, 0.482, 0.441, 0.4, 0.046)
+    ring(body, brass, 0, 0.207, 0.513, 0.12, 0.021)
+    cyl(body, c, 0, 0.206, 0.515, 0.085, 0.031, 0.085, 8).rotation.x = PI / 2
+    for (let i = 0; i < 3; i++)
+      box(body, i === 0 ? ion : light, (i - 1) * 0.094, 0.017, 0.51, 0.071, 0.024, 0.018)
+    rod(body, steel, [0.225, 0.319, 0.381], [0.275, 0.83, 0.418], 0.018)
+    orb(body, light, 0.275, 0.83, 0.418, 0.032)
+    ring(body, c, 0, 0.464, 0, 0.317, 0.092, true)
+    box(body, c, -0.292, 0.278, 0.305, 0.156, 0.423, 0.057).rotation.z = -0.28
+  }
+  return { root, body, head, legs, arms, knees, elbows, hands }
+}
+export function pose(r, time, walk = 0, phase = 0) {
+  const { legs, arms, head, body, knees, elbows } = r
+  body.position.set(0, 1.02 + Math.sin(time * 2.85) * 0.013 + Math.abs(Math.sin(phase)) * 0.04 * walk, 0)
+  body.rotation.set(-walk * 0.069, Math.sin(phase) * 0.097 * walk, Math.cos(phase) * 0.035 * walk)
+  body.scale.setScalar(1)
+  head.rotation.set(0, Math.sin(time * 1.63) * 0.076 * (1 - walk), 0)
+  for (let i = 0; i < legs.length; i++) {
+    const stride = phase + PI * i,
+      swing = Math.sin(stride) * walk,
+      lift = Math.max(0, Math.cos(stride)) * walk
+    legs[i].rotation.set(0.57 * swing + 0.39 * lift, 0, 0)
+    legs[i].position.y = 0.92
+    knees[i].rotation.x = -0.81 * lift
+    arms[i].rotation.set(-0.57 * swing - 0.08 - 0.22 * walk, 0, (i ? 1 : -1) * 0.105)
+    elbows[i].rotation.set(0.18 + 0.61 * walk, 0, 0)
+  }
+}

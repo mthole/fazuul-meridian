@@ -1,0 +1,1292 @@
+import { mouseOptions, bindMouseOptions } from './look.js'
+import { instrument, toolStrip, keypad, dial, formatCoordinate } from './controls.js'
+import { spots, syllables, field, sweep } from './arcade.js'
+import { walkingRoute } from './routes.js'
+import { toggleChart, surveyPlot } from './chart.js'
+import { wilderness, bearing, colors, idText, dockWalls } from './layout.js'
+const esc = (v) =>
+  String(v ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  )
+const btn = (op, text, arg = '', style = '') =>
+  '<button type="button" data-op="' +
+  op +
+  '" data-arg="' +
+  esc(arg) +
+  '" class="' +
+  style +
+  '">' +
+  esc(text) +
+  '</button>'
+const row = (...children) => '<div class="row">' + children.join('') + '</div>'
+const card = (content) => '<section class="card">' + content + '</section>'
+const para = (t) => '<p>' + esc(t) + '</p>'
+const lab = (t) => '<small>' + esc(t) + '</small>'
+const title = (t) => '<h3>' + esc(t) + '</h3>'
+const formInput = (placeholder, submit, name = 'action', value = '') =>
+  '<form class="row" data-form="' +
+  name +
+  '"><input type="text" name="text" placeholder="' +
+  esc(placeholder) +
+  '" value="' +
+  esc(value) +
+  '" aria-label="' +
+  esc(placeholder) +
+  '" autocomplete="off" autocorrect="off" autocapitalize="off" maxlength="196"><button class="primary">' +
+  esc(submit) +
+  '</button></form>'
+function levelControl(id, label) {
+  return `<label>${label}<input type="range" id="${id}" min="0" max="1" step=".01"><span aria-hidden="true"></span></label>`
+}
+function courtPanel(device) {
+  const { court } = device
+  const coords = (i) => [145 + field[i][0] * 57, 75 + field[i][1] * 50]
+  const path = (arr) => arr.map((i) => coords(i).join(',')).join(' ')
+  return (
+    '<section class="court"><svg viewBox="0 0 290 150" role="img" aria-label="Foon-Ball · seven positions on a figure eight">' +
+    '<polyline points="' +
+    path([...sweep, 0]) +
+    '" stroke="#508187" stroke-width="3" fill="none"/>' +
+    (court
+      ? '<polyline points="' + path(court.history) + '" stroke="#ffe09c" stroke-width="4" fill="none"/>'
+      : '') +
+    spots
+      .map((name, i) => {
+        const [x, y] = coords(i)
+        return (
+          '<g transform="translate(' +
+          x +
+          ' ' +
+          y +
+          ')" class="' +
+          (court?.history.at(-1) === i ? 'hot' : court?.history.includes(i) ? 'past' : '') +
+          '"><circle r="13"/><text y="4.5">' +
+          (i + 1) +
+          '</text><text y="' +
+          (y === 25 ? -15 : 26) +
+          '">' +
+          name +
+          '</text></g>'
+        )
+      })
+      .join('') +
+    '</svg><p>Follow the crossing for three lights. A slap across either lobe ends the round.</p></section>'
+  )
+}
+const actions = {
+  think: 'Think of a colour',
+  guess: 'Yell a guess',
+  coordinates: 'Enter the three coordinates',
+  aim: 'Aim at a target',
+  teleport: 'Teleport to a station',
+  chat: 'Speak to the room',
+  loud: 'Yell to the area',
+  whisper: 'Whisper a message',
+  give: 'Hand over crackers',
+}
+export function menus({
+  $,
+  S,
+  cmd,
+  send,
+  terminal,
+  toast,
+  catalog,
+  thumbnail,
+  inspect,
+  tune,
+  touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0,
+  sample = () => {},
+  preview = () => {},
+  navigate,
+}) {
+  const panel = $('#panel'),
+    dlg = $('dialog')
+  let view,
+    arg,
+    selectedColor,
+    activeSlot,
+    pending,
+    tip = 0,
+    fullDeck = false,
+    panelLights = '',
+    shownBag = '',
+    shownFloor = '',
+    shownRoom,
+    tab = 'notes'
+  const trail = []
+  function back() {
+    const last = trail.pop()
+    if (!last) return dlg.close()
+    activeSlot = last.slot
+    open(last.page, last.payload, false, true)
+    dlg.scrollTop = last.scroll
+    if (last.op) {
+      const restore = [...panel.querySelectorAll('[data-op]')].find(
+        (b) => b.dataset.op === last.op && b.dataset.arg === last.value,
+      )
+      restore?.focus({ preventScroll: true })
+    }
+  }
+  $('#back').onclick = back
+  const go = (command, stay = false) => {
+    cmd(command)
+    if (!stay) dlg.close()
+  }
+  const player = (pid) => S.visitors.find((u) => u.id === pid)
+  const others = () => S.visitors.filter((u) => u.id !== S.id)
+  const name = (k) => catalog[k]?.name
+  const rank = (k) => (catalog[k].tier ? 'Tier ' + catalog[k].tier : 'Special')
+  const tier = (k) => ' data-tier="' + (catalog[k].tier ?? 'special') + '"'
+  const chip = (k) => '<span class="rank"' + tier(k) + '>' + rank(k) + '</span>'
+  const miniature = (k) =>
+    '<span class="miniature"' +
+    tier(k) +
+    '><img src="' +
+    thumbnail(k) +
+    '" alt="">' +
+    esc(name(k)) +
+    chip(k) +
+    '</span>'
+  const tile = (k, i, op) =>
+    '<button type="button" data-op="' +
+    op +
+    '" data-arg="' +
+    i +
+    '" class="item"' +
+    tier(k) +
+    '><img alt="" src="' +
+    thumbnail(k) +
+    '"><span>' +
+    esc(name(k)) +
+    '</span>' +
+    chip(k) +
+    '</button>'
+  const tiles = (arr, op, skip = -1) =>
+    '<div class="grid items">' + arr.map((k, i) => (i === skip ? '' : tile(k, i, op))).join('') + '</div>'
+  const privateName = (u) =>
+    '<span><span class="dot" style="background:' + colors[u.color] + '"></span> ' + esc(u.name) + '</span>'
+  const profileList = (action = 'player') =>
+    others()
+      .map((u) => '<button data-op="' + action + '" data-arg="' + u.id + '">' + privateName(u) + '</button>')
+      .join('')
+  const nearby = () => (others().length ? title('Here with you') + row(profileList()) : '')
+  const commands = (pairs, stay = false) =>
+    row(
+      ...pairs.map(([title, command]) =>
+        btn(command.startsWith(':') ? 'action' : stay ? 'repeat' : 'cmd', title, command),
+      ),
+    )
+  const pretty = (r) => (wilderness(r.id) ? r.title : idText(r.id) + ' · ' + r.title)
+  const details = (room, open = false, omit) =>
+    room.observations
+      .filter((o) => o.text !== omit)
+      .map(
+        (o) =>
+          '<details class="bbs"' +
+          (open ? ' open' : '') +
+          '><summary>' +
+          esc(o.name) +
+          '</summary>' +
+          para(o.text) +
+          '</details>',
+      )
+      .join('')
+  const tileSite = () => (S.room.site ? btn('site', S.room.site[0], '', 'primary') : '')
+  function steps(target) {
+    return walkingRoute(S.pack.seen, S.room, target)?.dirs ?? null
+  }
+  function open(page, payload, refresh = false, replace = false) {
+    if (!S.room || !S.pack) return
+    const room = S.room,
+      pack = S.pack,
+      bag = pack.bag,
+      a = pack.profile
+    if (!dlg.open || shownRoom !== room.id || page === 'win') trail.length = 0
+    else if (!refresh && !replace && view && (page !== view || payload !== arg)) {
+      const b = panel.contains(document.activeElement) ? document.activeElement.dataset : {}
+      if (trail.at(-1)?.page === page && trail.at(-1)?.payload === payload) return back()
+      if (trail.length >= 8) trail.shift()
+      trail.push({
+        page: view,
+        payload: arg,
+        slot: activeSlot,
+        scroll: dlg.scrollTop,
+        op: b.op,
+        value: b.arg,
+      })
+    }
+    $('#back').hidden = !trail.length
+    shownRoom = room.id
+    shownBag = bag.join()
+    shownFloor = room.items.join()
+    if (!refresh && page === 'notebook')
+      tab = pack.notes.length ? 'notes' : pack.recipes.length ? 'recipes' : 'notes'
+    const expanded = refresh
+      ? [...panel.querySelectorAll('details[open] summary')].map((l) => l.textContent)
+      : []
+    const focused = refresh && panel.contains(document.activeElement) ? document.activeElement.dataset : null
+    const top = refresh ? dlg.scrollTop : 0
+    const changedLights = room.id === 318 && room.device.lights.join() !== panelLights
+    panelLights = room.device.lights.join()
+    const msg = refresh && !changedLights ? $('.feedback')?.textContent : ''
+    inspect(null)
+    view = page
+    arg = payload
+    if (page === 'thought') {
+      trail.length = 0
+      dlg.dataset.page = page
+      dlg.dataset.subject = 'thought'
+      delete dlg.dataset.target
+      dlg.classList.remove('wide')
+      dlg.setAttribute('aria-describedby', 'thoughtText')
+      panel.innerHTML =
+        '<div id="thoughtOrb" aria-hidden="true"></div>' +
+        '<section id="thoughtCard"><div class="thought-heading">' +
+        '<h2 id="panelTitle"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M10 2Q11 12 20 12Q11 13 10 22Q9 13 0 12Q9 11 10 2M20 0Q20 4 24 5Q20 5 20 10Q19 5 15 5Q19 4 20 0"/></svg>' +
+        esc(name(payload.thought)) +
+        '</h2>' +
+        '<button type="button" id="thoughtDone" autofocus>Dismiss<span aria-hidden="true">×</span></button></div>' +
+        '<p tabindex="0" id="thoughtText">' +
+        esc(payload.text) +
+        '</p></section>'
+      $('#thoughtDone').onclick = () => dlg.close()
+      if (!dlg.open) dlg.showModal()
+      $('#thoughtDone').focus({ preventScroll: true })
+      dlg.scrollTop = 0
+      return
+    }
+    dlg.removeAttribute('aria-describedby')
+    delete dlg.dataset.side
+    let h = '',
+      body = '',
+      sub = 'Meridian · Field edition',
+      wide = false
+    switch (page) {
+      case 'room': {
+        sub = wilderness(room.id) ? 'Under the canopy' : 'Station ' + idText(room.id) + ' · ' + room.region
+        h = room.title
+        body = para(room.text)
+        if (!room.site) body += details(room)
+        if (room.id === 334) body += row(btn('recall', 'Emergency return', '', 'primary'))
+        if (room.site || room.robot) body += row(tileSite(), room.robot ? btn('robot', 'Approach gwirg') : '')
+        if (!room.site && room.device.detail) body += para(room.device.detail)
+        if (room.items.length) body += title('On the ground') + tiles(room.items, 'floor')
+        if (Object.keys(room.exits).length)
+          body +=
+            title('Exits') +
+            '<div class="grid">' +
+            Object.entries(room.exits)
+              .map(([d, u]) => btn('cmd', bearing(room, d), d))
+              .join('') +
+            '</div>'
+        if (others().length) body += title('Here now') + row(profileList())
+        break
+      }
+      case 'floor':
+      case 'item':
+      case 'robot': {
+        const personal = page === 'item',
+          robot = page === 'robot'
+        const k = robot ? 116 : personal ? bag[payload] : room.items[payload]
+        if (k === undefined || (robot && !room.robot)) return open('room')
+        if (!refresh) {
+          if (robot) preview('study', {})
+          else preview('inspect', { k, i: personal ? undefined : payload, viewer: true })
+        }
+        const o = catalog[k],
+          slot = '#' + (payload + 1)
+        h = o.name
+        sub = robot ? 'In motion' : personal ? 'In hand · ' + (payload + 1) + ' / 6' : 'On the ground'
+        body =
+          '<div id="viewer"' + tier(k) + '><small>Drag to turn</small>' + chip(k) + '</div>' + para(o.look)
+        if (!personal) {
+          const full = bag.length >= 6
+          body += row(
+            btn('cmd', robot ? 'Catch' : 'Take ' + name(k), robot ? 'take gwirg' : 'take ' + slot, 'primary'),
+            full ? lab('Pack full') : lab(bag.length + ' / 6 held'),
+          )
+        } else {
+          activeSlot = payload
+          const main = toolStrip(o)
+          const insert = room.device.actions.some(([, a]) => a === ':feed')
+          body +=
+            '<div class="row primary-actions">' +
+            main +
+            (k === 59 ? btn('cmd', 'Crack', 'crack ' + slot, 'fitted') : '') +
+            (k === 61 ? btn('input', 'Set destination', 'teleport', 'fitted') : '') +
+            (bag.length > 1 && o.tier ? btn('combine', 'Combine', '', 'primary') : '') +
+            (o.canSplit ? btn('cmd', 'Split', 'split ' + slot) : '') +
+            (insert ? btn('cmd', 'Insert here', 'feed ' + slot) : '') +
+            '</div>'
+          body += row(
+            others().length ? btn('give', 'Give') : '',
+            bag.length > 1 ? btn('arrange', 'Swap slots') : '',
+            btn('cmd', 'Drop', 'drop ' + slot),
+          )
+          body +=
+            '<details class="tools"><summary>Try ' +
+            (main ? 'another' : 'an') +
+            ' action</summary><div class="toolstrip">' +
+            toolStrip(o, false) +
+            '</div></details>'
+        }
+        break
+      }
+      case 'arrange':
+        sub = 'Inventory · slot ' + (activeSlot + 1)
+        h = 'Swap ' + name(bag[activeSlot])
+        body =
+          para('Choose the slot to exchange with this one. The order matters at some machines.') +
+          tiles(bag, 'swap', activeSlot)
+        break
+      case 'useHere': {
+        const { i, kind, pid, j } = payload
+        const k = bag[i]
+        if (k === undefined) return open('room')
+        activeSlot = i
+        sub = 'Slot ' + (i + 1) + ' · ' + rank(k)
+        h = name(k)
+        const hand = (key, label) =>
+          '<div class="held"' +
+          tier(key) +
+          '><img src="' +
+          thumbnail(key) +
+          '" alt=""><b>' +
+          esc(name(key)) +
+          '</b>' +
+          chip(key) +
+          lab(label) +
+          '</div>'
+        const source = hand(k, 'Slot ' + (i + 1))
+        const pair = (other, sign) =>
+          '<div class="workbench">' +
+          source +
+          '<span aria-hidden="true">' +
+          sign +
+          '</span>' +
+          other +
+          '</div>'
+        if (kind === 'pair') {
+          if (bag[j] === undefined || j === i) return open('item', i)
+          const m = bag[j],
+            other = catalog[m]
+          h = 'Workbench'
+          body = pair(hand(m, 'Slot ' + (j + 1)), '+')
+          const result = pack.recipes.find(([, parts]) => parts.includes(k) && parts.includes(m) && k !== m)
+          if (result) body += card(lab('Known assembly') + miniature(result[0]))
+          else if (!catalog[k].tier || !other.tier)
+            body += para('Special items have no crafting tier. Try a tool or exchange the slots.')
+          else if (catalog[k].tier !== other.tier)
+            body += para('These are different tiers. You can still try them together.')
+          else body += para('Do the parts fit? Try an assembly to find out.')
+          body += row(
+            btn('join', 'Combine', j, 'primary'),
+            btn('swap', 'Swap slots', j),
+            catalog[k].verbs.includes('aim') ? btn('aimslot', 'Aim at ' + name(m), j) : '',
+          )
+        } else if (kind === 'guest') {
+          const u = player(pid)
+          if (!u || u.id === S.id) return open('room')
+          h = 'With ' + u.name
+          body = pair('<div class="held">' + privateName(u) + lab('Here with you') + '</div>', '→')
+          body += row(
+            btn('giveTo', 'Give ' + name(k), pid, 'primary'),
+            btn('throwTo', 'Toss', pid),
+            catalog[k].verbs.includes('aim')
+              ? btn('target', 'Aim at ' + u.name, pid)
+              : k === 58
+                ? btn('focus', 'Think of ' + u.name, pid)
+                : '',
+          )
+        } else {
+          if (!room.site) return open('item', i)
+          h = room.site[0]
+          body = pair('<div class="held"><b>' + esc(room.title) + '</b>' + lab(room.site[0]) + '</div>', '→')
+          const slots = room.device.actions.some(
+            ([, op]) => op === ':feed' || (op === 'ball' && k === 0) || (op === 'word' && k === 2),
+          )
+          const target =
+            room.id === 301
+              ? 'up'
+              : room.id === 238
+                ? 'roots'
+                : room.id === 299 || room.id === 304
+                  ? 'wall'
+                  : null
+          body += row(
+            slots ? btn('insert', 'Insert ' + name(k), i, 'primary') : '',
+            target
+              ? btn('target', 'Aim ' + (target === 'up' ? 'up' : 'at ' + target), target, 'primary')
+              : '',
+            btn('site', 'Use device'),
+          )
+        }
+        break
+      }
+      case 'combine':
+        sub = 'Attach · ' + name(bag[activeSlot])
+        h = 'Choose another object'
+        body =
+          '<div class="combine-tier">' +
+          chip(bag[activeSlot]) +
+          '<span>Pair two parts of the same tier.</span></div>' +
+          tiles(bag, 'join', activeSlot)
+        break
+      case 'aim':
+        sub = 'Aim · ' + name(bag[activeSlot])
+        h = 'Choose a target'
+        body = row(
+          ...['wall', 'up', ...(room.id === 238 ? ['roots'] : [])].map((s) =>
+            btn('target', s === 'up' ? 'Up' : 'At the ' + s, s),
+          ),
+          ...others().map((u) => btn('target', u.name, u.id)),
+        )
+        if (bag.length > 1) body += tiles(bag, 'aimslot', activeSlot)
+        body += formInput('Another target', 'Aim', 'aim')
+        break
+      case 'focus':
+        h = 'Think about…'
+        sub = name(bag[activeSlot])
+        body =
+          row(
+            btn('experiment', 'The object itself', 'self'),
+            ...others().map((u) => btn('focus', u.name, u.id)),
+          ) + formInput('Another traveler’s name', 'Think', 'focus')
+        break
+      case 'give':
+        h = 'Give ' + name(bag[activeSlot])
+        body = others().length ? row(profileList('giveTo')) : para('Another guest must be in the same room.')
+        break
+      case 'social':
+        h = 'Gestures'
+        sub = room.title
+        body =
+          '<div class="grid">' +
+          [
+            'wave',
+            'jump',
+            'bow',
+            'dance',
+            'cheer',
+            'clap',
+            'spin',
+            'salute',
+            'wink',
+            'laugh',
+            'shrug',
+            'whistle',
+          ]
+            .map((action) => btn('cmd', action[0].toUpperCase() + action.slice(1), action))
+            .join('') +
+          '</div>'
+
+        break
+      case 'player': {
+        const u = player(payload)
+        if (!u) return open('profile')
+        h = u.name
+        sub = room.title
+        body = row(
+          btn('cmd', 'Look', 'look ' + u.id),
+          btn('whisper', 'Whisper', u.id),
+          btn('cmd', 'Wave', 'wave at ' + u.id),
+        )
+        if (bag.includes(58))
+          body += row(btn('cmd', 'Think of ' + u.name, 'think #' + (bag.indexOf(58) + 1) + ' at ' + u.id))
+        if (bag.length) body += title('Give one object') + tiles(bag, 'present')
+        if (pack.crackers > 1) body += formInput('How many crackers?', 'Give', 'give')
+        break
+      }
+      case 'apply':
+        h = 'Aim a tool'
+        sub = room.title
+        body = bag.length ? tiles(bag, 'aimHere') : para('Your hands are empty.')
+        break
+      case 'feed':
+      case 'up':
+        h =
+          page === 'up'
+            ? 'Point upwards'
+            : room.id === 351
+              ? 'Choose a navigation token'
+              : dockWalls[room.id]
+                ? 'Call the transporter'
+                : 'Choose an offering'
+        sub = room.title
+        if (room.id === 351) body += para('The slot is egg-shaped. A matching token moves everyone aboard.')
+        else if (dockWalls[room.id]) body += para('The call slot is hexagonal and about the size of a coin.')
+        body += bag.length ? tiles(bag, page === 'up' ? 'sendUp' : 'insert') : para('Your hands are empty.')
+        break
+      case 'site': {
+        if (!room.site) return open('room')
+        h =
+          {
+            77: 'Metal platform',
+            193: 'The orb',
+            238: 'Tangled roots',
+            303: 'Hall of voices',
+            310: 'Spark chamber I',
+            311: 'Spark chamber II',
+            312: 'Spark chamber III',
+          }[room.id] ?? room.site[0]
+        sub = wilderness(room.id)
+          ? room.title
+          : idText(room.id) +
+            ' · ' +
+            (room.title.toLowerCase() === h.toLowerCase() ? room.region : room.title)
+        const record = room.device.record && room.site[1] !== 'statue'
+        const discovered =
+          room.device.record &&
+          pack.notes.findLast((n) => n.room === room.id && n.title === room.device.record)
+        const passive = room.site[1] === 'observe'
+        if (passive) {
+          const movie = room.device.screening
+          if (movie) body += '<div class="inscription">' + lab(movie.title) + esc(movie.text) + '</div>'
+          body += details(room, true)
+          if (!room.observations.length && !movie && room.id !== 332) body += para(room.text)
+        } else if (record) {
+          if (!refresh && !replace) cmd(room.site[1])
+          body += discovered
+            ? '<div class="inscription">' + lab(discovered.title) + esc(discovered.text) + '</div>'
+            : card('Tracing the inscription…')
+          body += row(btn('notebook', 'Open notebook'))
+        } else {
+          body += instrument(room, pack, { esc, btn, row, commands })
+          if ([77, 193, 238, 303].includes(room.id) && !refresh && !replace) cmd(room.site[1])
+          if (room.site[1] === 'statue' && discovered?.title.startsWith('Stone voice'))
+            body += '<div class="inscription">' + lab(discovered.title) + esc(discovered.text) + '</div>'
+        }
+        if (((room.id === 238 && !room.device.stage) || room.id === 299) && bag.length)
+          body += row(btn('apply', 'Aim a tool'))
+        if (passive && room.id === 332 && !room.device.screening)
+          body += para('The north wall is blank. A bank of three bars leads through the east wall.')
+        if (room.id === 298) body += courtPanel(room.device)
+        if (room.id === 291)
+          body += para(
+            'Build a word from syllables. Correct letters stay visible. Your guess is shouted out loud.',
+          )
+        if (room.id === 352) {
+          body += para(
+            'Speak through the panel to compare notes with your crew. An emergency return takes you and your passenger back to port. You will need another transfer.',
+          )
+          body += row(btn('input', 'Call the panel', 'chat'), btn('recall', 'Emergency return'))
+          body += markerNotes(pack.notes)
+        }
+        if (!passive) body += details(room, room.id === 351, discovered?.text)
+        if (room.id === 318) body += row(btn('input', 'Speak through panel', 'chat'))
+
+        break
+      }
+      case 'input': {
+        h =
+          payload === 'whisper'
+            ? 'Whisper to ' + (player(pending)?.name ?? 'traveler')
+            : actions[payload] || 'Enter a command'
+        sub = room.title
+        if (payload === 'coordinates' || payload === 'teleport') {
+          body = keypad(payload, btn)
+          if (payload === 'coordinates') body += markerNotes(pack.notes)
+          else {
+            const seen = pack.seen.filter(
+              (r) =>
+                !wilderness(r.id) &&
+                r.id !== room.id &&
+                !(r.id >= 313 && r.id <= 319) &&
+                ![334, 351, 352].includes(r.id),
+            )
+            if (seen.length)
+              body +=
+                title('Recent stops') +
+                row(
+                  ...seen
+                    .slice(-12)
+                    .reverse()
+                    .map((r) => btn('cmd', pretty(r), 'teleport ' + r.id)),
+                )
+          }
+          break
+        }
+        body = formInput(
+          {
+            guess: 'Your guess',
+            think: 'Colour',
+            whisper: 'Private message',
+            chat: 'Message',
+            loud: 'Message',
+          }[payload] || 'Command',
+          'Send',
+          payload,
+        )
+
+        if (payload === 'guess') {
+          body +=
+            card('<b id="wordMask">' + esc(room.device.detail) + '</b>') +
+            para(
+              'Tap a syllable for each pair of spaces or type your guess. You can try again until the timer runs out.',
+            )
+          body +=
+            '<div class="pairs">' +
+            syllables.map((t) => btn('syllable', t, t)).join('') +
+            '</div>' +
+            row(btn('syllable', 'Undo pair', '-'), btn('syllable', 'Clear', '/'))
+        }
+        break
+      }
+      case 'profile':
+        h = 'Players'
+        sub = 'Your profile · ' + pack.crackers + ' crackers'
+        selectedColor = a.color
+        body =
+          '<form data-form="profile">' +
+          lab('Callsign') +
+          '<div class="row"><input type="text" name="alias" value="' +
+          esc(a.name) +
+          '" aria-label="Callsign" minlength="3" maxlength="16" required></div>' +
+          lab('Suit color') +
+          '<div class="row inks">' +
+          colors
+            .map(
+              (c, i) =>
+                '<button type="button" data-op="color" data-arg="' +
+                i +
+                '" aria-label="Suit ' +
+                (i + 1) +
+                '" class="' +
+                (a.color === i ? 'current' : '') +
+                '" style="background:' +
+                c +
+                '"></button>',
+            )
+            .join('') +
+          '</div><label class="row"><input type="checkbox" name="consent" ' +
+          (a.consent ? 'checked' : '') +
+          '>Allow pranks</label>' +
+          para('Other willing players can take, move or destroy objects.') +
+          '<button class="primary">Save profile</button></form>'
+        body +=
+          '<div id="companions">' +
+          nearby() +
+          '</div>' +
+          (location.pathname === '/play'
+            ? row(btn('home', 'Account & sign out'), btn('source', 'Source code'))
+            : row(btn('invite', 'New player in a tab')))
+        break
+      case 'history':
+        h = 'History'
+        sub = room.title
+        wide = true
+        body =
+          '<div class="log" role="log">' +
+          S.log.map(logLine).join('') +
+          '</div>' +
+          formInput('Type a command…', 'Send', 'terminal')
+        break
+      case 'notebook': {
+        h = 'Field notebook'
+        sub =
+          pack.places +
+          (pack.places === 1 ? ' place' : ' places') +
+          ' · ' +
+          pack.learned.length +
+          ' / 60 recipes · ' +
+          a.wins +
+          (a.wins === 1 ? ' return' : ' returns')
+        body =
+          '<div class="tabs">' +
+          ['notes', 'recipes']
+            .map((t) =>
+              btn(
+                'tab',
+                t === 'notes' ? 'Clues · ' + pack.notes.length : 'Assemblies',
+                t,
+                t === tab ? 'selected' : '',
+              ),
+            )
+            .join('') +
+          '</div>'
+        if (tab === 'notes') {
+          const notes = [...pack.notes].reverse()
+          if (notes.length >= 6) body += formInput('Search your clues', 'Find', 'search')
+          body += notes.length
+            ? '<div id="notes">' + noteList(notes) + '</div>'
+            : para(
+                'Read inscriptions, study machines and try the objects you find. Clues you discover will appear here.',
+              )
+          body += row(btn('tips', 'Ask for a hint'))
+          break
+        }
+        body +=
+          '<div class="tier-key" aria-label="Crafting tiers">' +
+          Array.from(
+            { length: 8 },
+            (_, i) =>
+              '<span class="rank" data-tier="' +
+              (i + 1) +
+              '" title="Tier ' +
+              (i + 1) +
+              '">T' +
+              (i + 1) +
+              '</span>',
+          ).join('') +
+          '</div>' +
+          para(
+            'Slot colors show crafting tier. Pair parts of the same tier to make the next. A star marks special items.',
+          )
+        if (!pack.recipes.length) body += para('Your first assembly or split will reveal a recipe.')
+        for (let i = 2; i <= 8; i++) {
+          const known = pack.recipes.filter(([k]) => catalog[k].tier === i)
+          if (!known.length) continue
+          body +=
+            '<details ' +
+            (i === catalog[pack.learned.at(-1)]?.tier ? 'open' : '') +
+            '><summary data-tier="' +
+            i +
+            '">Tier ' +
+            i +
+            ' · ' +
+            known.length +
+            '</summary>' +
+            known
+              .map(
+                ([k, parts]) =>
+                  '<p><b' +
+                  tier(k) +
+                  '>' +
+                  esc(name(k)) +
+                  '</b> · ' +
+                  parts.map((n) => '<span' + tier(n) + '>' + esc(name(n)) + '</span>').join(' + ') +
+                  '</p>',
+              )
+              .join('') +
+            '</details>'
+        }
+        break
+      }
+      case 'tips': {
+        const hints = [
+          'Your transport only works in one direction. Explore the four city gates. Follow the wall into the jungle. Beyond the wall, paths can double back. Watch the trees and try leaving a spare part as a landmark.',
+          'From the tarmac go west, then south twice. Look for something silver. Continue south, west, south, west and west. Search the ground on each stop.',
+          'Try a cube against a six-sided disk. The result has a button. A silver ball and a crystal bar can make another supply of parts.',
+          'The dome and the voices are in the northwest. The ozone chamber hides an extra passage. An old survey map near the middle of the city leads below it.',
+          'Nine stones are scattered in the jungle. Read their inscriptions. Seek a wreck and a talking orb, then take a look at the little box below the city.',
+        ]
+        h = 'A folded tourist map'
+        sub = 'Optional clue ' + (tip + 1) + ' of ' + hints.length
+        body =
+          card(para(hints[tip])) +
+          row(
+            tip ? btn('tip', 'Previous', tip - 1) : '',
+            tip + 1 < hints.length ? btn('tip', 'Another hint', tip + 1) : '',
+          )
+        break
+      }
+      case 'map': {
+        sub = pack.places + ' / 353 places visited'
+        h = 'Map'
+        wide = true
+        body = mapView()
+        body += row(
+          S.target != null ? btn('clear', 'Clear route') : '',
+          room.id !== 1 ? btn('recall', 'Emergency return') : '',
+        )
+        body +=
+          title('Charted stations') +
+          (pack.seen.filter((r) => !wilderness(r.id)).length > 6
+            ? formInput('Name or number', 'Find', 'filter')
+            : '') +
+          '<div class="grid" id="visited">' +
+          pack.seen
+            .filter((r) => !wilderness(r.id))
+            .sort((a, b) => a.id - b.id)
+            .map((r) => btn('route', pretty(r), r.id, r.id === room.id ? 'primary' : ''))
+            .join('') +
+          '</div>'
+        break
+      }
+      case 'route': {
+        const destination = pack.seen.find((s) => s.id === payload),
+          path = walkingRoute(pack.seen, room, payload),
+          route = path?.dirs
+        if (!destination) return open('map')
+        h = destination.title
+        sub = 'Route · ' + idText(destination.id)
+        body = route?.length
+          ? card(
+              lab(
+                path.distance + ' m · ' + route.length + (route.length === 1 ? ' crossing' : ' crossings'),
+              ) +
+                '<p class="route">' +
+                route.join(' → ') +
+                '</p>',
+            ) + row(btn('walk', 'Walk there', payload, 'primary'), btn('pin', 'Show directions', payload))
+          : para(
+              route
+                ? 'You are here.'
+                : wilderness(room.id)
+                  ? 'The canopy blocks the survey signal. Find a city gate to pick up directions again.'
+                  : 'No continuous walking route is currently known. A lift or another device may connect these places.',
+            )
+
+        break
+      }
+      case 'recall':
+        h = 'Return to the tarmac?'
+        body =
+          para(
+            room.id === 352
+              ? 'Bring the passenger back to the spaceport without finishing the flight. Your crew must power the lab and coils again for a new transfer.'
+              : 'Leave this room and bring your pack to the spaceport. Other travelers stay where they are.',
+          ) + row(btn('cmd', 'Return to port', 'return to port', 'primary'), btn('cancel', 'Cancel'))
+        break
+      case 'win':
+        h = 'A seat on the last flight'
+        sub = 'Return logged'
+        body =
+          para(
+            'The departure board at the spaceport clicks forward one minute. For the first time in years, a name disappears from the waiting list. Yours.',
+          ) + row(btn('notebook', 'Read the log'), btn('room', 'Keep exploring'))
+        break
+      case 'help':
+      default:
+        h = 'How to play'
+        sub = 'Fazuul'
+        body =
+          para(
+            'Your shuttle is stranded. Explore the city, assemble strange devices and find a way home. You’ll need at least three players for the last flight.',
+          ) +
+          row(btn('tips', 'Get a hint'), btn('history', 'History and commands')) +
+          '<div class="mix">' +
+          levelControl('volume', 'Music') +
+          levelControl('effects', 'Effects') +
+          '</div>' +
+          ($('#audio').getAttribute('aria-pressed') === 'false'
+            ? para('Sound is off. Close Help and tap the speaker to hear the game.')
+            : '') +
+          (!touch || matchMedia('(any-pointer: fine)').matches ? mouseOptions() : '') +
+          '<details open><summary>Move and explore</summary>' +
+          para(
+            touch
+              ? 'Drag to look around. Push the stick to walk. Push it to the edge to run. Tap the camera beside the speaker to switch views.'
+              : 'Drag to look around. Walk with WASD or the arrow keys. Hold Shift to run. Turn with Q and R. Scroll to zoom.',
+          ) +
+          para(
+            touch
+              ? 'Tap a path or a compass direction to walk. Steer or tap Stop walking to take over. Tap the compass center for the map.'
+              : 'Click a path or compass direction to walk. Steer or press Escape to stop. Click the compass center for the map.',
+          ) +
+          para(
+            touch
+              ? 'Tap the place name to see nearby objects and people. In the jungle, watch for landmarks.'
+              : 'Click the place name to look around. E uses what’s close. V changes your view. In the jungle, watch for landmarks.',
+          ) +
+          '</details>' +
+          '<details><summary>Use objects</summary>' +
+          para(
+            'You can carry six parts. ' +
+              (touch
+                ? 'Tap a slot to inspect an item and try an action.'
+                : 'Click a slot or press 1–6 to inspect an item and try an action.') +
+              ' Drag a part onto another part, a machine or a traveler to see your options.',
+          ) +
+          para(
+            'Pair two different parts of the same tier to build something new. Open your notebook for clues and recipes.',
+          ) +
+          '</details>' +
+          '<details><summary>Talk and play together</summary>' +
+          para(
+            'Choose a callsign under the online count. ' +
+              (touch ? 'Tap the speech bubble to talk.' : 'Click Talk or press T to speak nearby.') +
+              ' Yell reaches farther. Tap the hand to wave or dance. Choose a traveler to whisper or share a part. Drag a part onto someone to toss it.',
+          ) +
+          '</details>' +
+          '<details><summary>Shortcuts and classic commands</summary>' +
+          para(
+            touch
+              ? 'Tap the speech bubble and change Say to Command. Typed directions cross instantly.'
+              : 'L looks around. M opens the map, G the notebook, P your profile and H this guide. Use Enter or / to type a command. Typed directions cross instantly.',
+          ) +
+          [
+            'LOOK',
+            'W',
+            'TAKE gwingus',
+            'INSPECT #1',
+            'ATTACH #1 TO #2',
+            'SPLIT #1',
+            'PRESS #1',
+            'THINK ABOUT #1',
+            'KICK #1',
+            'AIM #1 AT wall',
+            'PUT #1 IN slot',
+            'READ #1',
+            'GIVE #1 TO Sol',
+            'DROP #1',
+            'SHUFFLE 1 2',
+            'INVENTORY',
+            'WAVE',
+            'DANCE',
+            'SAY hello',
+            'RETURN TO PORT',
+          ]
+            .map((t) => '<p class="route">' + t + '</p>')
+            .join('') +
+          '</details>'
+    }
+    dlg.classList.toggle('wide', wide)
+    dlg.dataset.page = page
+    dlg.dataset.subject =
+      page === 'site' ||
+      page === 'feed' ||
+      page === 'apply' ||
+      page === 'up' ||
+      (page === 'input' && ['guess', 'coordinates', 'chat'].includes(payload) && room.site)
+        ? 'site'
+        : page === 'floor'
+          ? 'floor'
+          : page === 'player'
+            ? 'guest'
+            : 'pilot'
+    dlg.dataset.target = payload ?? ''
+    panel.innerHTML =
+      lab(sub) +
+      '<h2 id="panelTitle">' +
+      esc(h) +
+      '</h2>' +
+      body +
+      '<div role="status" class="feedback">' +
+      esc(msg) +
+      '</div>'
+    if (focused?.op) {
+      const restore = [...panel.querySelectorAll('[data-op]')].find(
+        (b) => b.dataset.op === focused.op && b.dataset.arg === focused.arg,
+      )
+      restore?.focus({ preventScroll: true })
+    }
+    if (refresh)
+      for (const label of panel.querySelectorAll('details summary'))
+        label.parentElement.open = expanded.includes(label.textContent)
+    if (!dlg.open) dlg.showModal()
+    else if (!refresh) $('#close').focus({ preventScroll: true })
+    dlg.scrollTop = top
+    if ($('#viewer'))
+      inspect(page === 'robot' ? 116 : page === 'item' ? bag[payload] : room.items[payload], $('#viewer'))
+    if ($('#volume')) {
+      bindMouseOptions(panel)
+      for (const [slider, channel] of [
+        [$('#volume'), 'music'],
+        [$('#effects'), 'effects'],
+      ]) {
+        const showLevel = () => {
+          const percent = Math.round(slider.valueAsNumber * 100) + '%'
+          slider.nextElementSibling.textContent = percent
+          slider.setAttribute('aria-valuetext', percent)
+        }
+        slider.value = tune(undefined, channel)
+        showLevel()
+        slider.oninput = () => {
+          tune(slider.valueAsNumber, channel)
+          showLevel()
+        }
+      }
+      $('#effects').onchange = () => sample()
+    }
+    if (page === 'history') {
+      const l = $('.log')
+      const selected = Number.isInteger(payload) && l.children[payload]
+      if (selected) {
+        selected.classList.add('selected')
+        l.scrollTop = selected.offsetTop - l.firstElementChild.offsetTop
+      } else {
+        l.scrollTop = l.scrollHeight
+        if (!refresh && !touch) panel.querySelector('input').focus({ preventScroll: true })
+      }
+    }
+    if (page === 'input' && !(['guess', 'coordinates', 'teleport'].includes(payload) && touch))
+      panel.querySelector('input').focus({ preventScroll: true })
+  }
+  function logLine(m) {
+    return (
+      '<div class="' +
+      esc(m.kind) +
+      '">' +
+      (m.from ? '<b>' + esc(m.from) + '</b> ' : '') +
+      esc(m.text) +
+      '</div>'
+    )
+  }
+  function noteList(arr) {
+    return arr
+      .map(
+        (n) =>
+          '<section class="card inscribed">' +
+          lab(n.title + (wilderness(n.room) ? '' : ' · ' + idText(n.room))) +
+          para(n.text) +
+          '</section>',
+      )
+      .join('')
+  }
+  function markerNotes(notes) {
+    const markers = notes
+      .filter((n) => n.title.startsWith('Marker '))
+      .sort((a, b) => a.title.localeCompare(b.title))
+    const verses = notes.filter((n) => n.title.startsWith('Stone voice · '))
+    return (
+      title('Your notebook · ' + markers.length + ' / 9 markers · ' + verses.length + ' / 4 verses') +
+      noteList([...markers, ...verses])
+    )
+  }
+  function mapView() {
+    const room = S.room
+    if (wilderness(room.id)) return card(surveyPlot(S))
+    return (
+      card(
+        lab(pretty(room)) +
+          surveyPlot(S, fullDeck, S.target == null ? null : steps(S.target)) +
+          row(
+            btn('scale', fullDeck ? 'Zoom in' : 'Whole deck'),
+            btn('chart', $('#streetmap').hidden ? 'Show streets on compass' : 'Compass only'),
+          ),
+      ) + para('North is up. Choose a visited place to plan a walk.')
+    )
+  }
+  panel.onclick = (e) => {
+    const el = e.target.closest('[data-op]')
+    if (!el || el.disabled) return
+    const op = el.dataset.op,
+      a = el.dataset.arg,
+      slot = '#' + (activeSlot + 1)
+    if (op === 'cancel') return back()
+    if (op === 'tab') {
+      tab = a
+      open('notebook', null, true)
+      dlg.scrollTop = 0
+      return
+    }
+    if (op === 'focus') return go('think ' + slot + ' at ' + a)
+    if (op === 'scale') {
+      fullDeck = !fullDeck
+      return open('map', null, true)
+    }
+    if (op === 'chart') {
+      toggleChart()
+      return open('map', null, true)
+    }
+    if (op === 'digit') {
+      sample('key')
+      return dial(el.form, a)
+    }
+    if (op === 'aimHere') return go('aim #' + (+a + 1) + ' at ' + (S.room.id === 238 ? 'roots' : 'wall'))
+    if (op === 'syllable') {
+      sample('key')
+      const guess = $('[data-form="guess"] input')
+      const size = S.room.device.detail.split(' · ')[0].replaceAll(' ', '').length
+      guess.value = a === '/' ? '' : a === '-' ? guess.value.slice(0, -2) : (guess.value + a).slice(0, size)
+      return
+    }
+    if (op === 'cmd' || op === 'repeat') return go(a, op === 'repeat')
+    if (op === 'action') {
+      const id = a.slice(1)
+      if (id === 'feed' || id === 'up') return open(id)
+      return open('input', id)
+    }
+    if (op === 'tip') {
+      tip = +a
+      return open('tips', null, false, true)
+    }
+    if (op === 'floor' || op === 'item' || op === 'route') return open(op, +a)
+    if (op === 'experiment') {
+      if (a === 'think' && S.pack.bag[activeSlot] === 58) return open('focus')
+      if (a === 'self') return go('think ' + slot)
+      if (a === 'aim') return open('aim')
+      return go(a + ' ' + slot)
+    }
+    if (op === 'swap') return go('shuffle ' + slot + ' #' + (+a + 1))
+    if (op === 'join') return go('attach ' + slot + ' to #' + (+a + 1))
+    if (op === 'target' || op === 'aimslot')
+      return go('aim ' + slot + ' at ' + (op === 'target' ? a : '#' + (+a + 1)))
+    if (op === 'sendUp') return go('aim #' + (+a + 1) + ' up')
+    if (op === 'insert') return go('feed #' + (+a + 1))
+    if (op === 'throwTo') return player(a) ? go('throw ' + slot + ' to ' + a) : open('room')
+    if (op === 'present' || op === 'giveTo') {
+      const u = player(op === 'present' ? arg : a)
+      if (!u) return open('room')
+      return go('give ' + (op === 'present' ? '#' + (+a + 1) : slot) + ' to ' + u.id)
+    }
+    if (op === 'whisper') {
+      pending = player(a)?.id
+      return open('input', 'whisper')
+    }
+    if (op === 'color') {
+      selectedColor = +a
+      for (const b of panel.querySelectorAll('.inks button')) b.classList.toggle('current', b === el)
+      return
+    }
+    if (op === 'pin' || op === 'clear' || op === 'walk') {
+      navigate(op === 'clear' ? null : +a, op === 'walk')
+      dlg.close()
+      return
+    }
+    if (op === 'home') return location.assign('/')
+    if (op === 'source') return location.assign('/source.tar.gz')
+    if (op === 'invite') {
+      window.open(location.origin + location.pathname, '_blank', 'noopener')
+      return
+    }
+    open(op, a)
+  }
+  function filter(text) {
+    for (const b of panel.querySelectorAll('#visited button,#notes .card'))
+      b.hidden = !b.textContent.toLowerCase().includes(text.toLowerCase())
+  }
+  panel.oninput = (e) => {
+    if (e.target.form?.classList.contains('dial')) {
+      sample('key')
+      return dial(e.target.form)
+    }
+    if (['filter', 'search'].includes(e.target.form?.dataset.form)) filter(e.target.value)
+  }
+  panel.onsubmit = (e) => {
+    e.preventDefault()
+    const form = e.target,
+      f = form.dataset.form,
+      v = form.elements.text?.value?.trim()
+    if (f === 'profile') {
+      send({
+        t: 'profile',
+        color: selectedColor,
+        name: form.elements.alias.value,
+        consent: form.elements.consent.checked,
+      })
+      dlg.close()
+      return
+    }
+    if (f === 'filter' || f === 'search') return filter(v)
+    if (!v) return
+    if (f === 'coordinates' && !/^\d{4} \d{3} \d{4}$/.test(v)) return
+    if (f === 'teleport' && !/^\d{1,3}$/.test(v)) return
+    if (f === 'terminal') {
+      terminal(v)
+      form.elements.text.value = ''
+      return
+    }
+    const target = player(arg)
+    const text = {
+      aim: 'aim #' + (activeSlot + 1) + ' at ' + v,
+      whisper: 'whisper ' + v + ' to ' + pending,
+      chat: 'say ' + v,
+      loud: 'yell ' + v,
+      think: 'think ' + v,
+      guess: 'yell ' + v,
+      coordinates: formatCoordinate(v),
+      teleport: 'teleport ' + v,
+      give: 'give ' + v + ' crackers to ' + target?.id,
+      focus: 'think #' + (activeSlot + 1) + ' at ' + v,
+    }[f]
+    if (f === 'guess') {
+      cmd(text)
+      open('site', null, true)
+      return
+    }
+    if (text) go(text)
+  }
+  return {
+    open,
+    steps,
+    dismiss() {
+      if (!dlg.open) {
+        if (view === 'thought') panel.replaceChildren()
+        view = null
+        trail.length = 0
+        dlg.removeAttribute('aria-describedby')
+        delete dlg.dataset.side
+        delete dlg.dataset.page
+      }
+    },
+    feedback(m) {
+      if (!dlg.open) return
+      if (view === 'history') {
+        const el = $('.log')
+        el.insertAdjacentHTML('beforeend', logLine(m))
+        while (el.children.length > 120) el.firstChild.remove()
+        if (!el.querySelector('.selected')) el.scrollTop = el.scrollHeight
+      } else if ($('.feedback')) {
+        const msg = $('.feedback')
+        if (
+          m.kind === 'discovery' &&
+          [...panel.querySelectorAll('.inscription')].some((n) => n.textContent.endsWith(m.text))
+        )
+          return
+        msg.dataset.kind = m.kind
+        msg.textContent = (m.from ? m.from + ' · ' : '') + m.text
+      }
+    },
+    refresh(type) {
+      if (!dlg.open) return
+      if (type === 'pack' && view === 'site' && S.room.site && /^(read |look |statue)/.test(S.room.site[1])) {
+        open('site', null, true)
+        if (
+          $('.inscription') &&
+          $('.feedback')?.textContent ===
+            S.pack.notes.findLast((n) => n.room === S.room.id && n.title === S.room.device.record)?.text
+        )
+          $('.feedback').textContent = ''
+      }
+      if (type === 'room' && view === 'input' && arg === 'guess' && $('#wordMask')) {
+        if (!S.room.device.actions.some((pair) => pair[1] === ':guess')) return open('site', null, true)
+        $('#wordMask').textContent = S.room.device.detail
+      }
+      // Winning sends the celebration before the room snapshot of the return.
+      if (view === 'win') {
+        shownRoom = S.room.id
+        return
+      }
+      if (shownRoom !== S.room.id) return dlg.close()
+      if (type === 'room') {
+        if (view === 'floor' && shownFloor !== S.room.items.join()) {
+          dlg.close()
+          toast('The items here changed. Pick again.')
+          return
+        }
+        if (dockWalls[S.room.id]) {
+          if (view === 'feed' && S.room.device.stage) return open('site', null, true)
+          if (view === 'item' || view === 'useHere') return open(view, arg, true)
+        }
+        if (['site', 'room', 'robot', 'floor'].includes(view)) open(view, arg, true)
+      }
+      if (type === 'visitors') {
+        if (view === 'profile') $('#companions').innerHTML = nearby()
+        if (
+          (view === 'player' && !player(arg)) ||
+          (view === 'useHere' && arg.pid && !player(arg.pid)) ||
+          (view === 'input' && arg === 'whisper' && !player(pending))
+        ) {
+          dlg.close()
+          toast('That traveler has left.')
+          return
+        }
+        if (['room', 'give', 'item', 'aim'].includes(view)) open(view, arg, true)
+      }
+      if (
+        type === 'pack' &&
+        shownBag !== S.pack.bag.join() &&
+        [
+          'combine',
+          'aim',
+          'item',
+          'give',
+          'feed',
+          'up',
+          'useHere',
+          'arrange',
+          'player',
+          'focus',
+          'apply',
+        ].includes(view)
+      ) {
+        dlg.close()
+        toast('Your pack changed. Choose an object again.')
+      }
+    },
+  }
+}

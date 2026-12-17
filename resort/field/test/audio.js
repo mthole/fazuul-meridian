@@ -1,0 +1,212 @@
+// Render the shipped synthesizer via the browser's real audio graph.
+// Headless CI can detect a silent cue without a microphone or sound card.
+import { chromium } from 'playwright'
+import { recordings } from '../outcomes.js'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import assert from 'node:assert/strict'
+const proc = spawn(process.execPath, ['server.js'], {
+  env: { ...process.env, DB: ':memory:', PORT: '0' },
+  stdio: ['ignore', 'pipe', 'inherit'],
+})
+let browser
+try {
+  const [out] = await once(proc.stdout, 'data')
+  const url = out.toString().match(/http:\/\/[^\s]*/)[0]
+  browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true })
+  const p = await browser.newPage()
+  await p.route('**/main.js', (r) => r.fulfill({ body: '', contentType: 'text/javascript' }))
+  await p.goto(url)
+  const results = await p.evaluate(async () => {
+    const { foley } = await import('/foley.js')
+    const { duration, timing } = await import('/acting.js')
+    const list = [
+      ...new Set([
+        ...Object.keys(timing),
+        'laugh',
+        'wink',
+        'giggle',
+        'sigh',
+        'nod',
+        'smile',
+        'blush',
+        'yawn',
+        'snort',
+        'sit',
+        'grin',
+        'salute',
+        'travel',
+        'bells',
+        'rain',
+        'ready',
+        'win',
+        'key',
+        'teleport',
+      ]),
+    ]
+    const metrics = {}
+    const visions = [
+      'coils',
+      'tower',
+      'probe',
+      'particles',
+      'galaxies',
+      'dancers',
+      'stars',
+      'hunter',
+      'contact',
+      'haze',
+      'statues',
+    ]
+    for (const kind of [...list, 'rejected', 'sweep', 'mute', 'busy', ...visions]) {
+      const vision = visions.includes(kind) ? kind : null
+      const rate = 24000,
+        what = vision ? 'think' : kind === 'sweep' ? 'give' : kind === 'rejected' ? 'combine' : kind
+      const cue = vision ? { what, vision, k: 50 } : { what, bad: kind === 'rejected' }
+      const ctx = new OfflineAudioContext(
+        2,
+        Math.ceil(Math.max(duration(what, cue) + 1.56, 3.2) * rate),
+        rate,
+      )
+      const bus = ctx.createGain()
+      bus.connect(ctx.destination)
+      const mix = foley(ctx, bus)
+      if (kind === 'busy') {
+        for (let i = 0; i < 36; i++) mix.play({ id: i + 1, what: 'press' }, { gain: 0.1 })
+      } else {
+        mix.play(cue, kind === 'sweep' ? { pan: -0.85, end: 0.85 } : {})
+        if (kind === 'mute') mix.clear()
+      }
+      const queued = mix.active
+      const buf = await ctx.startRendering()
+      const l = buf.getChannelData(0),
+        r = buf.getChannelData(1)
+      let peak = 0,
+        total = 0,
+        first = Infinity,
+        last = 0,
+        at = 0,
+        L = 0,
+        R = 0
+      for (let i = 0; i < l.length; i++) {
+        const val = Math.max(Math.abs(l[i]), Math.abs(r[i]))
+        if (!Number.isFinite(val)) throw Error(kind + ' has invalid samples')
+        if (val > 0.001) {
+          first = Math.min(first, i / rate)
+          last = i / rate
+        }
+        if (peak < val) {
+          peak = val
+          at = i / rate
+        }
+        total += val * val
+        if (i < rate * 0.35) L += l[i] ** 2 - r[i] ** 2
+        if (i > rate * 0.95) R += r[i] ** 2 - l[i] ** 2
+      }
+      metrics[kind] = { vision, peak, rms: Math.sqrt(total / l.length), at, first, last, L, R, queued }
+    }
+    return metrics
+  })
+  for (const [what, m] of Object.entries(results)) {
+    if (what === 'mute') {
+      assert.equal(m.peak, 0)
+      assert.equal(m.queued, 0)
+    } else if (what === 'busy') assert.equal(m.queued, 24)
+    else {
+      assert(m.peak < 0.95, what + ' clips at ' + m.peak)
+      assert(m.rms > 0.00065, what + ' is too quiet at ' + m.rms)
+      if (m.vision) assert(m.last > 2.5, 'Missing private sound for ' + m.vision)
+      assert(m.queued === 1, what + ' scheduled ' + m.queued + ' voices')
+    }
+  }
+  const { sweep, combine, press, clap, kick, think } = results
+  assert(sweep.L > 0.2 && sweep.R > 0.2, 'Object did not move left to right')
+  assert(Math.abs(combine.at - 1.86 * 0.47) < 0.18)
+  assert(Math.abs(press.at - 1.25 * 0.4) < 0.1)
+  assert(Math.abs(kick.at - 1.54 * 0.43) < 0.12)
+  assert(think.last > 1.2 && clap.last > 1)
+  console.log(
+    Object.keys(results).length,
+    'checks for audible, unclipped actions, contact timing, stereo, overlap and mute',
+  )
+  if (process.env.DETAIL)
+    console.table(
+      Object.entries(results).map(([what, b]) => ({
+        what,
+        peak: b.peak.toFixed(2),
+        rms: b.rms.toFixed(4),
+        peakAt: b.at.toFixed(2),
+        last: b.last.toFixed(2),
+      })),
+    )
+  const takes = await p.evaluate(async (clips) => {
+    const { speakers } = await import('/speech.js')
+    const ctx = new OfflineAudioContext(2, 44100 * 6, 44100)
+    const voices = speakers(ctx, ctx.destination, ctx.createGain())
+    const lengths = {}
+    for (const clip of clips) {
+      const take = await voices.load(clip)
+      if (!take || take.buf.duration < 0.5 || Math.max(...take.beats) < 0.39)
+        throw Error('Silent or missing ' + clip)
+      lengths[clip] = take.buf.duration
+    }
+    voices.play({ clip: 'ruckus', delay: 1.37 }, 0.64, 0.47)
+    await Promise.resolve()
+    const output = await ctx.startRendering()
+    const energy = (i, a, b) =>
+      output
+        .getChannelData(i)
+        .subarray(Math.round(a * 44100), Math.round(b * 44100))
+        .reduce((s, v) => s + v * v, 0)
+    if (energy(1, 0, 1.31) > 0 || energy(1, 1.39, 2.26) < 1 || energy(1, 2.91, 3.94) < 1)
+      throw Error('Voice missed its cue')
+    if (energy(1, 1.4, 4.1) < 2 * energy(0, 1.4, 4.1)) throw Error('No voice panning')
+    return lengths
+  }, recordings)
+  assert.equal(Object.keys(takes).length, 6)
+  console.log('Decoded all six local voices. Ruckus delay, setup, punchline and panning passed.')
+  const settings = await p.evaluate(async () => {
+    const a = await import('/sound.js')
+    const events = []
+    const hook = AudioScheduledSourceNode.prototype.start
+    for (const C of [OscillatorNode, AudioBufferSourceNode]) {
+      const start = C.prototype.start ?? hook
+      C.prototype.start = function (...args) {
+        events.push(this.context.state)
+        return start.apply(this, args)
+      }
+    }
+    a.playCue('ready')
+    if (events.length) throw Error('Started before opt-in')
+    a.tune(0.14)
+    a.tune(0.72, 'effects')
+    await a.switchSound('city')
+    await new Promise((r) => setTimeout(r, 400))
+    const ctx = events.length
+    if (!ctx) throw Error('Audio was not enabled')
+    await a.switchSound('city')
+    a.playCue('win')
+    if (events.length !== ctx) throw Error('Playing while muted')
+    await a.switchSound('city')
+    a.tune(0, 'effects')
+    const count = events.length
+    a.playCue('win')
+    if (events.length !== count) throw Error('Effects disabled')
+    await a.switchSound('city')
+    a.tune(0.72, 'effects')
+    return [a.tune(), a.tune(undefined, 'effects')]
+  })
+  assert.deepEqual(settings, [0.14, 0.72])
+  await p.reload()
+  assert.deepEqual(
+    await p.evaluate(async () => {
+      const { tune } = await import('/sound.js')
+      return [tune(), tune(undefined, 'effects')]
+    }),
+    settings,
+  )
+  console.log('Audio opt-in, mute, resume and independent volume settings passed')
+} finally {
+  await browser?.close()
+  proc.kill()
+}

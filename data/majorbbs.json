@@ -1,0 +1,5485 @@
+{
+  "source": {
+    "game": "FAZUUL · MajorBBS 6.2",
+    "archive": "b55626fa31ca32337346e3bec02944f7553ac31a02b80258e1485e95cb0495d2",
+    "files": {
+      "dll": "6acfa4ba0602546ecea19b38f7a9cb983531f418cb2c029a021bccf358af9199",
+      "header": "5415b3db9ff898adaa0b214989a948a5e88fa5109a02cfff3a8662608ef71ffa",
+      "messages": "d3b45b2cc79557d103524662169bf7f9a2a87ddd04cbbcb1e71c4dce3753057f"
+    }
+  },
+  "rooms": [
+    {
+      "id": 0,
+      "message": "FAZ100",
+      "at": "in the jungle by the southern city entrance",
+      "floor": "on the ground",
+      "exits": {
+        "N": 285,
+        "S": 37,
+        "E": 9,
+        "W": 8
+      },
+      "objects": [
+        0,
+        80
+      ]
+    },
+    {
+      "id": 1,
+      "message": "FAZ101",
+      "at": "at the spaceport",
+      "floor": "on the tarmac",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": 286
+      },
+      "objects": [
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "message": "FAZ102",
+      "at": "in the jungle by the northern city entrance",
+      "floor": "on the ground",
+      "exits": {
+        "N": 55,
+        "S": 287,
+        "E": 21,
+        "W": 22
+      },
+      "objects": [
+        1,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "message": "FAZ103",
+      "at": "in the jungle by the western city entrance",
+      "floor": "on the ground",
+      "exits": {
+        "N": 29,
+        "S": 4,
+        "E": 288,
+        "W": 30
+      },
+      "objects": [
+        2,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "message": "FAZ107",
+      "at": "in the jungle, with a wall to the east",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 3,
+        "S": 5,
+        "E": null,
+        "W": 31
+      },
+      "objects": []
+    },
+    {
+      "id": 5,
+      "message": "FAZ107",
+      "at": "in the jungle, with a wall to the east",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 4,
+        "S": 6,
+        "E": null,
+        "W": 32
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 6,
+      "message": "FAZ108",
+      "at": "in the jungle, by the southwest corner of a wall",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 5,
+        "S": 34,
+        "E": 7,
+        "W": 33
+      },
+      "objects": []
+    },
+    {
+      "id": 7,
+      "message": "FAZ130",
+      "at": "in the jungle, with a wall to the north",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": null,
+        "S": 35,
+        "E": 8,
+        "W": 6
+      },
+      "objects": [
+        4,
+        120,
+        119
+      ]
+    },
+    {
+      "id": 8,
+      "message": "FAZ104",
+      "at": "in the jungle, with a wall to the north",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": null,
+        "S": 36,
+        "E": 0,
+        "W": 7
+      },
+      "objects": []
+    },
+    {
+      "id": 9,
+      "message": "FAZ104",
+      "at": "in the jungle, with a wall to the north",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": null,
+        "S": 38,
+        "E": 10,
+        "W": 0
+      },
+      "objects": []
+    },
+    {
+      "id": 10,
+      "message": "FAZ104",
+      "at": "in the jungle, with a wall to the north",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": null,
+        "S": 39,
+        "E": 11,
+        "W": 9
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 11,
+      "message": "FAZ104",
+      "at": "in the jungle, with a wall to the north",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": null,
+        "S": 40,
+        "E": 12,
+        "W": 10
+      },
+      "objects": []
+    },
+    {
+      "id": 12,
+      "message": "FAZ109",
+      "at": "in the jungle, by the southeast corner of a wall",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 13,
+        "S": 41,
+        "E": 43,
+        "W": 11
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 13,
+      "message": "FAZ105",
+      "at": "in the jungle, with a wall to the west",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 1,
+        "S": 12,
+        "E": 44,
+        "W": null
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 14,
+      "message": "FAZ105",
+      "at": "in the jungle, with a wall to the west",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 15,
+        "S": 1,
+        "E": 46,
+        "W": null
+      },
+      "objects": []
+    },
+    {
+      "id": 15,
+      "message": "FAZ105",
+      "at": "in the jungle, with a wall to the west",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 16,
+        "S": 14,
+        "E": 47,
+        "W": null
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 16,
+      "message": "FAZ105",
+      "at": "in the jungle, with a wall to the west",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 17,
+        "S": 15,
+        "E": 48,
+        "W": null
+      },
+      "objects": []
+    },
+    {
+      "id": 17,
+      "message": "FAZ105",
+      "at": "in the jungle, strangely enough",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 18,
+        "S": 16,
+        "E": 49,
+        "W": null
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 18,
+      "message": "FAZ105",
+      "at": "in the jungle, with a wall to the west",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 19,
+        "S": 17,
+        "E": 50,
+        "W": null
+      },
+      "objects": []
+    },
+    {
+      "id": 19,
+      "message": "FAZ110",
+      "at": "in the jungle, by the northeast corner of a wall",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 52,
+        "S": 18,
+        "E": 51,
+        "W": 20
+      },
+      "objects": []
+    },
+    {
+      "id": 20,
+      "message": "FAZ106",
+      "at": "in the jungle, with a wall to the south",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 53,
+        "S": null,
+        "E": 19,
+        "W": 21
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 21,
+      "message": "FAZ106",
+      "at": "in the jungle, with a wall to the south",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 54,
+        "S": null,
+        "E": 20,
+        "W": 2
+      },
+      "objects": []
+    },
+    {
+      "id": 22,
+      "message": "FAZ106",
+      "at": "in the jungle, with a wall to the south",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 56,
+        "S": null,
+        "E": 2,
+        "W": 23
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 23,
+      "message": "FAZ106",
+      "at": "in the jungle, with a wall to the south",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 57,
+        "S": null,
+        "E": 22,
+        "W": 24
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 24,
+      "message": "FAZ131",
+      "at": "in the jungle, with a wall to the south",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 58,
+        "S": null,
+        "E": 23,
+        "W": 25
+      },
+      "objects": [
+        121
+      ]
+    },
+    {
+      "id": 25,
+      "message": "FAZ111",
+      "at": "in the jungle, strangely enough",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 59,
+        "S": 26,
+        "E": 24,
+        "W": 61
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 26,
+      "message": "FAZ107",
+      "at": "in the jungle, with a wall to the east",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 25,
+        "S": 27,
+        "E": null,
+        "W": 62
+      },
+      "objects": []
+    },
+    {
+      "id": 27,
+      "message": "FAZ107",
+      "at": "in the jungle, with a wall to the east",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 26,
+        "S": 28,
+        "E": null,
+        "W": 63
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 28,
+      "message": "FAZ107",
+      "at": "in the jungle, with a wall to the east",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 27,
+        "S": 29,
+        "E": null,
+        "W": 64
+      },
+      "objects": []
+    },
+    {
+      "id": 29,
+      "message": "FAZ107",
+      "at": "in the jungle, with a wall to the east",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 28,
+        "S": 3,
+        "E": null,
+        "W": 65
+      },
+      "objects": []
+    },
+    {
+      "id": 30,
+      "message": "FAZ113",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 65,
+        "S": 31,
+        "E": 3,
+        "W": 66
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 31,
+      "message": "FAZ113",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 30,
+        "S": 32,
+        "E": 4,
+        "W": 67
+      },
+      "objects": []
+    },
+    {
+      "id": 32,
+      "message": "FAZ113",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 31,
+        "S": 33,
+        "E": 5,
+        "W": 68
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 33,
+      "message": "FAZ114",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 32,
+        "S": 33,
+        "E": 6,
+        "W": 69
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 34,
+      "message": "FAZ114",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 6,
+        "S": 34,
+        "E": 35,
+        "W": 34
+      },
+      "objects": []
+    },
+    {
+      "id": 35,
+      "message": "FAZ115",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 7,
+        "S": 70,
+        "E": 36,
+        "W": 34
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 36,
+      "message": "FAZ115",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 8,
+        "S": 71,
+        "E": 37,
+        "W": 35
+      },
+      "objects": []
+    },
+    {
+      "id": 37,
+      "message": "FAZ115",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 0,
+        "S": 72,
+        "E": 38,
+        "W": 36
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 38,
+      "message": "FAZ115",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 9,
+        "S": 73,
+        "E": 39,
+        "W": 37
+      },
+      "objects": []
+    },
+    {
+      "id": 39,
+      "message": "FAZ115",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 10,
+        "S": 74,
+        "E": 40,
+        "W": 38
+      },
+      "objects": []
+    },
+    {
+      "id": 40,
+      "message": "FAZ115",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 11,
+        "S": 75,
+        "E": 41,
+        "W": 39
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 41,
+      "message": "FAZ116",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 12,
+        "S": 76,
+        "E": 42,
+        "W": 40
+      },
+      "objects": []
+    },
+    {
+      "id": 42,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 43,
+        "S": 77,
+        "E": 41,
+        "W": 41
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 43,
+      "message": "FAZ116",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 44,
+        "S": 42,
+        "E": 43,
+        "W": 12
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 44,
+      "message": "FAZ117",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 45,
+        "S": 43,
+        "E": 78,
+        "W": 13
+      },
+      "objects": []
+    },
+    {
+      "id": 45,
+      "message": "FAZ117",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 46,
+        "S": 44,
+        "E": 79,
+        "W": 1
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 46,
+      "message": "FAZ117",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 47,
+        "S": 45,
+        "E": 80,
+        "W": 14
+      },
+      "objects": []
+    },
+    {
+      "id": 47,
+      "message": "FAZ117",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 48,
+        "S": 46,
+        "E": 80,
+        "W": 15
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 48,
+      "message": "FAZ137",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 49,
+        "S": 47,
+        "E": 80,
+        "W": 16
+      },
+      "objects": [
+        127
+      ]
+    },
+    {
+      "id": 49,
+      "message": "FAZ117",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 50,
+        "S": 48,
+        "E": 49,
+        "W": 17
+      },
+      "objects": []
+    },
+    {
+      "id": 50,
+      "message": "FAZ117",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 51,
+        "S": 49,
+        "E": 50,
+        "W": 18
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 51,
+      "message": "FAZ118",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 52,
+        "S": 50,
+        "E": 51,
+        "W": 19
+      },
+      "objects": []
+    },
+    {
+      "id": 52,
+      "message": "FAZ118",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 51,
+        "S": 19,
+        "E": 52,
+        "W": 53
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 53,
+      "message": "FAZ119",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 81,
+        "S": 20,
+        "E": 52,
+        "W": 54
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 54,
+      "message": "FAZ119",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 81,
+        "S": 21,
+        "E": 53,
+        "W": 55
+      },
+      "objects": []
+    },
+    {
+      "id": 55,
+      "message": "FAZ119",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 82,
+        "S": 2,
+        "E": 54,
+        "W": 56
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 56,
+      "message": "FAZ119",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 83,
+        "S": 22,
+        "E": 55,
+        "W": 57
+      },
+      "objects": []
+    },
+    {
+      "id": 57,
+      "message": "FAZ119",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 84,
+        "S": 23,
+        "E": 56,
+        "W": 58
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 58,
+      "message": "FAZ119",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 85,
+        "S": 24,
+        "E": 57,
+        "W": 59
+      },
+      "objects": []
+    },
+    {
+      "id": 59,
+      "message": "FAZ112",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 86,
+        "S": 25,
+        "E": 58,
+        "W": 60
+      },
+      "objects": []
+    },
+    {
+      "id": 60,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 60,
+        "S": 61,
+        "E": 59,
+        "W": 87
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 61,
+      "message": "FAZ112",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 60,
+        "S": 62,
+        "E": 25,
+        "W": 87
+      },
+      "objects": []
+    },
+    {
+      "id": 62,
+      "message": "FAZ113",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 61,
+        "S": 63,
+        "E": 26,
+        "W": 88
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 63,
+      "message": "FAZ113",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 62,
+        "S": 64,
+        "E": 27,
+        "W": 89
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 64,
+      "message": "FAZ134",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 63,
+        "S": 65,
+        "E": 28,
+        "W": 90
+      },
+      "objects": []
+    },
+    {
+      "id": 65,
+      "message": "FAZ113",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 64,
+        "S": 30,
+        "E": 29,
+        "W": 91
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 66,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 91,
+        "S": 67,
+        "E": 30,
+        "W": 66
+      },
+      "objects": []
+    },
+    {
+      "id": 67,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 66,
+        "S": 68,
+        "E": 31,
+        "W": 67
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 68,
+      "message": "FAZ135",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 67,
+        "S": 69,
+        "E": 32,
+        "W": 88
+      },
+      "objects": [
+        126
+      ]
+    },
+    {
+      "id": 69,
+      "message": "FAZ121",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 68,
+        "S": 92,
+        "E": 33,
+        "W": 69
+      },
+      "objects": []
+    },
+    {
+      "id": 70,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 35,
+        "S": 70,
+        "E": 71,
+        "W": 34
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 71,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 36,
+        "S": 71,
+        "E": 72,
+        "W": 70
+      },
+      "objects": []
+    },
+    {
+      "id": 72,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 37,
+        "S": 138,
+        "E": 73,
+        "W": 71
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 73,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 38,
+        "S": 138,
+        "E": 74,
+        "W": 72
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 74,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 39,
+        "S": 74,
+        "E": 75,
+        "W": 73
+      },
+      "objects": []
+    },
+    {
+      "id": 75,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 40,
+        "S": 75,
+        "E": 76,
+        "W": 74
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 76,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 41,
+        "S": 76,
+        "E": 77,
+        "W": 75
+      },
+      "objects": []
+    },
+    {
+      "id": 77,
+      "message": "FAZ139",
+      "at": "standing near the platform",
+      "floor": "on the platform",
+      "exits": {
+        "N": 42,
+        "S": 75,
+        "E": 149,
+        "W": 76
+      },
+      "objects": [
+        4,
+        152
+      ]
+    },
+    {
+      "id": 78,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 79,
+        "S": 43,
+        "E": 149,
+        "W": 44
+      },
+      "objects": []
+    },
+    {
+      "id": 79,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 80,
+        "S": 78,
+        "E": 150,
+        "W": 45
+      },
+      "objects": []
+    },
+    {
+      "id": 80,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 47,
+        "S": 79,
+        "E": 151,
+        "W": 46
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 81,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 81,
+        "S": 54,
+        "E": 81,
+        "W": 82
+      },
+      "objects": []
+    },
+    {
+      "id": 82,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 254,
+        "S": 55,
+        "E": 81,
+        "W": 83
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 83,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 254,
+        "S": 56,
+        "E": 82,
+        "W": 84
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 84,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 256,
+        "S": 57,
+        "E": 83,
+        "W": 85
+      },
+      "objects": []
+    },
+    {
+      "id": 85,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 256,
+        "S": 58,
+        "E": 84,
+        "W": 86
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 86,
+      "message": "FAZ133",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 261,
+        "S": 59,
+        "E": 85,
+        "W": 87
+      },
+      "objects": [
+        125
+      ]
+    },
+    {
+      "id": 87,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 87,
+        "S": 88,
+        "E": 62,
+        "W": 87
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 88,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 87,
+        "S": 89,
+        "E": 62,
+        "W": 89
+      },
+      "objects": []
+    },
+    {
+      "id": 89,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 88,
+        "S": 90,
+        "E": 63,
+        "W": 90
+      },
+      "objects": []
+    },
+    {
+      "id": 90,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 89,
+        "S": 91,
+        "E": 64,
+        "W": 91
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 91,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 90,
+        "S": 66,
+        "E": 65,
+        "W": 66
+      },
+      "objects": []
+    },
+    {
+      "id": 92,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 69,
+        "S": 93,
+        "E": 33,
+        "W": 93
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 93,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 92,
+        "S": 94,
+        "E": 92,
+        "W": 94
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 94,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 93,
+        "S": 95,
+        "E": 93,
+        "W": 95
+      },
+      "objects": []
+    },
+    {
+      "id": 95,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 94,
+        "S": 96,
+        "E": 94,
+        "W": 96
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 96,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 95,
+        "S": 97,
+        "E": 95,
+        "W": 97
+      },
+      "objects": []
+    },
+    {
+      "id": 97,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 96,
+        "S": 98,
+        "E": 96,
+        "W": 98
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 98,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 97,
+        "S": 99,
+        "E": 97,
+        "W": 99
+      },
+      "objects": []
+    },
+    {
+      "id": 99,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 98,
+        "S": 100,
+        "E": 98,
+        "W": 104
+      },
+      "objects": []
+    },
+    {
+      "id": 100,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 99,
+        "S": 101,
+        "E": 99,
+        "W": 105
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 101,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 100,
+        "S": 102,
+        "E": 100,
+        "W": 106
+      },
+      "objects": []
+    },
+    {
+      "id": 102,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 101,
+        "S": 103,
+        "E": 101,
+        "W": 107
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 103,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 102,
+        "S": 101,
+        "E": 102,
+        "W": 108
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 104,
+      "message": "FAZ150",
+      "at": "in the jungle beside a statue",
+      "floor": "in front of the statue",
+      "exits": {
+        "N": 98,
+        "S": 105,
+        "E": 100,
+        "W": 105
+      },
+      "objects": [
+        141
+      ]
+    },
+    {
+      "id": 105,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 104,
+        "S": 106,
+        "E": 100,
+        "W": 109
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 106,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 105,
+        "S": 107,
+        "E": 101,
+        "W": 110
+      },
+      "objects": []
+    },
+    {
+      "id": 107,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 106,
+        "S": 108,
+        "E": 102,
+        "W": 111
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 108,
+      "message": "FAZ136",
+      "at": "in the jungle, with the freenish",
+      "floor": "beside the freenish",
+      "exits": {
+        "N": 107,
+        "S": 112,
+        "E": 103,
+        "W": 112
+      },
+      "objects": [
+        131,
+        153
+      ]
+    },
+    {
+      "id": 109,
+      "message": "FAZ149",
+      "at": "in the jungle beside a statue",
+      "floor": "in front of the statue",
+      "exits": {
+        "N": 105,
+        "S": 110,
+        "E": 105,
+        "W": 110
+      },
+      "objects": [
+        141
+      ]
+    },
+    {
+      "id": 110,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 109,
+        "S": 111,
+        "E": 106,
+        "W": 113
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 111,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 110,
+        "S": 112,
+        "E": 107,
+        "W": 114
+      },
+      "objects": []
+    },
+    {
+      "id": 112,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 111,
+        "S": 115,
+        "E": 108,
+        "W": 115
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 113,
+      "message": "FAZ148",
+      "at": "in the jungle beside a statue",
+      "floor": "in front of the statue",
+      "exits": {
+        "N": 110,
+        "S": 114,
+        "E": 110,
+        "W": 114
+      },
+      "objects": [
+        2,
+        141
+      ]
+    },
+    {
+      "id": 114,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 113,
+        "S": 115,
+        "E": 111,
+        "W": 116
+      },
+      "objects": []
+    },
+    {
+      "id": 115,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 114,
+        "S": 117,
+        "E": 112,
+        "W": 117
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 116,
+      "message": "FAZ147",
+      "at": "in the jungle beside a statue",
+      "floor": "in front of the statue",
+      "exits": {
+        "N": 114,
+        "S": 117,
+        "E": 114,
+        "W": 118
+      },
+      "objects": [
+        141
+      ]
+    },
+    {
+      "id": 117,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 116,
+        "S": 115,
+        "E": 115,
+        "W": 118
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 118,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 117,
+        "S": 117,
+        "E": 117,
+        "W": 119
+      },
+      "objects": []
+    },
+    {
+      "id": 119,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 118,
+        "S": 118,
+        "E": 118,
+        "W": 120
+      },
+      "objects": []
+    },
+    {
+      "id": 120,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 121,
+        "S": 119,
+        "E": 119,
+        "W": 112
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 121,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 122,
+        "S": 120,
+        "E": 120,
+        "W": 120
+      },
+      "objects": []
+    },
+    {
+      "id": 122,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 123,
+        "S": 121,
+        "E": 121,
+        "W": 121
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 123,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 124,
+        "S": 122,
+        "E": 122,
+        "W": 118
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 124,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 125,
+        "S": 123,
+        "E": 123,
+        "W": 123
+      },
+      "objects": []
+    },
+    {
+      "id": 125,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 126,
+        "S": 124,
+        "E": 124,
+        "W": 124
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 126,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 127,
+        "S": 125,
+        "E": 125,
+        "W": 120
+      },
+      "objects": []
+    },
+    {
+      "id": 127,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 123,
+        "S": 126,
+        "E": 126,
+        "W": 128
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 128,
+      "message": "FAZ161",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 127,
+        "S": 127,
+        "E": 127,
+        "W": 129
+      },
+      "objects": []
+    },
+    {
+      "id": 129,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 136,
+        "S": 130,
+        "E": 128,
+        "W": 133
+      },
+      "objects": []
+    },
+    {
+      "id": 130,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 129,
+        "S": 135,
+        "E": 128,
+        "W": 131
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 131,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 135,
+        "S": 134,
+        "E": 130,
+        "W": 132
+      },
+      "objects": []
+    },
+    {
+      "id": 132,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 133,
+        "S": 136,
+        "E": 131,
+        "W": 129
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 133,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 134,
+        "S": 132,
+        "E": 137,
+        "W": 136
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 134,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 131,
+        "S": 133,
+        "E": 135,
+        "W": 130
+      },
+      "objects": []
+    },
+    {
+      "id": 135,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 130,
+        "S": 131,
+        "E": 136,
+        "W": 134
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 136,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 132,
+        "S": 129,
+        "E": 128,
+        "W": 135
+      },
+      "objects": []
+    },
+    {
+      "id": 137,
+      "message": "FAZ146",
+      "at": "standing before the nofzinger",
+      "floor": "on the ground",
+      "exits": {
+        "N": 135,
+        "S": 131,
+        "E": 129,
+        "W": 133
+      },
+      "objects": [
+        4,
+        140
+      ]
+    },
+    {
+      "id": 138,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 72,
+        "S": 139,
+        "E": 139,
+        "W": 139
+      },
+      "objects": []
+    },
+    {
+      "id": 139,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 138,
+        "S": 140,
+        "E": 140,
+        "W": 140
+      },
+      "objects": []
+    },
+    {
+      "id": 140,
+      "message": "FAZ123",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 139,
+        "S": 148,
+        "E": 141,
+        "W": 147
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 141,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 143,
+        "S": 142,
+        "E": 147,
+        "W": 140
+      },
+      "objects": []
+    },
+    {
+      "id": 142,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 141,
+        "S": 143,
+        "E": 146,
+        "W": 148
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 143,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 142,
+        "S": 141,
+        "E": 145,
+        "W": 144
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 144,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 148,
+        "S": 144,
+        "E": 143,
+        "W": 145
+      },
+      "objects": []
+    },
+    {
+      "id": 145,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 146,
+        "S": 147,
+        "E": 144,
+        "W": 143
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 146,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 147,
+        "S": 145,
+        "E": 148,
+        "W": 142
+      },
+      "objects": []
+    },
+    {
+      "id": 147,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 145,
+        "S": 146,
+        "E": 140,
+        "W": 141
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 148,
+      "message": "FAZ151",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 140,
+        "S": 144,
+        "E": 142,
+        "W": 146
+      },
+      "objects": [
+        142
+      ]
+    },
+    {
+      "id": 149,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 150,
+        "S": 80,
+        "E": 154,
+        "W": 78
+      },
+      "objects": []
+    },
+    {
+      "id": 150,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 151,
+        "S": 149,
+        "E": 153,
+        "W": 79
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 151,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 154,
+        "S": 150,
+        "E": 152,
+        "W": 80
+      },
+      "objects": []
+    },
+    {
+      "id": 152,
+      "message": "FAZ138",
+      "at": "in the jungle, next to the mongooosk",
+      "floor": "in front of the mongooosk",
+      "exits": {
+        "N": 155,
+        "S": 153,
+        "E": 157,
+        "W": 151
+      },
+      "objects": [
+        133,
+        134,
+        1
+      ]
+    },
+    {
+      "id": 153,
+      "message": "FAZ124",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 152,
+        "S": 154,
+        "E": 156,
+        "W": 150
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 154,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 153,
+        "S": 151,
+        "E": 155,
+        "W": 149
+      },
+      "objects": []
+    },
+    {
+      "id": 155,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 156,
+        "S": 152,
+        "E": 160,
+        "W": 154
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 156,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 157,
+        "S": 155,
+        "E": 159,
+        "W": 153
+      },
+      "objects": []
+    },
+    {
+      "id": 157,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 160,
+        "S": 156,
+        "E": 158,
+        "W": 152
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 158,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 161,
+        "S": 159,
+        "E": 163,
+        "W": 157
+      },
+      "objects": []
+    },
+    {
+      "id": 159,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 158,
+        "S": 160,
+        "E": 162,
+        "W": 156
+      },
+      "objects": []
+    },
+    {
+      "id": 160,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 159,
+        "S": 157,
+        "E": 161,
+        "W": 155
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 161,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 162,
+        "S": 158,
+        "E": 166,
+        "W": 160
+      },
+      "objects": []
+    },
+    {
+      "id": 162,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 163,
+        "S": 161,
+        "E": 165,
+        "W": 159
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 163,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 166,
+        "S": 162,
+        "E": 164,
+        "W": 158
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 164,
+      "message": "FAZ125",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 167,
+        "S": 165,
+        "E": 169,
+        "W": 163
+      },
+      "objects": []
+    },
+    {
+      "id": 165,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 164,
+        "S": 166,
+        "E": 168,
+        "W": 162
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 166,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 165,
+        "S": 163,
+        "E": 167,
+        "W": 161
+      },
+      "objects": []
+    },
+    {
+      "id": 167,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 168,
+        "S": 164,
+        "E": 172,
+        "W": 166
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 168,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 169,
+        "S": 167,
+        "E": 171,
+        "W": 165
+      },
+      "objects": []
+    },
+    {
+      "id": 169,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 172,
+        "S": 168,
+        "E": 170,
+        "W": 164
+      },
+      "objects": []
+    },
+    {
+      "id": 170,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 249,
+        "S": 171,
+        "E": 175,
+        "W": 169
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 171,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 170,
+        "S": 172,
+        "E": 174,
+        "W": 168
+      },
+      "objects": []
+    },
+    {
+      "id": 172,
+      "message": "FAZ140",
+      "at": "in the jungle",
+      "floor": "beside the rock",
+      "exits": {
+        "N": 171,
+        "S": 169,
+        "E": 173,
+        "W": 167
+      },
+      "objects": [
+        1,
+        135
+      ]
+    },
+    {
+      "id": 173,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 174,
+        "S": 170,
+        "E": 178,
+        "W": 172
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 174,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 175,
+        "S": 173,
+        "E": 177,
+        "W": 171
+      },
+      "objects": []
+    },
+    {
+      "id": 175,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 178,
+        "S": 174,
+        "E": 176,
+        "W": 170
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 176,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 194,
+        "S": 177,
+        "E": 201,
+        "W": 175
+      },
+      "objects": []
+    },
+    {
+      "id": 177,
+      "message": "FAZ126",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 176,
+        "S": 178,
+        "E": 202,
+        "W": 174
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 178,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 177,
+        "S": 179,
+        "E": 194,
+        "W": 173
+      },
+      "objects": []
+    },
+    {
+      "id": 179,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 178,
+        "S": 180,
+        "E": 194,
+        "W": 173
+      },
+      "objects": []
+    },
+    {
+      "id": 180,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 179,
+        "S": 181,
+        "E": 179,
+        "W": 179
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 181,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 180,
+        "S": 182,
+        "E": 180,
+        "W": 180
+      },
+      "objects": []
+    },
+    {
+      "id": 182,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 181,
+        "S": 182,
+        "E": 183,
+        "W": 183
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 183,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 182,
+        "S": 184,
+        "E": 182,
+        "W": 182
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 184,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 183,
+        "S": 185,
+        "E": 183,
+        "W": 183
+      },
+      "objects": []
+    },
+    {
+      "id": 185,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 184,
+        "S": 193,
+        "E": 186,
+        "W": 192
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 186,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 184,
+        "S": 187,
+        "E": 192,
+        "W": 185
+      },
+      "objects": []
+    },
+    {
+      "id": 187,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 186,
+        "S": 188,
+        "E": 191,
+        "W": 193
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 188,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 187,
+        "S": 186,
+        "E": 190,
+        "W": 189
+      },
+      "objects": []
+    },
+    {
+      "id": 189,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 193,
+        "S": 189,
+        "E": 188,
+        "W": 190
+      },
+      "objects": []
+    },
+    {
+      "id": 190,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 191,
+        "S": 192,
+        "E": 189,
+        "W": 188
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 191,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 192,
+        "S": 190,
+        "E": 193,
+        "W": 187
+      },
+      "objects": []
+    },
+    {
+      "id": 192,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 184,
+        "S": 191,
+        "E": 185,
+        "W": 186
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 193,
+      "message": "FAZ152",
+      "at": "standing before the Orb That Talks",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 185,
+        "S": 189,
+        "E": 187,
+        "W": 191
+      },
+      "objects": [
+        2,
+        143,
+        144
+      ]
+    },
+    {
+      "id": 194,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 202,
+        "S": 176,
+        "E": 195,
+        "W": 178
+      },
+      "objects": []
+    },
+    {
+      "id": 195,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 196,
+        "S": 201,
+        "E": 195,
+        "W": 194
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 196,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 200,
+        "S": 195,
+        "E": 197,
+        "W": 202
+      },
+      "objects": []
+    },
+    {
+      "id": 197,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 198,
+        "S": 200,
+        "E": 197,
+        "W": 196
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 198,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 199,
+        "S": 197,
+        "E": 199,
+        "W": 200
+      },
+      "objects": []
+    },
+    {
+      "id": 199,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 199,
+        "S": 199,
+        "E": 203,
+        "W": 198
+      },
+      "objects": []
+    },
+    {
+      "id": 200,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 197,
+        "S": 196,
+        "E": 198,
+        "W": 201
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 201,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 195,
+        "S": 202,
+        "E": 200,
+        "W": 176
+      },
+      "objects": []
+    },
+    {
+      "id": 202,
+      "message": "FAZ141",
+      "at": "standing by a wrecked spaceship",
+      "floor": "beside the spaceship",
+      "exits": {
+        "N": 201,
+        "S": 194,
+        "E": 196,
+        "W": 177
+      },
+      "objects": [
+        1,
+        136,
+        137
+      ]
+    },
+    {
+      "id": 203,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 204,
+        "S": 197,
+        "E": 198,
+        "W": 199
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 204,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 205,
+        "S": 203,
+        "E": 200,
+        "W": 197
+      },
+      "objects": []
+    },
+    {
+      "id": 205,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 203,
+        "S": 204,
+        "E": 196,
+        "W": 250
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 206,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 195,
+        "S": 246,
+        "E": 251,
+        "W": 198
+      },
+      "objects": []
+    },
+    {
+      "id": 207,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 248,
+        "S": 245,
+        "E": 203,
+        "W": 175
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 208,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 209,
+        "S": 244,
+        "E": 205,
+        "W": 204
+      },
+      "objects": []
+    },
+    {
+      "id": 209,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 228,
+        "S": 208,
+        "E": 210,
+        "W": 229
+      },
+      "objects": []
+    },
+    {
+      "id": 210,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 221,
+        "S": 225,
+        "E": 211,
+        "W": 209
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 211,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 214,
+        "S": 224,
+        "E": 212,
+        "W": 210
+      },
+      "objects": []
+    },
+    {
+      "id": 212,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 213,
+        "S": 218,
+        "E": 240,
+        "W": 211
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 213,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 215,
+        "S": 212,
+        "E": 241,
+        "W": 214
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 214,
+      "message": "FAZ159",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 220,
+        "S": 211,
+        "E": 213,
+        "W": 221
+      },
+      "objects": [
+        151
+      ]
+    },
+    {
+      "id": 215,
+      "message": "FAZ158",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 216,
+        "S": 213,
+        "E": 242,
+        "W": 220
+      },
+      "objects": [
+        3,
+        150
+      ]
+    },
+    {
+      "id": 216,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 217,
+        "S": 215,
+        "E": 243,
+        "W": 219
+      },
+      "objects": []
+    },
+    {
+      "id": 217,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 239,
+        "S": 216,
+        "E": 239,
+        "W": 218
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 218,
+      "message": "FAZ157",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 212,
+        "S": 219,
+        "E": 217,
+        "W": 224
+      },
+      "objects": [
+        149
+      ]
+    },
+    {
+      "id": 219,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 218,
+        "S": 220,
+        "E": 216,
+        "W": 223
+      },
+      "objects": []
+    },
+    {
+      "id": 220,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 219,
+        "S": 214,
+        "E": 215,
+        "W": 222
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 221,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 222,
+        "S": 210,
+        "E": 214,
+        "W": 228
+      },
+      "objects": []
+    },
+    {
+      "id": 222,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 223,
+        "S": 221,
+        "E": 220,
+        "W": 227
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 223,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 224,
+        "S": 222,
+        "E": 219,
+        "W": 226
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 224,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 211,
+        "S": 223,
+        "E": 218,
+        "W": 225
+      },
+      "objects": []
+    },
+    {
+      "id": 225,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 210,
+        "S": 226,
+        "E": 224,
+        "W": 233
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 226,
+      "message": "FAZ156",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 225,
+        "S": 227,
+        "E": 223,
+        "W": 232
+      },
+      "objects": [
+        148
+      ]
+    },
+    {
+      "id": 227,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 226,
+        "S": 228,
+        "E": 222,
+        "W": 231
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 228,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 227,
+        "S": 209,
+        "E": 221,
+        "W": 230
+      },
+      "objects": []
+    },
+    {
+      "id": 229,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 230,
+        "S": 234,
+        "E": 209,
+        "W": 238
+      },
+      "objects": []
+    },
+    {
+      "id": 230,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 231,
+        "S": 229,
+        "E": 228,
+        "W": 237
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 231,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 232,
+        "S": 230,
+        "E": 227,
+        "W": 236
+      },
+      "objects": []
+    },
+    {
+      "id": 232,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 233,
+        "S": 231,
+        "E": 226,
+        "W": 235
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 233,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 209,
+        "S": 232,
+        "E": 225,
+        "W": 234
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 234,
+      "message": "FAZ155",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 229,
+        "S": 235,
+        "E": 233,
+        "W": 243
+      },
+      "objects": [
+        147
+      ]
+    },
+    {
+      "id": 235,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 234,
+        "S": 236,
+        "E": 232,
+        "W": 242
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 236,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 235,
+        "S": 237,
+        "E": 231,
+        "W": 241
+      },
+      "objects": []
+    },
+    {
+      "id": 237,
+      "message": "FAZ154",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 236,
+        "S": 238,
+        "E": 230,
+        "W": 240
+      },
+      "objects": [
+        4,
+        146
+      ]
+    },
+    {
+      "id": 238,
+      "message": "FAZ1544",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 237,
+        "S": 243,
+        "E": 229,
+        "W": 239
+      },
+      "objects": [
+        117
+      ]
+    },
+    {
+      "id": 239,
+      "message": "FAZ153",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 240,
+        "S": 217,
+        "E": 238,
+        "W": 217
+      },
+      "objects": [
+        145
+      ]
+    },
+    {
+      "id": 240,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 241,
+        "S": 239,
+        "E": 237,
+        "W": 212
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 241,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 242,
+        "S": 240,
+        "E": 236,
+        "W": 213
+      },
+      "objects": []
+    },
+    {
+      "id": 242,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 243,
+        "S": 241,
+        "E": 235,
+        "W": 215
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 243,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 238,
+        "S": 242,
+        "E": 234,
+        "W": 216
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 244,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 208,
+        "S": 247,
+        "E": 197,
+        "W": 252
+      },
+      "objects": []
+    },
+    {
+      "id": 245,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 207,
+        "S": 249,
+        "E": 201,
+        "W": 198
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 246,
+      "message": "FAZ162",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 206,
+        "S": 250,
+        "E": 195,
+        "W": 197
+      },
+      "objects": []
+    },
+    {
+      "id": 247,
+      "message": "FAZ163",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 199,
+        "S": 253,
+        "E": 196,
+        "W": 204
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 248,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 252,
+        "S": 207,
+        "E": 198,
+        "W": 203
+      },
+      "objects": []
+    },
+    {
+      "id": 249,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 245,
+        "S": 197,
+        "E": 247,
+        "W": 204
+      },
+      "objects": []
+    },
+    {
+      "id": 250,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 246,
+        "S": 197,
+        "E": 205,
+        "W": 200
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 251,
+      "message": "FAZ142",
+      "at": "standing before the oddlewokkus",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 253,
+        "S": 197,
+        "E": 198,
+        "W": 206
+      },
+      "objects": [
+        138
+      ]
+    },
+    {
+      "id": 252,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 194,
+        "S": 248,
+        "E": 244,
+        "W": 199
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 253,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 247,
+        "S": 251,
+        "E": 250,
+        "W": 205
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 254,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 257,
+        "S": 83,
+        "E": 82,
+        "W": 256
+      },
+      "objects": []
+    },
+    {
+      "id": 255,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 255,
+        "S": 255,
+        "E": 261,
+        "W": 259
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 256,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 258,
+        "S": 84,
+        "E": 254,
+        "W": 258
+      },
+      "objects": []
+    },
+    {
+      "id": 257,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 258,
+        "S": 254,
+        "E": 257,
+        "W": 258
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 258,
+      "message": "FAZ122",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 261,
+        "S": 256,
+        "E": 257,
+        "W": 261
+      },
+      "objects": []
+    },
+    {
+      "id": 259,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 259,
+        "S": 259,
+        "E": 255,
+        "W": 260
+      },
+      "objects": []
+    },
+    {
+      "id": 260,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 260,
+        "S": 260,
+        "E": 259,
+        "W": 262
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 261,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 261,
+        "S": 258,
+        "E": 258,
+        "W": 255
+      },
+      "objects": []
+    },
+    {
+      "id": 262,
+      "message": "FAZ132",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 276,
+        "S": 260,
+        "E": 260,
+        "W": 276
+      },
+      "objects": [
+        122
+      ]
+    },
+    {
+      "id": 263,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 283,
+        "S": 277,
+        "E": 264,
+        "W": 280
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 264,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 264,
+        "S": 264,
+        "E": 265,
+        "W": 263
+      },
+      "objects": []
+    },
+    {
+      "id": 265,
+      "message": "FAZ161",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 265,
+        "S": 266,
+        "E": 266,
+        "W": 264
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 266,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 265,
+        "S": 267,
+        "E": 266,
+        "W": 266
+      },
+      "objects": []
+    },
+    {
+      "id": 267,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 266,
+        "S": 268,
+        "E": 267,
+        "W": 267
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 268,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 267,
+        "S": 268,
+        "E": 268,
+        "W": 269
+      },
+      "objects": []
+    },
+    {
+      "id": 269,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 269,
+        "S": 269,
+        "E": 268,
+        "W": 270
+      },
+      "objects": []
+    },
+    {
+      "id": 270,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 270,
+        "S": 270,
+        "E": 269,
+        "W": 271
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 271,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 271,
+        "S": 271,
+        "E": 270,
+        "W": 272
+      },
+      "objects": []
+    },
+    {
+      "id": 272,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 272,
+        "S": 272,
+        "E": 271,
+        "W": 273
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 273,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 273,
+        "S": 274,
+        "E": 272,
+        "W": 273
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 274,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 273,
+        "S": 275,
+        "E": 274,
+        "W": 274
+      },
+      "objects": []
+    },
+    {
+      "id": 275,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 274,
+        "S": 275,
+        "E": 276,
+        "W": 275
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 276,
+      "message": "FAZ120",
+      "at": "in the jungle",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 276,
+        "S": 276,
+        "E": 262,
+        "W": 275
+      },
+      "objects": []
+    },
+    {
+      "id": 277,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 263,
+        "S": 277,
+        "E": 277,
+        "W": 278
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 278,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 282,
+        "S": 278,
+        "E": 277,
+        "W": 279
+      },
+      "objects": []
+    },
+    {
+      "id": 279,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 280,
+        "S": 279,
+        "E": 278,
+        "W": 279
+      },
+      "objects": []
+    },
+    {
+      "id": 280,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 281,
+        "S": 279,
+        "E": 263,
+        "W": 280
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 281,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 281,
+        "S": 280,
+        "E": 282,
+        "W": 281
+      },
+      "objects": []
+    },
+    {
+      "id": 282,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 282,
+        "S": 284,
+        "E": 283,
+        "W": 281
+      },
+      "objects": [
+        1
+      ]
+    },
+    {
+      "id": 283,
+      "message": "FAZ160",
+      "at": "in the thunderstorm",
+      "floor": "half-buried in the underbrush",
+      "exits": {
+        "N": 283,
+        "S": 263,
+        "E": 283,
+        "W": 282
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 284,
+      "message": "FAZ145",
+      "at": "standing before the blub",
+      "floor": "in the underbrush",
+      "exits": {
+        "N": 282,
+        "S": 278,
+        "E": 263,
+        "W": 280
+      },
+      "objects": [
+        139
+      ]
+    },
+    {
+      "id": 285,
+      "message": "FAZ285",
+      "at": "in the south reception area",
+      "floor": "on the desk",
+      "exits": {
+        "N": 292,
+        "S": 0,
+        "E": 289,
+        "W": null
+      },
+      "objects": [
+        3,
+        69,
+        80
+      ]
+    },
+    {
+      "id": 286,
+      "message": "FAZ286",
+      "at": "on the east-gate walkway",
+      "floor": "on the walkway",
+      "exits": {
+        "N": null,
+        "S": 291,
+        "E": 1,
+        "W": 296
+      },
+      "objects": [
+        80,
+        116
+      ]
+    },
+    {
+      "id": 287,
+      "message": "FAZ287",
+      "at": "on the north-gate walkway",
+      "floor": "on the walkway",
+      "exits": {
+        "N": 2,
+        "S": 299,
+        "E": null,
+        "W": 300
+      },
+      "objects": [
+        4,
+        80
+      ]
+    },
+    {
+      "id": 288,
+      "message": "FAZ288",
+      "at": "in the west reception area",
+      "floor": "on the desk",
+      "exits": {
+        "N": null,
+        "S": 295,
+        "E": 298,
+        "W": 3
+      },
+      "objects": [
+        80,
+        69
+      ]
+    },
+    {
+      "id": 289,
+      "message": "FAZ289",
+      "at": "in the room with scintillating walls",
+      "floor": "on the floor",
+      "exits": {
+        "N": 290,
+        "S": null,
+        "E": null,
+        "W": 285
+      },
+      "objects": []
+    },
+    {
+      "id": 290,
+      "message": "FAZ290",
+      "at": "in the short corridor",
+      "floor": "on the floor",
+      "exits": {
+        "N": 291,
+        "S": 289,
+        "E": null,
+        "W": null
+      },
+      "objects": [
+        0,
+        71
+      ]
+    },
+    {
+      "id": 291,
+      "message": "FAZ291",
+      "at": "in the Hall of Umflungoo",
+      "floor": "on the floor",
+      "exits": {
+        "N": 286,
+        "S": 290,
+        "E": null,
+        "W": null
+      },
+      "objects": [
+        123,
+        124
+      ]
+    },
+    {
+      "id": 292,
+      "message": "FAZ292",
+      "at": "in the dogleg hallway",
+      "floor": "on the floor",
+      "exits": {
+        "N": 294,
+        "S": 285,
+        "E": null,
+        "W": 293
+      },
+      "objects": [
+        1,
+        70
+      ]
+    },
+    {
+      "id": 293,
+      "message": "FAZ293",
+      "at": "in the vibrating cubicle",
+      "floor": "in the dirt",
+      "exits": {
+        "N": 295,
+        "S": null,
+        "E": 292,
+        "W": null
+      },
+      "objects": [
+        2,
+        70
+      ]
+    },
+    {
+      "id": 294,
+      "message": "FAZ294",
+      "at": "in the hall with the faded map",
+      "floor": "on the floor",
+      "exits": {
+        "N": 298,
+        "S": 292,
+        "E": 296,
+        "W": 295
+      },
+      "objects": [
+        73
+      ]
+    },
+    {
+      "id": 295,
+      "message": "FAZ295",
+      "at": "in the room with the weird substances",
+      "floor": "on the floor",
+      "exits": {
+        "N": 288,
+        "S": 293,
+        "E": 294,
+        "W": null
+      },
+      "objects": [
+        3,
+        75,
+        76
+      ]
+    },
+    {
+      "id": 296,
+      "message": "FAZ296",
+      "at": "by the glowing sphere",
+      "floor": "on the walkway",
+      "exits": {
+        "N": 297,
+        "S": null,
+        "E": 286,
+        "W": 294
+      },
+      "objects": [
+        77,
+        78,
+        79
+      ]
+    },
+    {
+      "id": 297,
+      "message": "FAZ297",
+      "at": "in the courtyard",
+      "floor": "on the ground",
+      "exits": {
+        "N": null,
+        "S": 296,
+        "E": null,
+        "W": 298
+      },
+      "objects": [
+        4,
+        79
+      ]
+    },
+    {
+      "id": 298,
+      "message": "FAZ298",
+      "at": "in the Foon-Ball Emporium",
+      "floor": "on the floor",
+      "exits": {
+        "N": 300,
+        "S": 294,
+        "E": 297,
+        "W": 288
+      },
+      "objects": [
+        81
+      ]
+    },
+    {
+      "id": 299,
+      "message": "FAZ299",
+      "at": "in the ozone chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": 287,
+        "S": null,
+        "E": null,
+        "W": null
+      },
+      "objects": [
+        74
+      ]
+    },
+    {
+      "id": 300,
+      "message": "FAZ300",
+      "at": "on the glowing pathway",
+      "floor": "on the path",
+      "exits": {
+        "N": 301,
+        "S": 298,
+        "E": 287,
+        "W": 302
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 301,
+      "message": "FAZ301",
+      "at": "in the jet black chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": 300,
+        "E": null,
+        "W": 303
+      },
+      "objects": []
+    },
+    {
+      "id": 302,
+      "message": "FAZ302",
+      "at": "inside the dome with many lights",
+      "floor": "on the floor",
+      "exits": {
+        "N": 303,
+        "S": null,
+        "E": 300,
+        "W": null
+      },
+      "objects": [
+        1,
+        82
+      ]
+    },
+    {
+      "id": 303,
+      "message": "FAZ303",
+      "at": "in the hall of voices",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": 302,
+        "E": 301,
+        "W": null
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 304,
+      "message": "FAZ304",
+      "at": "in the short corridor",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": 305,
+        "W": 299
+      },
+      "objects": []
+    },
+    {
+      "id": 305,
+      "message": "FAZ305",
+      "at": "in the clean-swept chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": 306,
+        "E": 307,
+        "W": 304
+      },
+      "objects": []
+    },
+    {
+      "id": 306,
+      "message": "FAZ306",
+      "at": "in the room with the wheel",
+      "floor": "on the floor",
+      "exits": {
+        "N": 305,
+        "S": null,
+        "E": 308,
+        "W": null
+      },
+      "objects": [
+        88,
+        115
+      ]
+    },
+    {
+      "id": 307,
+      "message": "FAZ307",
+      "at": "in the room with the grinfrazzitz",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": 308,
+        "E": null,
+        "W": 305
+      },
+      "objects": [
+        4,
+        89
+      ]
+    },
+    {
+      "id": 308,
+      "message": "FAZ308",
+      "at": "in the room full of tables",
+      "floor": "on one of the tables",
+      "exits": {
+        "N": 307,
+        "S": null,
+        "E": 309,
+        "W": 306
+      },
+      "objects": [
+        90
+      ]
+    },
+    {
+      "id": 309,
+      "message": "FAZ309",
+      "at": "in the long corridor",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": 311,
+        "E": null,
+        "W": 308
+      },
+      "objects": []
+    },
+    {
+      "id": 310,
+      "message": "FAZ310",
+      "at": "in the western spark chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": 311,
+        "W": null
+      },
+      "objects": [
+        0,
+        91
+      ]
+    },
+    {
+      "id": 311,
+      "message": "FAZ311",
+      "at": "in the middle spark chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": 309,
+        "S": null,
+        "E": 312,
+        "W": 310
+      },
+      "objects": [
+        91
+      ]
+    },
+    {
+      "id": 312,
+      "message": "FAZ312",
+      "at": "in the eastern spark chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": 311
+      },
+      "objects": [
+        1,
+        91
+      ]
+    },
+    {
+      "id": 313,
+      "message": "FAZ313",
+      "at": "in the glowing gold chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": 314,
+        "W": null
+      },
+      "objects": [
+        2
+      ]
+    },
+    {
+      "id": 314,
+      "message": "FAZ314",
+      "at": "in the soft carpeted area",
+      "floor": "on the carpet",
+      "exits": {
+        "N": null,
+        "S": 316,
+        "E": 315,
+        "W": 313
+      },
+      "objects": [
+        92
+      ]
+    },
+    {
+      "id": 315,
+      "message": "FAZ315",
+      "at": "in the observation chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": 314
+      },
+      "objects": [
+        3,
+        93
+      ]
+    },
+    {
+      "id": 316,
+      "message": "FAZ316",
+      "at": "at the restricted area entrance",
+      "floor": "on the floor",
+      "exits": {
+        "N": 314,
+        "S": 318,
+        "E": 317,
+        "W": null
+      },
+      "objects": [
+        94
+      ]
+    },
+    {
+      "id": 317,
+      "message": "FAZ317",
+      "at": "in the midst of the intricate machinery",
+      "floor": "among the machines",
+      "exits": {
+        "N": null,
+        "S": 319,
+        "E": null,
+        "W": 316
+      },
+      "objects": [
+        95
+      ]
+    },
+    {
+      "id": 318,
+      "message": "FAZ768",
+      "at": "in the metastatic control chamber",
+      "floor": "beside the control panel",
+      "exits": {
+        "N": 316,
+        "S": null,
+        "E": 319,
+        "W": null
+      },
+      "objects": [
+        96
+      ]
+    },
+    {
+      "id": 319,
+      "message": "FAZ319",
+      "at": "in the metastatic transfer chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": 317,
+        "S": null,
+        "E": null,
+        "W": 318
+      },
+      "objects": []
+    },
+    {
+      "id": 320,
+      "message": "FAZ320",
+      "at": "in the room with the hopper",
+      "floor": "in front of the hopper",
+      "exits": {
+        "N": null,
+        "S": 323,
+        "E": 321,
+        "W": null
+      },
+      "objects": [
+        0,
+        97
+      ]
+    },
+    {
+      "id": 321,
+      "message": "FAZ321",
+      "at": "in the console room",
+      "floor": "beside the console",
+      "exits": {
+        "N": null,
+        "S": 322,
+        "E": null,
+        "W": 320
+      },
+      "objects": [
+        98
+      ]
+    },
+    {
+      "id": 322,
+      "message": "FAZ322",
+      "at": "in the room with 5 buttons",
+      "floor": "on the floor",
+      "exits": {
+        "N": 321,
+        "S": null,
+        "E": null,
+        "W": 323
+      },
+      "objects": [
+        1,
+        99
+      ]
+    },
+    {
+      "id": 323,
+      "message": "FAZ323",
+      "at": "in the long chamber with globes in the ceiling",
+      "floor": "on the floor",
+      "exits": {
+        "N": 320,
+        "S": null,
+        "E": 322,
+        "W": 324
+      },
+      "objects": [
+        2,
+        100
+      ]
+    },
+    {
+      "id": 324,
+      "message": "FAZ324",
+      "at": "in the laboratory reception area",
+      "floor": "on the desk",
+      "exits": {
+        "N": 325,
+        "S": null,
+        "E": 323,
+        "W": null
+      },
+      "objects": [
+        101
+      ]
+    },
+    {
+      "id": 325,
+      "message": "FAZ325",
+      "at": "in the long north-south corridor",
+      "floor": "on the floor",
+      "exits": {
+        "N": 326,
+        "S": 324,
+        "E": null,
+        "W": null
+      },
+      "objects": [
+        3
+      ]
+    },
+    {
+      "id": 326,
+      "message": "FAZ326",
+      "at": "in the long north-south corridor",
+      "floor": "on the floor",
+      "exits": {
+        "N": 327,
+        "S": 325,
+        "E": null,
+        "W": null
+      },
+      "objects": []
+    },
+    {
+      "id": 327,
+      "message": "FAZ327",
+      "at": "in the long north-south corridor",
+      "floor": "on the floor",
+      "exits": {
+        "N": 328,
+        "S": 326,
+        "E": null,
+        "W": null
+      },
+      "objects": [
+        4
+      ]
+    },
+    {
+      "id": 328,
+      "message": "FAZ328",
+      "at": "in the long north-south corridor",
+      "floor": "on the floor",
+      "exits": {
+        "N": 329,
+        "S": 327,
+        "E": null,
+        "W": null
+      },
+      "objects": []
+    },
+    {
+      "id": 329,
+      "message": "FAZ329",
+      "at": "in the room with the strange light sculpture",
+      "floor": "on the floor",
+      "exits": {
+        "N": 331,
+        "S": 328,
+        "E": 330,
+        "W": null
+      },
+      "objects": [
+        102,
+        103
+      ]
+    },
+    {
+      "id": 330,
+      "message": "FAZ330",
+      "at": "in the transporter lobby",
+      "floor": "on the floor",
+      "exits": {
+        "N": 332,
+        "S": null,
+        "E": null,
+        "W": 329
+      },
+      "objects": [
+        0,
+        71
+      ]
+    },
+    {
+      "id": 331,
+      "message": "FAZ331",
+      "at": "in the room with the granfalloon",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": 329,
+        "E": 332,
+        "W": null
+      },
+      "objects": [
+        104
+      ]
+    },
+    {
+      "id": 332,
+      "message": "FAZ332",
+      "at": "in the nuevo/cathedral",
+      "floor": "in the aisle",
+      "exits": {
+        "N": null,
+        "S": 330,
+        "E": 333,
+        "W": 331
+      },
+      "objects": [
+        1,
+        105
+      ]
+    },
+    {
+      "id": 333,
+      "message": "FAZ333",
+      "at": "standing by the giant ribbenfratz",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": 332
+      },
+      "objects": [
+        2,
+        106
+      ]
+    },
+    {
+      "id": 334,
+      "message": "FAZ334",
+      "at": "in limbo",
+      "floor": "in limbo with you",
+      "exits": {
+        "N": 334,
+        "S": 334,
+        "E": 334,
+        "W": 334
+      },
+      "objects": []
+    },
+    {
+      "id": 335,
+      "message": "FAZ335",
+      "at": "in the low slung passageway",
+      "floor": "in the dirt",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": 336,
+        "W": null
+      },
+      "objects": [
+        3,
+        70
+      ]
+    },
+    {
+      "id": 336,
+      "message": "FAZ336",
+      "at": "in the hall with the stone floor",
+      "floor": "on the floor",
+      "exits": {
+        "N": 339,
+        "S": null,
+        "E": 337,
+        "W": 335
+      },
+      "objects": [
+        70,
+        83
+      ]
+    },
+    {
+      "id": 337,
+      "message": "FAZ337",
+      "at": "in among the floating globules",
+      "floor": "on the floor",
+      "exits": {
+        "N": 338,
+        "S": null,
+        "E": null,
+        "W": 336
+      },
+      "objects": [
+        4,
+        107
+      ]
+    },
+    {
+      "id": 338,
+      "message": "FAZ338",
+      "at": "in the room bathed in indefinable light",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": 337,
+        "E": null,
+        "W": 339
+      },
+      "objects": [
+        108
+      ]
+    },
+    {
+      "id": 339,
+      "message": "FAZ339",
+      "at": "in the short passageway",
+      "floor": "on the floor",
+      "exits": {
+        "N": 343,
+        "S": 336,
+        "E": 338,
+        "W": null
+      },
+      "objects": []
+    },
+    {
+      "id": 340,
+      "message": "FAZ340",
+      "at": "in the north/south passageway",
+      "floor": "in the dirt",
+      "exits": {
+        "N": 341,
+        "S": null,
+        "E": null,
+        "W": null
+      },
+      "objects": [
+        0,
+        70
+      ]
+    },
+    {
+      "id": 341,
+      "message": "FAZ341",
+      "at": "on the observation deck",
+      "floor": "on the deck",
+      "exits": {
+        "N": 346,
+        "S": 340,
+        "E": 342,
+        "W": null
+      },
+      "objects": []
+    },
+    {
+      "id": 342,
+      "message": "FAZ342",
+      "at": "standing beside the giant coils",
+      "floor": "on the floor",
+      "exits": {
+        "N": 345,
+        "S": null,
+        "E": 343,
+        "W": 341
+      },
+      "objects": [
+        1,
+        109
+      ]
+    },
+    {
+      "id": 343,
+      "message": "FAZ343",
+      "at": "in the room with the large hopper",
+      "floor": "beside the hopper",
+      "exits": {
+        "N": 344,
+        "S": 339,
+        "E": null,
+        "W": 342
+      },
+      "objects": [
+        2,
+        110
+      ]
+    },
+    {
+      "id": 344,
+      "message": "FAZ344",
+      "at": "in the room with many desks",
+      "floor": "on one of the desks",
+      "exits": {
+        "N": 348,
+        "S": 343,
+        "E": null,
+        "W": 345
+      },
+      "objects": [
+        111
+      ]
+    },
+    {
+      "id": 345,
+      "message": "FAZ345",
+      "at": "in front of the console",
+      "floor": "on the floor",
+      "exits": {
+        "N": 347,
+        "S": 342,
+        "E": 344,
+        "W": null
+      },
+      "objects": [
+        3,
+        112
+      ]
+    },
+    {
+      "id": 346,
+      "message": "FAZ402",
+      "at": "in the hallway",
+      "floor": "on the floor",
+      "exits": {
+        "N": 351,
+        "S": 341,
+        "E": 347,
+        "W": null
+      },
+      "objects": [
+        71
+      ]
+    },
+    {
+      "id": 347,
+      "message": "FAZ347",
+      "at": "at the hallway junction",
+      "floor": "on the floor",
+      "exits": {
+        "N": 350,
+        "S": 345,
+        "E": 348,
+        "W": 346
+      },
+      "objects": [
+        4,
+        113
+      ]
+    },
+    {
+      "id": 348,
+      "message": "FAZ348",
+      "at": "in the hallway",
+      "floor": "on the floor",
+      "exits": {
+        "N": 349,
+        "S": 344,
+        "E": null,
+        "W": 347
+      },
+      "objects": []
+    },
+    {
+      "id": 349,
+      "message": "FAZ349",
+      "at": "in the room with the box on the wall",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": 348,
+        "E": null,
+        "W": 350
+      },
+      "objects": [
+        114
+      ]
+    },
+    {
+      "id": 350,
+      "message": "FAZ350",
+      "at": "in the room full of white mist",
+      "floor": "at your feet",
+      "exits": {
+        "N": null,
+        "S": 347,
+        "E": 349,
+        "W": null
+      },
+      "objects": [
+        0
+      ]
+    },
+    {
+      "id": 351,
+      "message": "FAZ351",
+      "at": "in the weird egg shaped chamber",
+      "floor": "on the floor",
+      "exits": {
+        "N": null,
+        "S": 346,
+        "E": null,
+        "W": null
+      },
+      "objects": [
+        72
+      ]
+    },
+    {
+      "id": 352,
+      "message": "FAZ352",
+      "at": "nowhere",
+      "floor": "this is a bug",
+      "exits": {
+        "N": null,
+        "S": null,
+        "E": null,
+        "W": null
+      },
+      "objects": []
+    }
+  ],
+  "descriptions": {
+    "FAZ100": "You're standing just outside a wide gate leading north into an exotic alien city glittering brightly in the bluish-white sunlight. To the south, east, and west of you, a dense forest obstructs your view.",
+    "FAZ101": "You're standing on the tarmac of a large spaceport, under the glare of a bluish-white sun. To the west you see a large gate leading into an exotic alien city, with glittering towers stretching up into the sky. To the north, south, and east, a shimmering bluish force field appears to block your path. Through the force field, you can see the outlines of the lush forest which appears to border the spaceport in every direction except west.",
+    "FAZ102": "You're standing just outside a wide gate leading south into a strange alien city glittering brightly in the bluish-white sunlight. To the north, east, and west of you, a dense forest obstructs your view.",
+    "FAZ103": "You're standing just outside a wide, ornate gateway leading east into an intricate alien city glittering brightly in the bluish-white sunlight. To the north, south, and west of you, a dense forest obstructs your view.",
+    "FAZ107": "You're standing at the edge of a dense jungle. A tall wall to your east blocks your way in that direction, but a narrow footpath hugs the wall as far as you can see (which isn't very far) to the north and south. To the west, you can see pale bluish sunlight filtering through the foliage of the dark, unbroken forest.",
+    "FAZ108": "You're standing beside what seems to be the outside southwest corner of a large, walled-in area, with the strange, fertile smells of the jungle wafting about your nostrils. The footpath stretches away into the distance to the north and east, but only unbroken jungle confronts you on the west and south.",
+    "FAZ130": "You're standing at the edge of a dense jungle. A tall wall to your north blocks your way in that direction, but a narrow footpath hugs the wall as far as you can see (which isn't very far) to the east and west. To the south, you can see pale bluish sunlight filtering through the foliage of the dark, unbroken forest. You notice some strange hieroglyphics carved into the wall just above eye level here.",
+    "FAZ104": "You're standing at the edge of a dense jungle. A tall wall to your north blocks your way in that direction, but a narrow footpath hugs the wall as far as you can see (which isn't very far) to the east and west. To the south, you can see pale bluish sunlight filtering through the foliage of the dark, unbroken forest.",
+    "FAZ109": "You have reached what appears to be the outside southeast corner of a large, walled-in area. The eerie sounds of the primeval jungle surround you to the east and south, but the footpath can be seen hugging the walls to the north and west.",
+    "FAZ105": "You're standing at the edge of a dense jungle. A tall wall to your west blocks your way in that direction, but a narrow footpath hugs the wall as far as you can see (which isn't very far) to the north and south. To the east, you can see pale bluish sunlight filtering through the foliage of the dark, unbroken forest.",
+    "FAZ110": "You're standing beside what seems to be the outside northeast corner of a large, walled-in area, with the strange, fertile smells of the jungle wafting about your nostrils. The footpath stretches away into the distance to the south and west, but only unbroken jungle confronts you on the east and north.",
+    "FAZ106": "You're standing at the edge of a dense jungle. A tall wall to your south blocks your way in that direction, but a narrow footpath hugs the wall as far as you can see (which isn't very far) to the east and west. To the north, you can see pale bluish sunlight filtering through the foliage of the dark, unbroken forest.",
+    "FAZ131": "You're standing at the edge of a dense jungle. A tall wall to your south blocks your way in that direction, but a narrow footpath hugs the wall as far as you can see (which isn't very far) to the east and west. To the north, you can see pale bluish sunlight filtering through the foliage of the dark, unbroken forest. You notice a metallic plaque of some kind built into the face of the wall just above eye level.",
+    "FAZ111": "You have reached what appears to be the outside northwest corner of a large, walled-in area. The eerie sounds of the primeval jungle surround you to the west and north, but the footpath can be seen hugging the walls to the south and east.",
+    "FAZ113": "The damp, heady fragrance of the jungle makes you dizzy, and you seem to hear an eerie, lost voice through the whistling of the wind, saying: \"rrreeetuuurn to the city, before all is losss-sst... many a novice has ventured faaa-ar into the jungle, never to return...\". Dimly through the flickering leaves, you sense the city in the distance to the east.",
+    "FAZ114": "The damp, heady fragrance of the jungle makes you dizzy, and you seem to hear an eerie, lost voice through the whistling of the wind, saying: \"rrreeetuuurn to the city, before all is losss-sst... many a novice has ventured faaa-ar into the jungle, never to return...\". Dimly through the flickering leaves, you sense the city in the distance to the northeast.",
+    "FAZ115": "The damp, heady fragrance of the jungle makes you dizzy, and you seem to hear an eerie, lost voice through the whistling of the wind, saying: \"rrreeetuuurn to the city, before all is losss-sst... many a novice has ventured faaa-ar into the jungle, never to return...\". Dimly through the flickering leaves, you sense the city in the distance to the north.",
+    "FAZ116": "The damp, heady fragrance of the jungle makes you dizzy, and you seem to hear an eerie, lost voice through the whistling of the wind, saying: \"rrreeetuuurn to the city, before all is losss-sst... many a novice has ventured faaa-ar into the jungle, never to return...\". Dimly through the flickering leaves, you sense the city in the distance to the northwest.",
+    "FAZ120": "You're in the middle of a dense tropical forest. Overhead, the jungle canopy filters out all but a few flickering rays of blue sunlight, and the jungle surrounds you to the north, south, east, and west as far as the eye can see.",
+    "FAZ117": "The damp, heady fragrance of the jungle makes you dizzy, and you seem to hear an eerie, lost voice through the whistling of the wind, saying: \"rrreeetuuurn to the city, before all is losss-sst... many a novice has ventured faaa-ar into the jungle, never to return...\". Dimly through the flickering leaves, you sense the city in the distance to the west.",
+    "FAZ137": "You're surrounded by dense green jungle in all directions. You have come upon a strange gray monolith jutting up out of the underbrush at a sharp angle.",
+    "FAZ118": "The damp, heady fragrance of the jungle makes you dizzy, and you seem to hear an eerie, lost voice through the whistling of the wind, saying: \"rrreeetuuurn to the city, before all is losss-sst... many a novice has ventured faaa-ar into the jungle, never to return...\". Dimly through the flickering leaves, you sense the city in the distance to the southwest.",
+    "FAZ119": "The damp, heady fragrance of the jungle makes you dizzy, and you seem to hear an eerie, lost voice through the whistling of the wind, saying: \"rrreeetuuurn to the city, before all is losss-sst... many a novice has ventured faaa-ar into the jungle, never to return...\". Dimly through the flickering leaves, you sense the city in the distance to the south.",
+    "FAZ112": "The damp, heady fragrance of the jungle makes you dizzy, and you seem to hear an eerie, lost voice through the whistling of the wind, saying: \"rrreeetuuurn to the city, before all is losss-sst... many a novice has ventured faaa-ar into the jungle, never to return...\". Dimly through the flickering leaves, you sense the city in the distance to the southeast.",
+    "FAZ134": "You're surrounded by dense green jungle in all directions. You feel a strange chill in the air here.",
+    "FAZ135": "You're surrounded by dense green jungle in all directions. A shiny hemisphere of metal is sitting in the underbrush a few feet away.",
+    "FAZ121": "You've reached a small hillock in the dense underbrush. Through a break in the foliage, a city appears in the distance to the northeast.",
+    "FAZ139": "You're surrounded by dense green jungle in all directions. Almost hidden beneath a layer of leaves and moss there is a rectangular metal platform, several feet wide, with a white X inscribed in its center.",
+    "FAZ133": "You're surrounded by dense green jungle in all directions. You come upon a strange stubby green cylinder, a foot or two in diameter, poking up out of the underbrush.",
+    "FAZ150": "You're surrounded by dense green jungle in all directions. You have come upon a large statue of an alien sitting half-covered by the foliage.",
+    "FAZ136": "You're surrounded by dense green jungle in all directions. A large freenish is stationed here in a little clearing, its gold sides gleaming in the sun.",
+    "FAZ149": "You're surrounded by dense green jungle in all directions. A large statue of an alien sitting in what appears to be a contemplative mood stands before you.",
+    "FAZ148": "You're surrounded by dense green jungle in all directions. Before you is a large statue of an alien!",
+    "FAZ147": "You're surrounded by dense green jungle in all directions. Sitting right out in plain sight is a large statue of an alien, in repose.",
+    "FAZ161": "You're surrounded by dense green jungle in all directions. To the west, the clouds seem very dark, and you can hear the sound of rain hitting the treetops, although it is dry where you are.",
+    "FAZ160": "You're in the midst of a massive thunderstorm! The wind whips the rain into your eyes, making it difficult to see more than ten feet in any direction.",
+    "FAZ146": "The rain has stopped. You're standing in a strangely bare section of the forest, and you feel an odd sense of foreboding here, for directly at the center of the bare area is a huge glowing nofzinger!",
+    "FAZ123": "You've reached a small hillock in the dense underbrush. Through a break in the foliage, a city appears in the distance to the north.",
+    "FAZ151": "You're surrounded by dense green jungle in all directions. You have come upon a strange gray monolith covered with vines, jutting up out of the earth at a sharp angle.",
+    "FAZ138": "You're surrounded by dense green jungle in all directions. You seem to have stumbled across a giant mongooosk embedded in the dirt, with its triple sweenars undulating slowly in the forest breeze.",
+    "FAZ124": "You've reached a small hillock in the dense underbrush. Through a break in the foliage, a city appears in the distance to the west.",
+    "FAZ125": "You've climbed a sizable hill, hidden in the forest. Far away to the west, through the shimmering leaves, a glittering point of light catches your attention... can it be the city?",
+    "FAZ140": "You're surrounded by dense green jungle in all directions. You notice a large, oddly-shaped rock jutting out of the underbrush a few feet away.",
+    "FAZ126": "You've climbed to the top of a high mesa whose sides have been worn down over the years by weathering action. Far, far to the west you detect a faint shimmer of light shifting position as the hot jungle air swishes around. It might be just a mirage, or it might be... the city!",
+    "FAZ152": "You're surrounded by dense green jungle in all directions. A short distance away you see a large, pale white orb standing on a dark square pedestal, with a number of tangled vines growing about its base.",
+    "FAZ141": "You're surrounded by dense green jungle in all directions. There is a strange hulk of metal several feet across lying half-buried in the dirt here, which appears to be the remains of a defunct alien spaceship!",
+    "FAZ159": "You're surrounded by dense green jungle in all directions. You have come upon a strange gray monolith covered with vines, jutting up out of the earth at a sharp angle.",
+    "FAZ158": "You're surrounded by dense green jungle in all directions. You have come upon a strange gray monolith covered with vines, jutting up out of the earth at a sharp angle.",
+    "FAZ157": "You're surrounded by dense green jungle in all directions. You have come upon a strange gray monolith covered with vines, jutting up out of the earth.",
+    "FAZ156": "You're surrounded by dense green jungle in all directions. You have come upon a strange gray monolith covered with vines, jutting up out of the earth at a sharp angle.",
+    "FAZ155": "You're surrounded by dense green jungle in all directions. You have come upon a strange gray monolith covered with vines, jutting up out of the earth at a sharp angle.",
+    "FAZ154": "You're surrounded by dense green jungle in all directions. You have come upon a strange gray monolith covered with vines, jutting up out of the earth at a sharp angle.",
+    "FAZ1544": "You're in the middle of a dense tropical forest. Overhead, the jungle canopy filters out all but a few flickering rays of blue sunlight, and, except for the oolgorboid lying off to the side, the jungle surrounds you to the north, south, east, and west as far as the eye can see.",
+    "FAZ153": "You're surrounded by dense green jungle in all directions. You have come upon a strange gray monolith covered with vines, jutting up out of the earth at a sharp angle.",
+    "FAZ162": "You're surrounded by dense green jungle in all directions. To the north, the clouds seem very dark, and you can hear the sound of rain hitting the treetops, although it is dry where you are.",
+    "FAZ163": "You're surrounded by dense green jungle in all directions. To the south, the clouds seem very dark, and you can hear the sound of rain hitting the treetops, although it is dry where you are.",
+    "FAZ142": "You're standing in a small clearing in the jungle. The rain has lightened up a little, and has settled down to a steady drizzle. There, at the exact geometric center of the clearing, is a giant oddlewokkus!",
+    "FAZ122": "You've reached a small hillock in the dense underbrush. Through a break in the foliage, a city appears in the distance to the south.",
+    "FAZ132": "You're surrounded by dense green jungle in all directions. There is a strange hulk of metal several feet across lying half-buried in the underbrush here, which appears to be the remains of a defunct alien spaceship!",
+    "FAZ145": "You have entered a sheltered little nook of the forest, where the rain does not seem to get through. The singing of the insects and the whistling of the wind seems more relaxing here somehow. You notice something glittering out of the corner of your eye, which upon investigation turns out to be a blub, hanging suspended in space a foot or so off the ground.",
+    "FAZ285": "You're standing in what appears to be a reception area, with a large desk stretching almost all the way across the room. The desk appears to have some writing on it. To the south is a gate leading to the jungle. Faintly luminescent portals lead to the north and east.",
+    "FAZ286": "You're standing on a broad outdoor walkway running east and west, with tall crystalline towers rising up on either side. To the east is a gate leading to the spaceport. Further on down the walkway to the west is a giant glowing sphere on a pedestal, and to the south is an open portal leading into the base of one of the crystalline towers.",
+    "FAZ287": "You're standing on a broad covered walkway running north and south between the gate to the jungle to the north and a strange small building to the south. The words \"OSMOTIC AVAILABLE\" appear to be floating in space just above the entrance to the building. Also, there is a crooked little pathway leading off to the west.",
+    "FAZ288": "You're standing in what seems to have once been a reception area of some sort, with a large, wide desk in the middle of the room. To the west is the west gate of the city, and portals from the room lead away to the east and south.",
+    "FAZ289": "You're in a strange room where the walls scintillate in blue and green, as though they were made of millions of little lights. Portals lead to the west and north.",
+    "FAZ290": "You're standing in a short corridor running north and south. There is an odd hexagonal slot in the west wall with signs of wear around its edges.",
+    "FAZ291": "You're in the Hall of Umflungoo, an auditorium-sized room with Umflungoo banners hanging from the rafters. There is a large circular hole in the middle of the floor; portals lead out of the hall to the north and south. A small panel attached to the wall near the north portal appears to have some writing on it.",
+    "FAZ292": "You're in a wide hallway making a dogleg to the west while running north and south. There seems to be a lot of dirt on the floor here, as though it were being tracked in from somewhere. Faintly luminescent portals appear to lead to the north, south, and west.",
+    "FAZ293": "You're standing in a small cubicle with a very dirty floor. You can feel the floor vibrate as you stand here. Oval-shaped portals lead to the east and north.",
+    "FAZ294": "You have entered a large circular chamber with exits leading in all directions. On the wall is a faded diagram of some kind... it looks at first glance as though it might be a map.",
+    "FAZ295": "You're walking down a long hall with portals leading to the north, south, and east. All along the hall are some sort of transparent display cases with weird substances inside them. There seems to be a lot of dirt on the floor here, as though it were being tracked in from someplace nearby.",
+    "FAZ296": "You're standing beside a giant glowing sphere set in the middle of a walkway. To the north is a small gate leading to a little courtyard, and to the west is an entryway leading into a large circular building with sparkling metallic blue walls. The walkway you are standing on stretches off to a gate in the distance to the east.",
+    "FAZ297": "You're standing in a small courtyard with exotic towers rising to the sky all around you. One pathway leads to a gate to the south, and another leads to an entrance in one of the towers to the west.",
+    "FAZ298": "You have entered the Foon-Ball Emporium. Overhead you can see the usual holographically-shaded regions of pleebor, fong, oomwazzitz, and so on, in the standard figure-eight pattern. A set of instructions appears on the wall, just above a slot about the size of a gwingus. Portals lead from the Emporium in all directions.",
+    "FAZ299": "You're inside the strange little building, which only appears to have one room. Sniffing the air, you smell ozone quite strongly, but the smell does not seem to come from anywhere in particular. A large osmotic is hovering in the center of the room! The only exit seems to be to the north.",
+    "FAZ300": "You're walking down a glowing pathway through what was at one time apparently a garden of some kind. To the south there is a large iridescent building with an entrance at its base. To the east, the pathway opens out onto a broad covered walkway running north and south. To the west is a cluster of small dome-shaped structures, and to the north is a tall narrow building, all black, topped by a giant silver disk.",
+    "FAZ301": "You're standing in a large square chamber with both walls and floor completely jet black. Looking up, you cannot see the ceiling. Brightly glowing portals lead west and south.",
+    "FAZ302": "You're inside a strange little dome-shaped structure. The inside surface of the dome is covered with millions of tiny lights that seem to blink on and off in many different colors, at random. There is a strange discolored area on the floor, with the beginnings of a lip forming around it. Portals lead to the east and north.",
+    "FAZ303": "You're standing in the middle of a large hall filled with little gusts of wind. As the gusts whistle around you, they almost sound like voices at the edge of hearing. A large dark portal leads away to the east, and another smaller one leads south.",
+    "FAZ304": "You have entered a low short corridor. At the west end, a sort of shimmering curtain seems to form, through which you can barely see the outlines of a room beyond. To the east, the corridor opens out into a larger room.",
+    "FAZ305": "You're standing in a large room with a clean-swept floor. A strange smell fills the air, as though some solvent has been used here recently in cleaning up. Portals lead to the west and south, and to the east is a large rectangular opening in the wall.",
+    "FAZ306": "You find yourself in a low circular chamber with a strange sort of wheel-shaped object on a pedestal in the middle. Faintly luminescent portals lead to the north and east.",
+    "FAZ307": "You're standing in a strange rectangular chamber with chromed metallic walls. In the middle of the room sits a giant grinfrazzitz! Rectangular openings in the walls lead west and south.",
+    "FAZ308": "You're in a room filled with tables of an odd design, as though this might have been a gathering place for the aliens at one time. Portals lead away to the east and west, and to the north there is a large rectangular opening in the wall.",
+    "FAZ309": "You're in a long curved corridor with exits to the west and south. Strange staccato sounds appear to be coming from the southern end of the corridor.",
+    "FAZ310": "You're surrounded by sparks! Great flashes of light shoot out of the walls all around you, singeing the ends of your hair and half blinding you! Dimly through the sparks you sense an exit to the east.",
+    "FAZ311": "You're surrounded by sparks! Great flashes of light shoot out of the walls all around you, singeing the ends of your hair and half blinding you! Dimly through the sparks you sense exits to the east, west, and north.",
+    "FAZ312": "You're surrounded by sparks! Great flashes of light shoot out of the walls all around you, singeing the ends of your hair and half blinding you! Dimly through the sparks you sense an exit to the west.",
+    "FAZ313": "You're standing on a luminescent platform pulsing slowly in a beautiful gold color. Brilliant blue force fields appear to bar your way except to the east, where you can see a softly carpeted area beckoning.",
+    "FAZ314": "You're standing ankle-deep in the carpet. Soft, ethereal music drifts through the air to your ears. A ramp leads up through a small portal to the east, and a passageway appears to lead south as well. To the west is the golden glowing platform.",
+    "FAZ315": "You're standing in some sort of observation chamber looking out into a star field of unparalleled beauty. Galactic communication is taking place before your very eyes! A ramp leads downward to your west.",
+    "FAZ316": "You're standing in front of the entrance to a brightly lit room. A red sign over the doorway blinks at you: METASTATIC CONTROL CHAMBER, AUTHORIZED PERSONNEL ONLY. The doorway leads south. Another doorway leads east to a room filled with machinery, and the passageway to the north leads back to the softly carpeted area.",
+    "FAZ317": "You're in a large room packed full of strange and intricate machinery. A long tube seems to run the length of the room from south to north, terminating on the north end in a wall, and on the south end opening out into a bare chrome-walled cubicle. It appears possible to crawl out of the machinery to either the west or the south.",
+    "FAZ768": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. All of the lights are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "FAZ319": "You're in the metastatic transfer chamber, a small bare cubicle with smooth chrome floor, walls, and ceiling. To the north is a mass of machinery with a narrow crawl-space leading deep into it, and to the west is the metastatic control chamber.",
+    "FAZ320": "You're in a small room with portals leading east and south. There is a hopper here with a thick hose leading out the bottom of it into the wall.",
+    "FAZ321": "You're standing in a gold-walled chamber in front of a console of some sort with two lights on it and a single pushbutton marked \"S\". Both of the lights are off. Faintly glowing portals lead west and south.",
+    "FAZ322": "You're in a small bare room with what appears to be a set of five buttons on the wall: one red, one blue, one yellow, one purple, and one green. Portals lead to the west and north.",
+    "FAZ323": "You're in a long chamber with five colored globes up near the ceiling. Sparks fly between the globes from time to time. Portals lead east, west, and north.",
+    "FAZ324": "You're standing in front of a metallic gold desk at the entrance to what is apparently a laboratory of some sort. Strange electrical discharges light up the room to your east from time to time. A long corridor stretches away to your north.",
+    "FAZ325": "You're walking down a long north-south corridor. In the distance to the south you can see a glimmer of light reflecting off of something metallic.",
+    "FAZ326": "You're walking down a long corridor leading north and south.",
+    "FAZ327": "You're walking down a long corridor leading north and south.",
+    "FAZ328": "You're walking down a long corridor leading north and south. In the distance to the north you can make out a gyrating light pattern of some kind.",
+    "FAZ329": "You're standing in a sort of foyer. A wildly gyrating pattern of light in the middle of the floor makes it hard to concentrate. Portals lead to the north and east, and a corridor stretches away to the south.",
+    "FAZ330": "You're in a large room vaguely resembling a lobby, with portals leading off to the north and west. In the east wall there is a peculiar hexagonal slot, with signs of wear around its edges.",
+    "FAZ331": "You're standing in a small carpeted room with portals leading to the east and south. Almost half the space in the room is taken up by a large granfalloon, which sits there humming expectantly.",
+    "FAZ332": "You have entered a large hall filled with benches facing north. The north wall of the hall seems to be covered with a sort of thin mist. There is a smell of incense in the air. Portals lead east, west, and south from here.",
+    "FAZ333": "You're standing in a small side-chamber of the large hall. On the north wall of the chamber is a giant ribbenfratz. The only exit appears to be the portal you came in through, to the west.",
+    "FAZ334": "You're weightless, floating in a space that takes no space, with a greyish-blue mist all around you, stretching to infinity in every direction. A faint susurrus of sound surrounds you, seeming to draw energy from you, making your whole body glow with a kind of creative energy. You feel a strange sense of power coursing through you, as though you have the power here to create anything, anything at all.",
+    "FAZ335": "You're in a low-slung east-west passageway that terminates in a blank wall to the west. The floor here is encrusted with dirt.",
+    "FAZ336": "You have entered a vast dark hall with a hard stone floor. It is so dark that you cannot see any of the exits. There appears to be a switch of some sort on the wall nearby.",
+    "FAZ337": "You are in a small dirt-floored room filled with weird translucent floating globules. The globules seem to be attracted to you, and they begin to cluster around you. Dimly glowing portals lead north and west.",
+    "FAZ338": "You're in a small chamber brightly lit by a strange light source in the ceiling. The light is of a type you've never seen before, an odd, indefinable color. Portals stand open to the west and south.",
+    "FAZ339": "You're in a short passageway leading north and south, with a branch to the east in the middle.",
+    "FAZ340": "You're in a long north-south passageway with a dirt floor. To the north the passageway appears to open out into a brightly lit area, but to the south the passageway ends in a featureless wall.",
+    "FAZ341": "You're standing on a wide observation deck overlooking an area containing giant coils of some crystalline material. A doorway leads from the deck to the north, and a low passageway leads off to the south. A short ramp leads east from the deck to the area with the coils.",
+    "FAZ342": "You're standing beside a series of giant coils made of some bizarre crystalline material. To the west is a sort of observation deck, and portals also lead away to the north and east.",
+    "FAZ343": "You're standing in a room with a large hopper built into the floor. Faintly luminescent portals lead to the north, south, and west.",
+    "FAZ344": "You're in a large room with several pieces of furniture closely resembling desks, as though this had been an alien office of some kind. Portals lead away to the west, south, and north.",
+    "FAZ345": "You're in a small control room of some sort containing a number of odd-looking instruments. The only instrument even remotely recognizable is a small console with a light on it and a switch with the word START scratched into the metal beside it. The light does not appear to be lit. Portals lead to the north, south, and east.",
+    "FAZ402": "You're in a long hallway running east and west with portals to the north and south at the west end, and a portal to the east at the east end.",
+    "FAZ347": "You're standing in a small room with portals leading from it in all directions. A strange pattern of sparkling colors spins and dances about on the ceiling overhead.",
+    "FAZ348": "You're walking along an east-west hallway with doorways leading to the north and south spaced along it. The hallway terminates in a blank wall to the east, but a portal to the west here appears to be open.",
+    "FAZ349": "You're in a small room with what appears to be a metal box set into one wall. A misty sort of substance seems to pour into the room from the portal to the west, but the mist dissipates as it enters. A second portal leads south.",
+    "FAZ350": "You're standing in the midst of a sparkling white mist so thick that you cannot see the walls of the room.",
+    "FAZ351": "You find yourself in a weird little egg-shaped chamber whose walls seem to pulsate in various shades of purple. At about waist level there is a slot in the wall about the size of your fist. The one portal to the chamber leads south.",
+    "FAZ352": "If this message appears, it is bug number 352! Please notify the System Operator immediately!"
+  },
+  "details": {
+    "1": "The torkus is long and rectangular, and appears to be made of a clear, cool crystalline compound of some kind.",
+    "2": "The mongoo is a rod about an inch in diameter. It feels cold to the touch, even once you have been holding it for a while.",
+    "3": "The snuge is a sort of cube with little holes in one side and a button on the other side. It is bright red.",
+    "4": "The wigglesnort is a small disk, sort of like a coin, except in the shape of a hexagon.",
+    "69": "The desk is a slab of some purplish metal, held to the floor by a series of thin rods running down its center. An inscription on the desk reads: LIVE USERS HAVE MORE FUN! The desk does not appear to have any drawers.",
+    "70": "The dirt is just plain old dirt.",
+    "71": "The slot is in the shape of a hexagon, about the size of a coin. There are little scratches around its edges, as though something metallic has been inserted into it many times.",
+    "72": "The slot is about the size of your fist, and is shaped like the outline of an egg. Peering into it, you see nothing but a black hole.",
+    "73": "The map is very faded. About the only thing you can make out on it is a little red x with some lettering beside it that looks as though it might read \"You Are Here\".",
+    "74": "The osmotic is a large hemisphere with a perfectly smooth, mirror-like finish. The flat side of the hemisphere hovers an inch or two off the floor, with no visible means of support.",
+    "75": "The cases are made of some sort of transparent crystal, with bands of some silvery metal along the corners. They are filled with some really weird substance.",
+    "76": "The substance is ...well... weird. It can't really be described, it is so strange.",
+    "77": "The globe is huge, at least 50 feet in diameter. It is glowing over its entire surface with a pearly white light.",
+    "78": "The globe is huge, at least 50 feet in diameter. It is glowing over its entire surface with a pearly white light.",
+    "79": "The gate is a small set of hinged panels that swing freely on soundless hinges. It seems to be made of a purplish metal.",
+    "80": "The gate is a magnificent tall opening in the city wall, with fancy scrollery engraved into the stone all around it.",
+    "81": "The instructions say: \"Foon-Ball is played with a ysmaric virtual ball in a holographically projected playing field just above eye level. There are seven regions in the playfield, arranged in a figure-eight pattern. Fong is in the center; the left-hand lobe of the figure consists of, in clockwise order, ormush, kleng, and noodiddle; and the right-hand lobe encompasses pleebor, oomwazzitz, and neblin. \"The object of the game is to slap the foon-ball just as it finishes tracing a path of three consecutive positions that follow the figure-eight. For example, ormush-fong-pleebor is a winning pattern; but oomwazzitz-neblin-noodiddle is not. Most non-winning slaps are not fatal. HOWEVER: Any attempt to slap the foon-ball just after it has \"crossed the middle\" of either lobe of the playfield results in a loss to the player that slapped the ball. \"Any number can play at once -- drop a gwingus in the slot to begin a match.\"",
+    "82": "The lights are little tiny point sources, fitted together in a grid pattern with no more than one or two millimeters between them. They are all changing color constantly in a seemingly random pattern.",
+    "83": "The machine consists of three components: one, a smooth purple spheroid, with a flat section facing outwards; secondly, a complex little arrangement of nebbers, all clustered around a zelfwaddle; and third, a collection of pulley-like mechanisms, which adorn what appears to be a conduit leading up to a chute, accessible at waist level. The whole machine is suffused with a gentle orange light, surrounding it like a corona.",
+    "88": "The wheel is shaped like a concave dish, with little dividers running out from the center, separating regions that alternate red and black in color. Each region seems to have a little number inscribed in it, and the numbers run from 1 up to 36. A small silver metal ball is resting in one of the regions, held in place by the dividers on either side.",
+    "89": "The grinfrazzitz is composed of a set of vertical bars set into the floor, with rings of some crystalline substance wrapped around the bars. Built into the base of the grinfrazzitz is a small control panel, with a pushbutton on it.",
+    "90": "The tables are made of a purplish metal, and consist of flat slabs turned down at the ends with silvery poles extending from the slab edges down to the floor.",
+    "91": "The sparks are of all kinds, from great balls of fire to tiny specks. Some are diffuse and nebulous, others sharp and intense. They are all flying out of the walls continuously at great speed, but they seem to pass through and by you without doing you any more harm than occasionally singeing your whiskers.",
+    "92": "It's thick, deep pile of some unknown material.",
+    "93": "The stars like dust are all around, forming great swaths of glittering color. Three of them seem particularly bright, one slightly reddish, one somewhat blue, and one a pale purple.",
+    "94": "There's nothing remarkable about it.",
+    "95": "The machinery is almost too alien and complicated to describe. Hundreds of channels running out of it feed into the long tube in various ways, and little chatterings and flickerings within it attest to some sort of activity going on, but what that activity might be, you cannot tell.",
+    "96": "The panel has just one large blue button in its center, which seems to be glowing faintly. The four lights are small hemispheres arrayed across the top of the panel, one green, one blue, one gold, and one white.",
+    "97": "The hopper is shaped like an inverted cone, about three feet in diameter. It appears to be made of some shiny greyish-green material.",
+    "98": "It's a clean, sparse console with two lights and a pushbutton. The pushbutton is labelled \"S\".",
+    "99": "The buttons are shaped like little ovals, one blue, one red, one green, one yellow, and one purple. They are arranged in a vertical line about four feet off the floor on the south wall of the room.",
+    "100": "The globes are filled with a swirling gas of some kind that upon closer examination seems to be made up of three separate gases that don't mix. Tiny sparkling lights fly about between the separate components as they swirl around each other.",
+    "101": "The desk appears to be a solid block of some metallic gold material. No drawers or apertures of any kind are visible.",
+    "102": "The light pattern is a constantly changing swirl of vibrant colors. It flits about the room from wall to wall and floor to ceiling in a wild sort of dancing motion. It is difficult to look at for very long without getting a headache.",
+    "103": "The light pattern is a constantly changing swirl of vibrant colors. It flits about the room from wall to wall and floor to ceiling in a wild sort of dancing motion. It is difficult to look at for very long without getting a headache.",
+    "104": "The granfalloon is composed of a series of vertical sections of dull gold material, attached together horizontally with black cylinders. In the face of the granfalloon is a wide slot, and a strange dish-shaped device protruding from the upper part of it seems to focus at a spot on the floor right in front of the device.",
+    "105": "The benches are of a wide, straight-backed design, and seem to be made of a purplish metal.",
+    "106": "The ribbenfratz has three large tubes running up from the floor into a red cube with a slot in its side. Three bars run out horizontally from the cube and disappear into the wall to the west.",
+    "107": "The globules seem to glow a dim orange as they float about the room. They are almost transparent but they have a slight milkiness to them, a little like jellyfish.",
+    "108": "The light is eerie, indefinable. It seems faintly menacing somehow.",
+    "109": "The coils are made of some type of crystalline tubing about six inches in diameter, and are wound into a series of great loops several feet wide and twenty to thirty feet long. A long thick cylinder of the same crystalline material seems to run down the center of the coils.",
+    "110": "The hopper appears to be made of a smooth, greyish-green material. Its mouth is about three feet wide, and it narrows down to a foot or so in width at its base, where it merges with the floor. Peering down into the hopper, you see a faintly shimmering curtain of light covering the aperture at the bottom.",
+    "111": "The desks are I-shaped sections of some purplish metal, arrayed in five rows of three each. They don't appear to have any drawers or concealed compartments of any kind.",
+    "112": "It's just a simple console with one button and one light.",
+    "113": "It appears to be some form of dynamic alien art -- very pretty, but of no ultimate cosmic metasignificance.",
+    "114": "The box appears to have a hinged door. There is a pale blue force field around it that seems to pull the door gently closed once it has been opened. Otherwise, it looks to be just a plain metal box.",
+    "115": "The ball is a small reflective silver sphere that seems to be able to roll around freely within the wheel when it is spun.",
+    "116": "The gwirg is a little robot, about the size and shape of a beachball, with a single short antenna sticking out the top. On its underside you can see a pale blue sparkling energy field of some sort, which holds it several inches off the ground.",
+    "117": "The oolgorboid looks a little like an old, limp piece of broccoli, with several stems diverging out into a damp green crown.",
+    "120": "The hieroglyphics consist of three basic groups, arranged left to right: first, a circle with rectangular bars extending outward from it on the top and bottom and with two little lines inside of it forming an angle; then a set of four arrows all pointing inward toward a central point; then a large black area with tiny white dots in it here and there.",
+    "121": "The plaque has an inscription on it in what appears to be an alien language: BQZBJ Z EKTMFNNM NODM!",
+    "122": "There appear to be some alien runes inscribed on the derelict spaceship: they appear to read \"Jg ju't dpme up uif upvdi, ju xpslt jo uif hsbogbmmppo!\".",
+    "123": "Looking down into the hole, you can just barely make out what appears to be a huge pile of mongoos at the bottom.",
+    "124": "The writing on the panel says: \"Umflungoo: Game of the Terminally Unruly \"Drop one mongoo in hole, then start yelling. First player to yell the right word wins. Each yell is matched, letter by letter, to the 'chosen' word, and everyone is notified of all matches. Any number can play. Remember, only yelled guesses count. Umflungoo Away!\"",
+    "125": "The cylinder has no distinguishing features to speak of.",
+    "126": "The surface of the hemisphere has a perfectly mirrorlike finish. Upon close examination, you notice a faint whirring sound coming from inside it.",
+    "127": "Inscribed on the monolith is a little poem:\nStatues come and statues go, and\nStatues may be dumb, you know...\nBut statues always tell the truth.\nHeed them, for eternal youth.",
+    "131": "The freenish is a large, intricate machine of some kind, with little tubes and odd jutting surfaces sticking out from it here and there. One of the larger tubes protrudes out from the face of the freenish, then curves down and terminates in what would appear to be a spout, although there is nothing issuing from it at present. You can see some sort of pale blue fluid circulating in many of the other tubes, but there is no way to get at it.",
+    "133": "The mongooosk is a broad, squat mass of some leathery substance closely resembling rhinoceros hide. It is several feet long and perhaps half that wide, its gently rounded profile above the ground suggesting that most of it is buried beneath the surface. Its three sweenars are bobbing gently up and down in the jungle air.",
+    "134": "The mongooosk's sweenars appear to be a set of black globes about the size of bowling balls. Each sweenar is attached to the end of a thin, flexible silver shaft that allows it to swing gently back and forth, up and down, in a hypnotic sort of way.",
+    "135": "The rock juts out of the ground at a narrow angle, with a crooked sort of offshoot of it pointing roughly in a northeasterly direction.",
+    "136": "The ancient spaceship seems to be of conventional design, with a flattened spheroid-like shape coming to a sharp corner around the rim and what appears to have once been a hemispherical cap made of some hard transparent material. The top face of the ship has a set of repeated patterns inscribed around its surface at 30-degree intervals: each pattern looks like a collection of oddly-shaped bits of deep red fluff, all thrown together in a group a little taller than it is wide.",
+    "138": "The oddlewokkus is an intense energy field, only three or four feet across but seeming to stretch into the infinite distance as you gaze into it. Soft, gauzy curtains of multicolored light seem to swirl around within it, while a thin mist of glowing gold forms a corona over its entire exterior.",
+    "139": "The blub is a violent, sparkling energy field, only three or four feet across but seeming to stretch into the infinite distance as you gaze into it. Sweeping curtains of multicolored light seem to swirl around within it, while a thin mist of glowing gold forms a corona over its entire exterior.",
+    "140": "The nofzinger is a roaring maelstrom of nebulous energy, only three or four feet across but seeming to stretch into the infinite distance as you gaze into it. Turbulent vortices of multicolored light seem to swarm around within it, while a thin mist of glowing gold forms a corona over its entire exterior.",
+    "141": "The statue is jet black, about 20 feet tall and perhaps half that in width. The alien is depicted with its four under-tentacles intertwined beneath it in almost a braid-like pattern, and its fifth, or upper, tentacle drooping lazily off to the side in a contemplative sort of way.",
+    "142": "Inscribed on the monolith are the words:\nCOORDINATE 2, DIGIT 3: 9",
+    "143": "The orb is a sphere perhaps 20 feet in diameter, with a pearly white translucent surface. It has a sense of expectancy about it, as if it has been waiting here for you all along.",
+    "144": "The pedestal is a squared-off section of something resembling fine granite. One face of the pedestal has a glyph inlaid into it in colored stone, which looks like a pearly white circle with a red ring inside it.",
+    "145": "Inscribed on the monolith are the words:\nCOORDINATE 1, DIGIT 2: 4",
+    "146": "Inscribed on the monolith are the words:\nCOORDINATE 3, DIGIT 1: 6\nNEXT EXIT, 49 MILES.",
+    "147": "Inscribed on the monolith are the words:\nCOORDINATE 3, DIGIT 4: 7",
+    "148": "Inscribed on the monolith are the words:\nCOORDINATE 2, DIGIT 2: 0",
+    "149": "Inscribed on the monolith are the words:\nCOORDINATE 1, DIGIT 4: 8",
+    "150": "Inscribed on the monolith are the words:\nCOORDINATE 3, DIGIT 3: 5",
+    "151": "Inscribed on the monolith are the words:\nCOORDINATE 1, DIGIT 1: 4",
+    "152": "The platform is made of a hard, blue metal that seems to have undergone centuries of weathering since the time it was new, judging by the smooth, worn appearance of the corners.",
+    "153": "The fluid is a thin, pale shade of blue. It appears to be filled with millions of tiny bubbles that sparkle brightly in the sunlight."
+  },
+  "statues": {
+    "104": "You suddenly hear a low, ponderous voice issuing from the statue:\nThree of one and two of three\nFor those who would know fame\nCoordinates be known to thee\nBoth they are the same.",
+    "109": "Suddenly a low, droning noise starts up and soon you are able to make sense of it... a chanting voice is coming from the statue:\nTwo of three and one of two\nMade the ancients run\nAbercrombie, Fitch, and You:\nDifferenced, they are one.",
+    "113": "The statue beside you suddenly starts making a low grinding noise! Then, in a low but almost hesitant tone, as though after centuries of silence, a voice from the statue says:\nOne of two and three of one\nForm a golden tree...\nHarken to the Oddlewokkus:\nAdded, they are three.",
+    "116": "You hear a booming low voice suddenly issuing from the statue:\nTwo the same and one is different\nKnown, is almost done.\nDigitally, digitalis\nLower one is one."
+  },
+  "address": [
+    "4428",
+    "109",
+    "6257"
+  ],
+  "scenes": {
+    "346": "You're in a long hallway running east and west with a portal to the south at the west end, and a portal to the east at the east end.",
+    "400": "You're standing in a short corridor running north and south. There is an open portal in the west wall leading to an odd little egg-shaped chamber.",
+    "401": "You're in a large room vaguely resembling a lobby, with portals leading off to the north and west. In the east wall there is an open portal to an odd little egg-shaped chamber.",
+    "402": "You're in a long hallway running east and west with portals to the north and south at the west end, and a portal to the east at the east end.",
+    "405": "You find yourself in a weird little egg-shaped chamber whose walls seem to pulsate in various shades of purple. At about waist level there is a slot in the wall about the size of your fist. The one portal to the chamber leads east.",
+    "406": "You find yourself in a weird little egg-shaped chamber whose walls seem to pulsate in various shades of purple. At about waist level there is a slot in the wall about the size of your fist. The one portal to the chamber leads west.",
+    "410": "You're standing in a strange rectangular chamber with solid chromed metallic walls on all sides. In the middle of the room sits a giant grinfrazzitz!",
+    "411": "You're standing in a large room with a clean-swept floor. A strange smell fills the air, as though some solvent has been used here recently in cleaning up. A great heavy panel lies against the wall to the east, and portals lead to the west and south.",
+    "412": "You're in a room filled with tables of an odd design, as though this might have been a gathering place for the aliens at one time. A great heavy panel lies against the wall to the north, and portals lead away to the east and west.",
+    "415": "You're standing in a gold-walled chamber in front of a console of some sort with two lights on it and a single pushbutton marked \"S\". Both of the lights are flashing madly, and a loud high-pitched beeping sound is coming from the console. Faintly glowing portals lead west and south.",
+    "416": "You're in a small room with portals leading east and south. There is a hopper here with a thick hose leading out the bottom of it into the wall. A beeping noise is coming from the room to your east.",
+    "417": "You're in a small bare room with what appears to be a set of five buttons on the wall: one red, one blue, one yellow, one purple, and one green. A beeping noise is coming from the room to your north. Portals lead west and north.",
+    "420": "You're standing in a gold-walled chamber in front of a console of some sort with two lights on it and a single pushbutton marked \"S\". The light to the left is glowing steadily, but the one to the right is off. Faintly glowing portals lead west and south.",
+    "421": "You're standing in a gold-walled chamber in front of a console of some sort with two lights on it and a single pushbutton marked \"S\". The light to the right is glowing steadily, but the one to the left is off. Faintly glowing portals lead west and south.",
+    "422": "You're standing in a gold-walled chamber in front of a console of some sort with two lights on it and a single pushbutton marked \"S\". Both of the lights are glowing steadily, and the air around the console seems charged with energy... Faintly glowing portals lead west and south.",
+    "425": "You're in a long chamber with a blue globe extending down from the ceiling on a long crystalline rod. The globe appears to be swirling with some sort of strange gas. Four other globes of various colors remain up near the ceiling, with sparks flying between them from time to time. Portals lead east, west, and north.",
+    "426": "You're in a long chamber with a blue globe and a green globe extending down from the ceiling on long crystalline rods. The globes appear to be swirling with some sort of strange gas. Three other globes of various colors remain up near the ceiling, with sparks flying between them from time to time. Portals lead east, west, and north.",
+    "427": "You're in a long chamber with three globes extending down from the ceiling on long crystalline rods, one blue, one green, and one purple. The globes appear to be swirling with some sort of strange gas. A red globe and a yellow globe remain up near the ceiling, with with sparks flying between them from time to time. Portals lead east, west, and north.",
+    "428": "You're in a long chamber with four globes of various colors extending down from the ceiling on long crystalline rods. The globes appear to be swirling with some sort of strange gas. A yellow globe remains up near the ceiling. Portals lead east, west, and north.",
+    "429": "You're in a long chamber with a five globes of various colors extending down from the ceiling on long crystalline rods. The globes make a whooshing sound as the gas in them swirls violently. Portals lead east, west, and north.",
+    "435": "You are in a vast hall with a hard stone floor. Filling the center of the room is a huge, intricate machine of some sort, with a pale orange corona surrounding it. A chute, leading into the machine, is off to one side. Portals lead away to the north, east, and west.",
+    "437": "You're inside a strange little dome-shaped structure. The inside surface of the dome is covered with millions of tiny lights, many of which are glowing green, while the rest change color at random. Portals lead to the east and north.",
+    "438": "You're inside a strange little dome-shaped structure. The inside surface of the dome is covered with millions of tiny lights, all of which are now glowing green! Portals lead to the east and north.",
+    "440": "You're standing beside a series of giant coils made of some bizarre crystalline material. The coils are glowing brightly and making a deep, powerful humming sound. To the west is a sort of observation deck, and portals also lead away to the north and east.",
+    "441": "You're standing in a room with a large hopper built into the floor. Faintly luminescent portals lead to the north, south, and west. A deep, powerful humming sound is coming from the portal to the west.",
+    "442": "You're standing on a wide observation deck overlooking an area containing giant coils of some crystalline material. The coils appear to be glowing and putting out a deep, powerful humming sound. A doorway leads from the deck to the north, and a low passageway leads off to the south. A short ramp leads east from the deck to the area with the coils.",
+    "443": "You're in a small control room of some sort containing a number of odd-looking instruments. The only instrument even remotely recognizable is a small console with a light on it and a switch with the word START scratched into the metal beside it. The light does not appear to be lit. A deep, powerful humming sound is coming through the portal to the south. Other portals lead east and north.",
+    "444": "You're in a small control room of some sort containing a number of odd-looking instruments. The only instrument even remotely recognizable is a small console with a light on it and a switch with the word START scratched into the metal beside it. The light is lit, glowing steadily with a pale blue color. A deep, powerful humming sound is coming through the portal to the south. Other portals lead east and north.",
+    "445": "You're in a small control room of some sort containing a number of odd-looking instruments. The only instrument even remotely recognizable is a small console with a light on it and a switch with the word START scratched into the metal beside it. The light is blinking on and off madly in a green color. The very air here seems to be charged with energy, and a great, vibrant humming sound is coming from the portal to the south. Other portals lead east and north.",
+    "450": "You're in a wide hallway making a dogleg to the west while running north and south. There seems to be a lot of dirt on the floor here, as though it were being tracked in from somewhere. Faintly luminescent portals appear to lead to the north and south.",
+    "451": "You're walking down a long hall with portals leading to the north and east. All along the hall are some sort of transparent display cases with weird substances inside them. There seems to be a lot of dirt on the floor here, as though it were being tracked in from someplace nearby.",
+    "452": "You're in a low-slung east-west passageway with portals at the east and west ends. The floor here is encrusted with dirt.",
+    "453": "You're in a long north-south passageway with a dirt floor. To the north the passageway appears to open out into a brightly lit area, and a faintly luminescent portal leads south.",
+    "455": "You're inside the strange little building. An almost overpowering smell of ozone fills the air, and there is a large osmotic hovering in the center of the room. A large rectangular opening in the east wall leads to a short corridor, and a portal in the north wall leads outside.",
+    "456": "You have entered a low short corridor running east and west. You catch a whiff of ozone from time to time here.",
+    "460": "The fluid has a mildly tart flavor, and as it slides down your throat it seems to feel as though it is penetrating throughout your body in the process. You feel a slight sense of lightheadedness, but this quickly passes.",
+    "461": "*** You hear a sudden gurgling sound! *** A pale blue fluid has just started gushing out of one of the tubes on the freenish!",
+    "462": "*** The flow of pale blue fluid out of the freenish has just stopped all of a sudden!",
+    "465": "Your field of view is suddenly filled with a vision of a spaceport city... huge starships appear lined up in berths extending far into the distance to the east, and the air is filled with flying craft of every possible sort and description. All at once a small craft approaches you at a steep angle and lands next to you on the platform. The side of the craft abruptly parts, and a five-tentacled alien climbs out and undulates away toward the city. Looking inside the ship for the controls, you notice that it seems to have none, but there is a set of tables inscribed into one wall. You notice that the tables seem to consist of numbers, inscribed in groups of four, three groups per line in each case followed by some cryptic cuneiform writing. As you lean forward to examine the tables more closely, you feel yourself losing your balance, and falling... falling... falling... and then the vision has passed and you find that you have fallen off the platform.",
+    "768": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. All of the lights are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "769": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The green light is lit up, but all of the others are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "770": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The blue light is lit up, but all of the others are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "771": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The green and blue lights are on, but both of the others are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "772": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The gold light is lit up, but all of the others are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "773": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The green and gold lights are lit up, but the blue and white ones are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "774": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The blue and gold lights are lit up, but the other two are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "775": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. All of the lights except for the white one are brightly lit! Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "776": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The white light is lit up, but all of the others are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "777": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The white light and the green light are lit up, but the other two are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "778": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The white light and the blue light are lit up, but the other two are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "779": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. All of the lights except for the gold one are lit up! Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "780": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. The white light and the gold light are lit up, but the other two are off. Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "781": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. All of the lights except for the blue one are lit up! Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "782": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. All of the lights except for the green one are lit up! Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "783": "You have entered the metastatic control chamber. Facing east from the center of the room is a control panel with four lights and a switch on it. One of the lights appears to be green, one of them blue, one gold, and one white. All four of the lights are lit up! Directly to the east you can see the metastatic transfer chamber, a bare chrome-walled cubicle. The exit from the control chamber is to the north.",
+    "835": "*** The wall to your north suddenly clears and lights up to portray a three- dimensional scene showing hundreds of bizarre alien creatures shuffling about in some sort of cavernous chamber filled with machinery. A voice suddenly seems to come into your head, saying: \"Welcome to the X-gazax-bit tutorial seminar on GREEB assembly... here you see the factory where our dutiful X-gazax-bit factory workers are busily assembling the parts you need to make a GREEB of your very own...\".",
+    "836": "*** The three-dimensional image in the north wall changes to show a pair of the bizarre aliens struggling to fit two mysterious devices together, and you hear the voice in your head again, saying: \"Here Frilb and Zilf, X-gazax-bit's star assembly supervisors, are shown creating a WONGUM, one of the most hazardous assembly operations known. That's Frilb holding the felafel! Hi, Frilb!\". The image of one of the aliens looks up, grimaces briefly and waves a tentacle.",
+    "837": "*** The image in the north wall shows the aliens holding up the completed wongum, as the voice in your head continues: \"Remember never to think about an operational WONGUM unless fully intending to! Now, here's Aardvarb\" -- a squat, snub-nosed alien trots up -- \"with the QUAHOG! Let's ask Aardvarb what KIND of quahog that is!\". The image zooms in on what you take to be the creature's face.",
+    "838": "*** The image of Aardvarb on the north wall seems to twist and distort as a high-pitched voice comes into your head now: \"This is the BAGLOON/DONGLE QUAHOG, Flisk! None other will do!\" The original voice continues: \"Yes! Now, we attach the WONGUM to the BAGLOON/DONGLE QUAHOG like this\" -- the image shows the aliens grunting and sweating as they jam the two together -- \"and voila! A shiny new GREEB! Always come to X-gazax-bit for all of your GREEB needs!\".",
+    "840": "*** The wall to your north suddenly clears and lights up in a three- dimensional scene showing a panning view of the city you are in, as seen when it was still surrounded by desert. A strange, whining voice comes into your head from some unseen source: \"W-welcome to the F-flakoforeignjive vicarious desert exploration e-experience!\". The view pans past the city to fill the screen with desert. \"Our intrepid d-desert explorers show Y-YOU the wonders of the p-prairie without Y-YOU getting your t-tentacles fried off!\"...",
+    "841": "*** The three-dimensional desert scene on the north wall begins to move toward you as the whining voice continues: \"M-many sites of interest appear in the d-desert! F-for instance, here is an ancient b-burial mound of the once-mighty Gastrointestinal Flingducks!\". The image pans over a shallow hill in the red sands. \"Or here, as we s-see, the s-site of the reknowned B-battle of the Oddlewokkus Blub!\" The screen displays a panorama of desert indistinguishable from any other.",
+    "842": "*** The scene displayed on the north wall grows darker suddenly, as the whining voice in your head takes on a conspiratorial tone: \"B-but far to the east and north is a w-wonder that puts these others to sh-shame!\". The scene pans across a dark dune field with strange monoliths of some kind jutting up from the sand here and there. \"The cemetary of the Ones From Beyond! Oolgorb only knows what mysteries are revealed in the inscriptions on these t-tombstones!\".",
+    "843": "*** The whining voice brightens again as the scene returns to show the city. \"But never f-forget, if you must go into the desert yourself, to t-take your trusty m-mapping device with you! The Flakoforeignjive brand mapping t-tool is made right here in this city from only the f-finest materials: the KOOTPOD/WAPPLE FASHNORK and the v-very NOODLE we have all g-grown to know and l-love! Now available from b-better merchants everywhere, under the trademark-K-K-\" -- the image seems to flicker suddenly and then turns to bright white.",
+    "845": "*** The wall to your north clears suddenly and lights up with a scene in a dank, grubby room crowded with aliens sitting at several small, grimy tables. The two misanthropic-looking aliens at the table in the foreground begin to argue heatedly: \"Why no I did not never nohow not touch one of your filthy nebbish!\" says one. The other slaps a tentacle on the table and declares: \"Why my lovely nebbish you then have held holding there in your filthy fingers?!\"...",
+    "846": "*** The two aliens shown in the foreground on the north wall suddenly push back their chairs and stand. The first one leans forward and yells: \"My nebbish not never nohow anyhow your filthy nebbish!\". The other slaps his side-pocket meaningfully and says: \"Well my X-gazax-bits SCROOM just about that something to say might have!\" The first alien appears taken aback, then suddenly turns and starts to run for the door.",
+    "847": "*** The scene on the north wall shows the alien running for the door suddenly flipping over backwards, goods of all sorts spilling out of his pockets onto the floor. The scene shifts to show the other alien blowing coolly across the muzzle of his unholstered scroom, then undulating casually over to snatch up the nebbish the first one had dropped. Another, more mature voice now eases in over the uproar: \"Be sure. Be protected. Talk softly but carry your X-gazax-bits SCROOM with you at all times.\"...",
+    "848": "*** The scene on the north wall shows the first alien picking himself up from the floor and dusting himself off while the other aliens in the area scramble after his lost possessions. With what appears to be a rueful look on what you suppose to be his face, he says: \"Well I didn't never nohow mean not to take your nebbish. That's one right decent SCROOM you have there pardner. What's say we be friends?\".",
+    "890": "A voice seems to single itself out from the swirling cacophony: \"Beware the scroom!\"",
+    "891": "A voice seems to single itself out from the swirling cacophony: \"The bork is very sensitive to telepathic influence!\"",
+    "892": "A voice seems to single itself out from the swirling cacophony: \"The coils need a torkus to clear their quantum field windings!\"",
+    "893": "A voice seems to single itself out from the swirling cacophony: \"Examine a wigglesnort!\"",
+    "894": "A voice seems to single itself out from the swirling cacophony: \"For mongoo madness, put a torkus and a gwingus together!\"",
+    "895": "A voice seems to single itself out from the swirling cacophony: \"Try the frakkle in the transporter!\"",
+    "896": "A voice seems to single itself out from the swirling cacophony: \"The bagloon only works if you point it at an atom!\"",
+    "897": "A voice seems to single itself out from the swirling cacophony: \"A gwirg is a humanoid's best friend!\"",
+    "898": "A voice seems to single itself out from the swirling cacophony: \"Try the products of the granfalloon in the ribbenfratz!\"",
+    "899": "A voice seems to single itself out from the swirling cacophony: \"The granfalloon will often accept a mongoo!\"",
+    "1000": "The gwingus appears roughly spherical, with a slight speckled effect to its surface. It is a dull metallic silver in color, and it has a small blue pushbutton built into one end.",
+    "1001": "The torkus is long and rectangular, and appears to be made of a clear, cool crystalline compound of some kind.",
+    "1002": "The mongoo is a rod about an inch in diameter. It feels cold to the touch, even once you have been holding it for a while.",
+    "1003": "The snuge is a sort of cube with little holes in one side and a button on the other side. It is bright red.",
+    "1004": "The wigglesnort is a small disk, sort of like a coin, except in the shape of a hexagon.",
+    "1005": "The dampish is shaped like a ping-pong paddle except that near the joint between the handle and the flat part there is a small white button.",
+    "1006": "The frakkle is shaped like a smoothly worn pebble. It bears an inscription reading: \"Eggs are forever\".",
+    "1007": "The bilge is a little green box with a button recessed into one side.",
+    "1008": "The bork is a perfectly smooth sphere about the size of a bowling ball. It seems unusually light for its size.",
+    "1009": "The rukkle is a small oblong piece of some kind of blue metal. The inscription on it says: \"Eggs are forever\".",
+    "1010": "The framus is a bar of clear, cool crystalline material that seems to calm the nerves in your hand as you hold it.",
+    "1011": "The rhubarb is a spongy ball of something resembling orange styrofoam. It is very light.",
+    "1012": "The gongo is an X-shaped object about five inches from tip to tip. It feels strangely cold to the touch.",
+    "1013": "The moolkoo is a yellow ovoid of a mysterious substance that doesn't seem to be quite entirely matter. Looking at it, you can't help but get the feeling that it is trying to communicate with you.",
+    "1014": "The wufflar is a torus (a donut-shaped object) with a little red pushbutton protruding from the inside of the hole.",
+    "1015": "The nylarx is shaped roughly spherically, but it has a jagged curve running almost all the way around the outside. It makes a little whirring noise, and occasionally something will bump around inside it as if trying to get out.",
+    "1016": "The tracton is made up of many filaments of a very thin, fine wire. The wire is composed of a cool, clear crystalline substance.",
+    "1017": "The suvar is a cylindrical brown box with a gold stripe down one side. On one end there is a little switch of some kind, and on the other is a sort of horn-shaped aperture.",
+    "1018": "The ravus is shaped like two wide, thin boxes, sitting parallel, with a bar connecting them in the middle. The edges of the boxes are transparent, and a bright light of some kind can be seen sparkling inside.",
+    "1019": "The sepper has two handles on one end, joined to a body that is roughly cone-shaped, tapering away to a dull point at the end away from the handles. It smells faintly of ozone.",
+    "1020": "The palt is a pocket-sized piece of curved metal which tapers to a point at one end. It is bright blue.",
+    "1021": "The traset is a collection of greenish-white cylinders apparently held together with a strong force field of some kind. The cylinders make a clanking sound as you move them around each other.",
+    "1022": "The cistle is made up of a series of small blue rings looping around to form a larger ring. Resting between two of the blue rings is a small blue button.",
+    "1023": "The torrel looks a little like a grocery bag that has been inflated with air until somewhat round around the sides. It is made of a strange leathery material that feels cold to the touch.",
+    "1024": "The rommus is a flat black box with a button recessed into one end. It looks sort of beat up, as though nobody has had any use for it.",
+    "1025": "The ruckus is a sort of flexible, mushy bag about the size and shape of a football. It looks a little scuffed up.",
+    "1026": "The bundle appears to be a little silver box with a long wire dangling out of one side and a switch built into the other.",
+    "1027": "The nabob is a spiral-shaped tube about three feet long. One end of the tube has a button built into it, while the other terminates in a metal plate that seems to glow most of the time.",
+    "1028": "The bagloon is a complicated-looking affair, with tubing and strange crystalline wires covering its exterior. It has two handles situated on one side, across from what appears to be a focusing mechanism of some sort.",
+    "1029": "The snarp is a slender metallic ellipsoid with an inscription appearing along one side. The inscription reads: \"Eggs are forever\".",
+    "1030": "The dweezle consists of a solid hemispherical section of a milky-white color and a cube-like section attached to the hemisphere in the middle of its flat side. There appears to be a pushbutton on one side of the cube.",
+    "1031": "The flingle is a round, flat solid with opaque gold faces but transparent edges. Something sparkling inside can be seen by peering through the edges.",
+    "1032": "The zarkon is a dull black sphere about the size of a golf ball. It seems very heavy, and it even appears to be getting heavier all the time, although this is probably an illusion.",
+    "1033": "The cacapoo is a flexible green band of a sort of plastic-like substance.",
+    "1034": "The kootpod appears to be made of five cylindrical pieces which come together in a central hub made of some kind of glass. Dimly through the glass you can see some kind of mechanism inside. The outer faces of the cylinders appear to glow most of the time.",
+    "1035": "The dongle is a glowing purple sphere about the size of a baseball, with thousands of tiny little holes perforating its surface. Light seems to dance across the face of the dongle as you turn it this way and that.",
+    "1036": "The bagloon is a complicated-looking affair, with tubing and strange crystalline wires covering its exterior. It has two handles situated on one side, across from what appears to be a focusing mechanism of some sort.",
+    "1037": "The felafel is a sort of thin hemisphere formed out of a very fine wire mesh. Near one end there is a tiny black box embedded in the mesh.",
+    "1038": "The zarkon is a dull black sphere about the size of a golf ball. It seems very heavy, and it even appears to be getting heavier all the time, although this is probably an illusion.",
+    "1039": "The kwish has three lobes protruding out from it symmetrically in all directions, as though it were formed by merging three tennis balls partway together. In the middle is a triangular hole, and on one side is a little button.",
+    "1040": "The snalt is a cube of cool clear crystalline material with a glowing green sphere embedded in its center.",
+    "1041": "The quorum is a round red box made of some hard, brittle substance. It has a large red button on one face, with a glowing gold ring around it.",
+    "1042": "The fracas is a wide, metallic green disk, bowed out a little in the center, as though it were a section of a sphere. There seems to be a handle of some sort protruding from the middle of the concave side, formed of three rounded tetrahedra that meet in the center of the disk.",
+    "1043": "The dweezle consists of a solid hemispherical section of a milky-white color and a cube-like section attached to the hemisphere in the middle of its flat side. There appears to be a pushbutton on one side of the cube.",
+    "1044": "The kootpod appears to be made of five cylindrical pieces which come together in a central hub made of some kind of glass. Dimly through the glass you can see some kind of mechanism inside. The outer faces of the cylinders appear to glow most of the time.",
+    "1045": "The wapple consists of a blue toroid connected by a long thin wire to a switch. The wire is only partly solid in that it can pass through itself without getting tangled, but it cannot be stretched beyond a certain length.",
+    "1046": "The bagloon is a complicated-looking affair, with tubing and strange crystalline wires covering its exterior. It has two handles situated on one side, across from what appears to be a focusing mechanism of some sort.",
+    "1047": "The nebbish looks like a set of three parallel transparent tubes held together by a sheet of red fire. A pistol-grip-type handle on the bottom allows for easy carrying of the device.",
+    "1048": "The quahog is a complicated collection of elements, all interconnected by glowing lines of energy. A spark shoots out of its interior from time to time. A glowing corona of ionized air surrounding it seems to always trap the sparks before they can do any damage.",
+    "1049": "The wongum appears to be an amorphous energy field of a light green color. It will not allow your hands to compress it beyond a certain point, but it does not have a definite shape either. Little flashes of light escape from it periodically.",
+    "1050": "The narret is a featureless gold sphere about the size of a basketball. It seems to weigh about ten pounds.",
+    "1051": "The quahog is a complicated collection of elements, all interconnected by glowing lines of energy. A spark shoots out of its interior from time to time. A glowing corona of ionized air surrounding it seems to always trap the sparks before they can do any damage.",
+    "1052": "The greeb is a long thin tube of some sort of thick metallic mesh, wound around itself in a spiral pattern. Iridescent patterns of light play over its surface. The ends of the tube are transparent, and a sparkling light of some kind can be seen inside.",
+    "1053": "The drivel is a group of four boxes arranged in a square pattern with a small spacing between them. Thin transparent rods seem to be what holds the boxes to together. There is a button on the underside of one of the boxes.",
+    "1054": "The quahog is a complicated collection of elements, all interconnected by glowing lines of energy. A spark shoots out of its interior from time to time. A glowing corona of ionized air surrounding it seems to always trap the sparks before they can do any damage.",
+    "1055": "The foonprize is a bright silver dodecahedron, about an inch in diameter. It seems to weigh about a pound.",
+    "1056": "The narn appears to be a hodgepodge of miscellaneous elements, all held together by some sort of attractive force at the center. It seems to shoot out waves of some unknown type in all directions once every few seconds.",
+    "1057": "The zleen is a small round furry creature with big beady eyes, a cute little black nose, and great white whiskers. It does not appear to have any legs, but it is able to wiggle all around in a rubbery sort of way.",
+    "1058": "The noodle is a foamy mass of blue goop that somehow manages to keep from coming apart or sticking to your skin.",
+    "1059": "The flungoon is a flat golden disk, with raised edges. It has little bumps covering its surface that look as though they might erupt at any moment.",
+    "1060": "The scroom is a short, menacing-looking section of black tube, with a pistol-grip handle on one end and an antenna sticking partway out the other. Little red lights run up and down one side of the tube.",
+    "1061": "The rebozo is shaped something like a flying saucer, with two gently curved surfaces meeting at a sharp edge. It makes very soft beeping noises, and is much heavier on one side than on the other.",
+    "1062": "The fashnork has three arms coming out of a thin midsection, each arm terminating in a stub end. On one end of the midsection there is a glowing gold button.",
+    "1063": "The ceeveese is a hand-sized black box with three little white spheres sticking out of one end. The other end appears to have a little rectangular bezel on it, as though there were some sort of display or readout within the bezel.",
+    "1064": "The quice is a round furry thing. It would be difficult to say whether it is alive or not, just from looking at it. However, it feels warm to the touch, and it makes a whooshing sound every now and then.",
+    "1065": "The kootpod appears to be made of five cylindrical pieces which come together in a central hub made of some kind of glass. Dimly through the glass you can see some kind of mechanism inside. The outer faces of the cylinders appear to glow most of the time.",
+    "1066": "The snaack is a set of thick metal plates bolted together and supported by some sort of antigravity field so that it is possible to carry it. There is a button located in the middle of the plate on the front end.",
+    "1067": "The babbalisk is a glowing reddish ball with six short spikes protruding from it in all directions. In between two of the spikes there appears to be a little door, which is closed.",
+    "1068": "The quilbert is a cylinder about a foot long, with a cube of some sort of spongy plastic attached to one end. As you tilt it back and forth, something sounds as though it is rolling around inside.",
+    "1132": "The freenish is a large, intricate machine of some kind, with little tubes and odd jutting surfaces sticking out from it here and there. One of the larger tubes protrudes out from the face of the freenish, then curves down and terminates in what would appear to be a spout. A steady stream of some sort of pale blue fluid is gushing out of the spout, but it seems to vanish the instant it hits the ground.",
+    "1204": "The gwingus wobbles around in your hands uncertainly for a moment and then lies still.",
+    "1300": "You sense the snuge sending you a telepathic message: \"Attach me to a wigglesnort! Attach me to a wigglesnort!\"",
+    "1301": "*** The bilge suddenly breaks out with some sort of recorded message: \"Protect your belongings! Avoid worry! Forget about theft! Buy the X-gazax-bits factory- guaranteed FELAFEL today!\"",
+    "1302": "The bork begins sending images into your mind of a dark subterranean corridor, a set of glowing coils, a large hopper, and a control panel... somehow the number 4 becomes imprinted on your brain.",
+    "1303": "You sense the rhubarb transmitting alien, alien thought patterns that are almost impossible to decipher... about all you seem to be able to pick up is something about a room with chromium plated walls, high, high up in a jet-black tower...",
+    "1304": "*** The moolkoo suddenly yells: \"Look out, Jim, the grinfrazzitz is starting up again! It's -- look out! It's -- aaaaaaaaaaaaaaakccckkckkcckkk!\"",
+    "1305": "A little readout in the kwish you hadn't noticed before lights up all of a sudden. You watch as a strange stream of digits slowly parades past on the readout: 84 85 66 85 86 70 84 44 78 80 79 80 77 74 85 73 84 62 72 66 77 66 89 70 79 85 70 83...",
+    "1306": "Suddenly a little cable shoots out of the side of the rommus and attaches itself to your ear! You begin to hear a little voice through the wire saying, \"Help!\" Suddenly the little cable retracts back into the rommus.",
+    "1307": "*** The ruckus suddenly emits a series of tones and then says: \"Where there's a will, there's inheritance tax!\"",
+    "1308": "The bundle suddenly begins beaming thoughts at you... First, an image of a curved surface with millions of tiny lights embedded in it; then, a set of four lights in a control console; then, a single one of the four lights, which suddenly lights up!",
+    "1309": "The quorum seems to suddenly expand and expand, until it is all around you and you are inside it! A strange pale blue light surrounds you, and suddenly you hear a voice that seems to come from all directions at once: \"Does your voice not project as far as you would like? Are your friends always out of earshot when you need them? Consider investing in the Klong-Frenetix DONGLE, the subspace-powered, ion-free voice projection device with the exclusive Autoseek feature! Buy one this month only, and Klong-Frenetix will include a flatspace Automute bubble for free!\" The pale blue light then coalesces back into the quorum, leaving you standing as before.",
+    "1310": "*** The wapple suddenly glows a deep purple, and you hear a strange whooshing and whirring that gradually builds up from the edge of hearing until it begins to sound almost like music. A thin, wailing voice now becomes audible, singing: South from mesa fiven walks, Stumble I to rising sun, Then to find the Orb That Talks, South but one, and one, and one. The singing dies away softly on the word \"one\".",
+    "1311": "Your mind feels suddenly burst open, as if an ethereal scalpel had just passed directly through your skull! You feel an alien presence probing around in your brain... thrusting here... poking there... You catch little wisps of thought from the presence: \"where are they from?\"... \"do they know about the noodle and the drivel?\"... \"have they found the metastatic transfer chamber yet?\"... \"what color are the sparks?\"... \"is --\" -- suddenly the thoughts are interrupted and you feel the presence depart as control of your brain is restored to you.",
+    "1312": "Suddenly you feel suspended in a vast black void with tiny points of light embedded in it above you, under you, all around you. A ring of bright red light suddenly appears to encircle you and then shoot away from you at enormous speed, receding into the distance until it surrounds only a single one of the points of light. A soundless explosion throughout your body seems to say: CCOFFOGGNNORRAA! Now a blue ring of light encircles you and shoots away in a different direction, receding to pinpoint another star, and you feel yourself resonate to the word: GGALLAXXENNTTERR! Then, a purple ring shoots away in a third direction, with the word: FFARRSSHHONN! Then, you feel support beneath your feet return as reality coalesces around you.",
+    "1313": "You feel a strange sensation in your head, as though something were trying to warn you of danger! A hazy image fights its way into your mind, a sort of cylinder, with a cube of some indistinct material attached to one end. Then a sort of silvery sphere with an antenna on top jumps out at you, with a giant open mouth! You feel a moment of sheer terror, and then the vision subsides.",
+    "1314": "You sense the noodle beaming a vague mix of impressions at you of many different scenes, most of them strangely familiar, but no single impression is distinct enough for you to tell what it is.",
+    "1317": "You begin to feel a sense of dreamy peace, as though floating out above the desert on a soft blue cloud... looking down, you see the city, and off to the southwest of it a diagonal row of four giant statues... then you notice a peculiar hidden trail in the desert, leading west from the statues a few miles... lazily following the trail with your eyes, you see it turn north for about twice as far as it went west, and then turn west again... and then perhaps north, or possibly east, or somewhere, who cares, it is all so restful here... the scene clears and you are back where you were, feeling considerably refreshed.",
+    "1318": "The snaack suddenly begins sending out tiny vibrations that you seem to hear more with your bones than with your ears: \"North to dune is known to all, West to rune is where some fall, West again by two is where Those who then face north may dare Step two! And if they then step forth East five, and then go wand'ring north For three, too, one thing they must know Is which way after this to go.\"",
+    "1319": "*** The cacapoo explodes into millions of tiny points of light! The air is suddenly filled with them as they flutter about, seeming to seek positions in the air, and as their light grows fainter, they seem to come together to form two figures in the air, one of them a transparent cube with a hole in the center, and the other a set of three spherical lobes of some kind. Then the glow of the lights grows dimmer and goes out, leaving only empty air behind.",
+    "1350": "Suddenly the orb seems to swirl and glow, and the image of a powerful column of red fire appears inside it! Then a deep, droning voice solemnly intones: A thousand years I've waited I'll wait a thousand more Rebozo's sweet caress, you know Is power, to the core.",
+    "1351": "*** You suddenly feel a sense of vertigo as the world around you seems to swirl and tumble in a panoramic alien image superimposed on reality: you see molecules being ripped apart as tiny white wavicles of anti-matter penetrate into their innermost recesses; then, you seem to fly back at enormous speed as your field of view enlarges to show a large rectangular opening in a wall, with tiny wisps of vapor drifting in the air and slowly disappearing; then the image fades away...",
+    "1352": "*** You suddenly feel a sense of vertigo as the world around you seems to swirl and tumble in a panoramic alien image superimposed on reality: you see giant transparent cubes tumbling through space, with entire planetary systems and nebulae flashing through them like giant sparks! Then the image fades and you are back in everyday reality...",
+    "1353": "*** You suddenly feel a sense of vertigo as the world around you seems to swirl and tumble in a panoramic alien image superimposed on reality: you see the cubes tumbling through space again, and a set of aliens inside the cubes going through a series of strange motions, almost like a dance, as the cubes change color abruptly in a crazy-quilt of patterns! Then the image fades as your sense of reality re-establishes itself...",
+    "1354": "*** You suddenly feel a sense of vertigo as the world around you seems to swirl and tumble in a panoramic alien image superimposed on reality: you flash back to aliens in cubes! The cubes change color again and again as the nebulae flash through them -- and suddenly, as all the cubes change to blue, a vast blue glowing field of some kind balloons out from the cubes and begins drawing energy from the stars!",
+    "1506": "You have entered the Foon-Ball Emporium. The room lights are darkened, causing the seven holographically-shaded regions of the playfield to stand out in stark relief against the ceiling. A game is in progress, and the ysmaric foon-ball is in motion!",
+    "1511": "You're in the Hall of Umflungoo, an auditorium-sized room with Umflungoo banners hanging from the rafters. There is a large circular hole in the middle of the floor; portals lead out of the hall to the north and south. The west wall is brightly lit -- apparently a game is in progress!",
+    "1526": "You're standing on a broad covered walkway running north and south between the gate to the jungle to the north and a strange small building to the south. The words \"OSMOTIC IN USE\" appear to be floating in space just above the entrance to the building. Also, there is a crooked little pathway leading off to the west.",
+    "1544": "You're in the middle of a dense tropical forest. Overhead, the jungle canopy filters out all but a few flickering rays of blue sunlight, and, except for the oolgorboid lying off to the side, the jungle surrounds you to the north, south, east, and west as far as the eye can see."
+  }
+}

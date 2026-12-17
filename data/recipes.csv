@@ -1,0 +1,61 @@
+tier,result_id,result,a_id,a,b_id,b,base_objects_needed,activation,routine
+2,5,dampish,3,snuge,4,wigglesnort,2,push its button,klonk
+2,6,frakkle,4,wigglesnort,2,mongoo,2,,
+2,7,bilge,0,gwingus,4,wigglesnort,2,push its button,bilge
+2,8,bork,1,torkus,4,wigglesnort,2,think about it,bork
+2,9,rukkle,2,mongoo,3,snuge,2,,
+2,10,framus,1,torkus,2,mongoo,2,,
+2,11,rhubarb,0,gwingus,3,snuge,2,think about it,rhuba
+2,12,gongo,1,torkus,3,snuge,2,,
+2,13,moolkoo,0,gwingus,2,mongoo,2,kick it,moolk
+2,14,wufflar,0,gwingus,1,torkus,2,push its button,wufflar
+3,15,nylarx,14,wufflar,13,moolkoo,4,,
+3,16,tracton,13,moolkoo,12,gongo,4,,
+3,17,suvar,12,gongo,11,rhubarb,4,push its button,suvar
+3,18,ravus,11,rhubarb,10,framus,4,,
+3,19,sepper,10,framus,9,rukkle,4,point/aim it at a target,seppe
+3,20,palt,9,rukkle,8,bork,4,point/aim it at a target,palt
+3,21,traset,8,bork,7,bilge,4,,
+3,22,cistle,7,bilge,6,frakkle,4,push its button,cistl
+3,23,torrel,6,frakkle,5,dampish,4,,
+3,24,rommus,7,bilge,5,dampish,4,push its button,rommu
+4,25,ruckus,22,cistle,23,torrel,8,kick it,rucku
+4,26,bundle,22,cistle,24,rommus,8,push its button,bundl
+4,27,nabob,21,traset,23,torrel,8,push its button,nabob
+4,28,bagloon,20,palt,22,cistle,8,point/aim it at a target,bagl3
+4,29,snarp,19,sepper,21,traset,8,,
+4,30,dweezle,18,ravus,20,palt,8,push its button,dweez
+4,31,flingle,17,suvar,19,sepper,8,,
+4,32,zarkon,16,tracton,18,ravus,8,point/aim it at a target,zarpnt
+4,33,cacapoo,15,nylarx,17,suvar,8,kick it,cacap
+4,34,kootpod,16,tracton,19,sepper,8,kick it,koot4
+5,35,dongle,33,cacapoo,32,zarkon,16,,
+5,36,bagloon,34,kootpod,31,flingle,16,point/aim it at a target,bagl4
+5,37,felafel,33,cacapoo,30,dweezle,16,,
+5,38,zarkon,32,zarkon,29,snarp,16,,
+5,39,kwish,31,flingle,28,bagloon,16,push its button,kwish
+5,40,snalt,30,dweezle,27,nabob,16,,
+5,41,quorum,29,snarp,26,bundle,16,push its button,quoru
+5,42,fracas,28,bagloon,25,ruckus,16,,
+5,43,dweezle,27,nabob,25,ruckus,16,push its button,dweez
+6,44,kootpod,42,fracas,43,dweezle,32,kick it,koot5
+6,45,wapple,41,quorum,42,fracas,32,push its button,wappl
+6,46,bagloon,40,snalt,41,quorum,32,point/aim it at a target,bagl5
+6,47,nebbish,39,kwish,40,snalt,32,point/aim it at a target,nebbi
+6,48,quahog,38,zarkon,39,kwish,32,,
+6,49,wongum,37,felafel,38,zarkon,32,think about it,wongu
+6,50,narret,36,bagloon,37,felafel,32,think about it,narre
+6,51,quahog,35,dongle,36,bagloon,32,,
+7,52,greeb,51,quahog,49,wongum,64,,
+7,53,drivel,50,narret,48,quahog,64,push its button,drive
+7,54,quahog,49,wongum,47,nebbish,64,,
+7,56,narn,48,quahog,46,bagloon,64,think about it,pasta
+7,58,noodle,47,nebbish,45,wapple,64,think about it,noodl
+7,60,scroom,46,bagloon,44,kootpod,64,point/aim it at a target,scroo
+7,62,fashnork,45,wapple,44,kootpod,64,push its button,fashn
+8,63,ceeveese,58,noodle,62,fashnork,128,,
+8,64,quice,56,narn,62,fashnork,128,think about it,quice
+8,65,kootpod,54,quahog,60,scroom,128,kick it,koot6
+8,66,snaack,53,drivel,58,noodle,128,push its button,snaac
+8,67,babbalisk,52,greeb,56,narn,128,point/aim it at a target,babba
+8,68,quilbert,52,greeb,54,quahog,128,point/aim it at a target,quilbert

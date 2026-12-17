@@ -1,0 +1,31 @@
+{
+  "name": "meridian-field-edition",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "startup": "node test/startup.js",
+    "mouse": "node test/mouse.js",
+    "passage": "node test/passage.js",
+    "lift": "node test/lift.js",
+    "transporter": "node test/transporter.js",
+    "performers": "node test/performers.js",
+    "playtest": "node test/browser.js",
+    "scenes": "node test/scenes.js",
+    "transfer": "node test/transfer.js",
+    "walk": "node test/walk.js",
+    "coop": "node test/coop.js",
+    "interface": "node test/interface.js",
+    "audio": "node test/audio.js",
+    "visions": "node test/visions.js",
+    "motion": "node test/motion.js",
+    "reel": "node test/reel.js",
+    "atlas": "node test/survey.js --atlas",
+    "survey": "node test/survey.js",
+    "clearance": "node test/clearance.js"
+  }
+}

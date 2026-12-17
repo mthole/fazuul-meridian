@@ -1,0 +1,15 @@
+{
+  "name": "fazuul-alpha",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "start": "node start.js",
+    "local": "node start.js --local",
+    "test": "node --test test/*.test.js",
+    "check": "node test/play.js",
+    "trailer": "node test/postcard.js"
+  }
+}

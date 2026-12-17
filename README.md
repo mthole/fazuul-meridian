@@ -1,0 +1,71 @@
+# Fazuul · Meridian
+
+An independent multiplayer 3D adaptation of the Galacticomm BBS adventure. Everyone in a world shares the same island, loose parts, vehicles and puzzles. The adventure uses 353 location records. You can explore alone or with up to 32 connected pilots. The final cooperative puzzle takes at least three people.
+
+![Two travelers at the spaceport gate](resort/alpha/site/gate.jpg)
+
+## Play on your computer
+
+Use a recent Node.js release with built-in SQLite (22.16 or later, tested on 26). From the project root, run
+
+```sh
+cd resort
+npm ci
+npm run field
+```
+
+Open [the spaceport](http://127.0.0.1:4210). This guest server binds to loopback and stores its world in `resort/field/meridian.sqlite`. It is for local play. Keep it private. The host below provides a separate world, accounts and access controls.
+
+Walk west through the circular gate. Tap on objects to inspect them. Try actions, combine parts and check your notebook for clues. Tap the speaker for sound. On a phone, use the left stick and drag to look. On a computer, use WASD or both mouse buttons and press E to interact. H opens Help. Tap the player count for profile settings.
+
+## Host an invitation-only island
+
+From `resort` after the install above, run
+
+```sh
+npm start
+```
+
+Open the [host dashboard](http://127.0.0.1:4281/) on that computer. Choose **Create invite**. Use one for yourself. The default allows a single new pilot and expires in seven days. Copy the link or code before closing the dialog. Only its hash is saved. Each person chooses a pilot ID and password. Use the same ID and password at any new address to resume. Starting on a second device moves your active pilot there.
+
+To let friends outside your network play, stop the local alpha with Ctrl+C. Install [cloudflared](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/), then run
+
+```sh
+npm start -- --tunnel
+```
+
+The dashboard shows the new HTTPS address after a live check succeeds. Send new pilots an invite link. Returning pilots only need the address. Never share your dashboard. Connections go through a temporary Cloudflare Quick Tunnel to the player listener only. The address can change after reconnects. The host computer needs to stay awake and online. Stop with Ctrl+C to end access. The server never needs a Cloudflare account, voice API, or payment for local play.
+
+This is a small private alpha. The landing page and source archive are publicly readable when the tunnel is open. Registration requires a valid invitation. Use a trusted machine. **Anyone with local access to the host's loopback ports can administer the island.** Do not forward either port, run on a shared computer, or put the dashboard behind a tunnel. The dashboard checks the Host and request origin. Each island must run as a single process. The server limits new connections, sign-ins, message sizes, and per-connection rates.
+
+### Host controls and data
+
+- **Rescue** sends a pilot back to port with their pack, including at next login for an offline pilot. **Sign out** ends current sessions. **Suspend** also blocks sign-in. **Recovery link** creates one password reset valid for 30 minutes. Only send it after verifying the recipient. Using it revokes existing sessions.
+- **Pause island** disconnects players and keeps their saves. **Reset island** requires a typed confirmation. This makes a verified snapshot and clears world and character progress, retaining logins. Use it deliberately.
+- **Back up now** makes a transactionally consistent SQLite snapshot and checks its integrity. The latest 14 daily copies and all manual, pre-reset and pre-restore copies are kept under the host’s data directory. These are local copies. Keep a private, encrypted off-device backup for disk failure. Backups contain private account data and hashes.
+- The default data directory is `resort/alpha/.runtime/alpha`. Set `FAZUUL_HOME` to a private absolute path to move it. `PORT` and `HOST_PORT` default to 4280 and 4281. Both bind only to 127.0.0.1. You can set `FAZUUL_REPOSITORY` to the HTTPS GitHub URL of your release. Use the same settings after each restart.
+- To restore, stop the server, then run `cd alpha` from `resort` and `node restore.js BACKUP_FILENAME.sqlite --confirm` with a filename from your own backups directory. The tool checks the copy, saves the current world, invalidates sessions and unused invites in the restored data, and restores the old world and account records. Passwords and suspensions also roll back. Check access before reopening.
+- Pilot IDs, password verifiers (scrypt), hashed sessions, recent play times, progress and in-game state are stored locally. The application does not keep a chat log. Cloudflare handles remote connections. Give players a way to contact you if they need assistance.
+
+## Development
+
+```sh
+# From resort
+npm test
+cd alpha
+npm run check
+cd ../field
+npm run lift
+npm run passage
+npm run audio
+```
+
+The browser tests use Playwright with a local installation of Chrome. Set `WEBKIT=1` and install Playwright's matching WebKit build for the mobile engine checks. Tests use disposable databases. No production login is needed.
+
+The JavaScript client renders the world in Three.js. The Node server runs the rules and sends WebSocket updates. The editable tables under `data/` include spoilers. The maps and messages were transcribed from a user-supplied MajorBBS archive, with earlier reference tables from the published GALFAZ work. The game does not run legacy binaries. The optional historical importer `source-material/read-map.mjs` documents the table format and requires the specific original archive and its extracted files. They are unnecessary to play or modify this release.
+
+The four instrumental scores can be regenerated from `resort` with `node music/compose.js` and FFmpeg. Six robot voice clips can be rebuilt from `resort/alpha` with `node robot.js`, eSpeak NG and FFmpeg. They use fixed game lines. No player text is synthesized. The hosted edition can use separate studio audio files placed at `resort/music/{arrival,canopy,vesper}-eleven.mp3` and `resort/field/voices/*.mp3`. These optional recordings are excluded from the public package. Generate the raw spaceport film using `npm run trailer` from `resort/alpha`. The script uses the actual game, Chrome and FFmpeg. Supply a fresh output directory as an argument to record another take.
+
+## Source and license
+
+See [NOTICE.md](NOTICE.md) for credits, changes and third-party licenses, and [LICENSE](LICENSE) for the GNU Affero General Public License v3. Anyone who plays over a network can download the matching game source directly from the landing page. The host builds that archive at startup from the explicit file list in `resort/alpha/bundle.js`. Update the list when adding code. Restart the service after changes. Do not include passwords, invites, databases, private assets or local configuration in a source release.

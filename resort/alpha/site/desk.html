@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#071c25" />
+    <title>Fazuul · Host dashboard</title>
+    <link rel="icon" href="/sun.svg" />
+    <link rel="stylesheet" href="/arrival.css" />
+    <link rel="stylesheet" href="/desk.css" />
+    <script type="module" src="/desk.js"></script>
+  </head>
+  <body class="desk">
+    <header class="top">
+      <div class="brand"><img src="/sun.svg" alt="" />Fazuul<span class="edition">Host dashboard</span></div>
+      <span class="badge">Only on this Mac</span>
+    </header>
+    <main>
+      <section class="connect">
+        <div>
+          <div id="state">Checking the tunnel</div>
+          <h1 id="link">Looking for the spaceport…</h1>
+          <p id="tip"></p>
+        </div>
+        <div class="actions">
+          <button id="copy">Copy address</button><a id="open" target="_blank" rel="noreferrer">Open game ↗</a
+          ><button class="accent" id="invite">Create invite</button>
+        </div>
+      </section>
+      <p id="error" role="status"></p>
+      <section class="stats" aria-label="Activity">
+        <div><b id="online">—</b><span>Playing now</span></div>
+        <div><b id="recent">—</b><span>Pilots in 24 hours</span></div>
+        <div><b id="total">—</b><span>Registered pilots</span></div>
+        <div><b id="peak">—</b><span>Peak this run</span></div>
+        <div><b id="traffic">—</b><span>Live game traffic</span></div>
+      </section>
+      <div class="columns">
+        <div>
+          <section class="card">
+            <div class="heading">
+              <h2>Travelers</h2>
+              <div><button id="pause" disabled>Pause island</button></div>
+            </div>
+            <div id="crew"></div>
+          </section>
+          <section class="card">
+            <div class="heading"><h2>Invitations</h2></div>
+            <div id="passes"></div>
+          </section>
+        </div>
+        <aside>
+          <section class="card">
+            <h2>World & saves</h2>
+            <p id="uptime">Waiting for the server</p>
+            <p id="health"></p>
+            <div class="actions">
+              <button id="backup">Back up now</button><button id="reset">Reset island</button>
+            </div>
+            <details>
+              <summary>Backup history</summary>
+              <div id="saves"></div>
+            </details>
+            <p>
+              Daily saves begin when someone joins. The latest 14 daily copies stay on this Mac alongside
+              manual and pre-reset saves.
+            </p>
+          </section>
+          <section class="card">
+            <h2>Hosting a session</h2>
+            <ol>
+              <li>Create an invite for yourself, then one for each friend or a group.</li>
+              <li>
+                Keep this Mac awake and online. Your tunnel address can change when the connector restarts.
+              </li>
+              <li>Returning pilots can sign in at the new address. Unused codes still work there.</li>
+            </ol>
+            <a id="local" target="_blank" rel="noreferrer">Open locally ↗</a>
+          </section>
+        </aside>
+      </div>
+    </main>
+    <dialog id="panel" aria-labelledby="title">
+      <div class="head">
+        <div class="brand"><img src="/sun.svg" alt="" />Host</div>
+        <button type="button" class="control" aria-label="Close" id="close">×</button>
+      </div>
+      <h2 id="title"></h2>
+      <p id="message"></p>
+      <form id="form">
+        <div id="options">
+          <label
+            >How many pilots?<input
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="32"
+              id="seats"
+              value="1"
+              required
+          /></label>
+          <label
+            >Expires after<select id="days">
+              <option value="1">One day</option>
+              <option value="7" selected>One week</option>
+              <option value="14">Two weeks</option>
+              <option value="30">30 days</option>
+            </select></label
+          >
+        </div>
+        <label id="warning">Type RESET ISLAND to confirm<input id="confirm" autocomplete="off" /></label>
+        <p id="problem" role="alert"></p>
+        <button id="submit" class="go">Confirm</button>
+      </form>
+      <div id="result" hidden>
+        <label>Private link<input readonly id="privateLink" autocomplete="off" /></label>
+        <button id="copyLink" class="go">Copy invite link</button>
+        <label id="codeLabel">Or share this code<input readonly id="code" autocomplete="off" /></label>
+        <button id="copyCode" class="switch">Copy code</button>
+        <p id="feedback" aria-live="polite"></p>
+      </div>
+    </dialog>
+  </body>
+</html>
