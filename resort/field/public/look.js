@@ -1,5 +1,5 @@
-// Touch drags the scenery. A mouse steers the camera. Keep the two axes
-// independent and leave inventory rotation and the touch stick alone.
+// A left drag orbits the camera without changing the pilot's course.
+// Right drag and two-button walking turn the pilot toward the view.
 let clickToWalk = localStorage.meridianClickWalk === 'true'
 const inverted = {
   X: localStorage.meridianInvertX === 'true',
@@ -21,7 +21,7 @@ export function mouseOptions() {
     '<label><input type="checkbox" id="clickWalk"' +
     (clickToWalk ? ' checked' : '') +
     '>Click paths to walk</label>' +
-    '<p>Hold both buttons to walk and move the mouse to steer. Release either button to stop.</p></fieldset>'
+    '<p>Left-drag to look around while walking straight. Right-drag to turn your pilot. Hold both to walk and steer.</p></fieldset>'
   )
 }
 export function bindMouseOptions(panel) {
@@ -41,17 +41,38 @@ export function bindMouseOptions(panel) {
   }
 }
 
-export function lookControls({ canvas, tags, S, pick, select, toast, start, walk, turn }) {
+export function lookControls({ canvas, tags, S, pick, select, toast, start, turn }) {
   let drag,
+    returning = false,
     blockClick = false
+  const looking = () => !!(drag?.mouse && drag.changed && !drag.right)
+  function face(dx = 0) {
+    // Take over at the current view, including a partially returned orbit.
+    S.heading = S.yaw + dx
+    S.orbit = 0
+    returning = false
+    turn('face')
+  }
+  function follow(dt, moving) {
+    if (!S.orbit || looking() || (!moving && !returning)) return
+    // Once moving, ease back along the shorter arc. Keyboard movement
+    // continues to use the same heading throughout the return.
+    const delta = Math.atan2(Math.sin(S.orbit), Math.cos(S.orbit))
+    returning = Math.abs(delta) > 0.002
+    S.orbit = returning
+      ? delta - Math.sign(delta) * Math.min(Math.abs(delta) * (1 - Math.exp(-dt * 10)), dt * 5.8)
+      : 0
+  }
   // Pointer events only send down/up for the FIRST press and LAST release.
   // Listen for button-mask changes even when the mouse is held stationary.
   function buttons(e) {
     if (!drag?.mouse) return
+    drag.right = !!(e.buttons & 2)
     const forward = (e.buttons & 3) === 3
     if (forward && !drag.forward) {
-      walk()
       drag.changed = true
+      drag.chord = true
+      face()
       blockClick = true
     }
     drag.forward = forward
@@ -97,9 +118,20 @@ export function lookControls({ canvas, tags, S, pick, select, toast, start, walk
     if (!drag.changed && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 6) return
     drag.changed = true
     if (drag.mouse) blockClick = true
-    turn()
+    if (drag.x === e.clientX && drag.y === e.clientY) return
     const factor = e.pointerType === 'touch' ? -0.0068 : drag.mouse ? 0.004 : -0.004
-    S.yaw += (e.clientX - drag.x) * factor * (drag.mouse && inverted.X ? -1 : 1)
+    const dx = (e.clientX - drag.x) * factor * (drag.mouse && inverted.X ? -1 : 1)
+    if (looking()) {
+      returning = false
+      S.orbit += dx
+      turn('look')
+    } else if (drag.mouse) {
+      face(dx)
+    } else {
+      S.heading = S.yaw + dx
+      S.orbit = 0
+      turn('touch')
+    }
     const dy = (e.clientY - drag.y) * factor * 0.73 * (drag.mouse && inverted.Y ? -1 : 1)
     S.pitch = Math.min(0.73, Math.max(-0.251, S.pitch + dy))
     drag.x = e.clientX
@@ -124,10 +156,19 @@ export function lookControls({ canvas, tags, S, pick, select, toast, start, walk
     surface.addEventListener('pointerdown', press)
     surface.addEventListener('pointermove', move)
     surface.addEventListener('pointerup', release)
-    for (const event of ['lostpointercapture', 'pointercancel'])
-      surface.addEventListener(event, (e) => {
-        if (e.pointerId === drag?.id) reset()
-      })
+    surface.addEventListener('pointercancel', (e) => {
+      if (e.pointerId === drag?.id) reset()
+    })
+    surface.addEventListener('lostpointercapture', (e) => {
+      if (e.pointerId !== drag?.id) return
+      // Chromium can release capture after the FIRST mouse button comes
+      // up. The remaining button still owns this drag until its release.
+      if (drag.chord && (e.buttons === 1 || e.buttons === 2) && drag.grab.isConnected) {
+        drag.grab.setPointerCapture(e.pointerId)
+        if (drag.grab.hasPointerCapture(e.pointerId)) return
+      }
+      reset()
+    })
   }
   window.addEventListener('mousedown', buttons, true)
   window.addEventListener('mouseup', buttons, true)
@@ -156,6 +197,13 @@ export function lookControls({ canvas, tags, S, pick, select, toast, start, walk
   }
   return {
     reset,
+    follow,
+    get looking() {
+      return looking()
+    },
+    get facing() {
+      return !!(drag?.right && drag.changed)
+    },
     get forward() {
       return !!drag?.forward
     },

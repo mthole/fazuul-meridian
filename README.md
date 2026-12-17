@@ -16,7 +16,7 @@ npm run field
 
 Open [the spaceport](http://127.0.0.1:4210). This guest server binds to loopback and stores its world in `resort/field/meridian.sqlite`. It is for local play. Keep it private. The host below provides a separate world, accounts and access controls.
 
-Walk west through the circular gate. On a computer, hold both mouse buttons to walk and move the mouse to steer. Release either button to stop. You can also use WASD. Click objects, machines or travelers to interact, or press E for the nearby action. To walk by clicking a path, turn on **Help → Mouse look → Click paths to walk**. On a phone, use the left stick, drag to look or tap a path to walk. The compass works on both. Tap the player count for profile settings.
+Walk west through the circular gate. On a computer, hold **W** to walk. **Left-drag** to look around without changing course. Release while walking to ease the camera back. While standing, the view stays where you leave it. **Right-drag** to turn your pilot toward the view. Hold **both mouse buttons** to walk and steer. Release either to stop mouse walking. Click objects, machines or travelers to interact, or press E for the nearby action. To walk by clicking a path, turn on **Help → Mouse look → Click paths to walk**. On a phone, use the left stick, drag to look or tap a path to walk. The compass works on both. Tap the player count for profile settings.
 
 Follow the trail through the jungle or steer freely. Forks reconnect, and you can walk back the way you came. Repeated names and a blank map make it easy to get lost. Try remembering a patch of red trees, the sound of rain or the shape of the city wall.
 

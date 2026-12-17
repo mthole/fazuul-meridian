@@ -882,7 +882,7 @@ export function menus({
           para(
             touch
               ? 'Drag to look around. Push the stick to walk. Push it to the edge to run. Tap the camera beside the speaker to switch views.'
-              : 'Drag to look around. Walk with WASD or the arrow keys. Hold Shift to run. Turn with Q and R. Scroll to zoom.',
+              : 'Walk with WASD or the arrow keys. Hold Shift to run. Turn with Q and R. Scroll to zoom.',
           ) +
           para(
             touch

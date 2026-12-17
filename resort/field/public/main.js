@@ -60,7 +60,13 @@ const S = {
   pack: null,
   token: 0,
   pos: null,
-  yaw: 0,
+  // Ground movement and the pilot use heading. Only the camera and
+  // view-relative UI see the extra yaw from a left-button drag.
+  heading: 0,
+  orbit: 0,
+  get yaw() {
+    return this.heading + this.orbit
+  },
   pitch: 0.03,
   first: false,
   physicalJungle: island.plan.physicalJungle,
@@ -274,8 +280,10 @@ function steerToGate(p, dt) {
   if (!len) return
   if (!trip.freeLook) {
     const target = trip.center || (road.bend && len > 0.5) ? Math.atan2(dx, -dz) : c.angle
-    const turn = Math.atan2(Math.sin(target - S.yaw), Math.cos(target - S.yaw))
-    S.yaw += Math.sign(turn) * Math.min(Math.abs(turn) * (1 - Math.exp(-dt * 7)), dt * 3.35)
+    const turn = Math.atan2(Math.sin(target - S.heading), Math.cos(target - S.heading))
+    const delta = Math.sign(turn) * Math.min(Math.abs(turn) * (1 - Math.exp(-dt * 7)), dt * 3.35)
+    S.heading += delta
+    if (look.looking) S.orbit -= delta
   }
   const step = Math.min(1, (dt * speed) / len)
   return [dx * step, dz * step]
@@ -496,7 +504,8 @@ function deliver(m) {
       leaving = false
       if (changed && !m.via) {
         walking = null
-        S.yaw = m.angle
+        S.orbit = 0
+        S.heading = m.angle
         S.pitch = m.room === 1 ? -0.008 : 0.084
         keys.clear()
         if (dlg.open) dlg.close()
@@ -527,7 +536,8 @@ function deliver(m) {
       // Turn toward the new opening while the tunnel still covers the view.
       if (m.id === 351 && !entered && S.pos?.room === 351 && portalSide(S.room) !== portalSide(m)) {
         const door = side(portalSide(m), portalPlane(m.id))
-        S.yaw = S.pos.angle = Math.atan2(door.x - S.pos.x, S.pos.z - door.z)
+        S.orbit = 0
+        S.heading = S.pos.angle = Math.atan2(door.x - S.pos.x, S.pos.z - door.z)
         S.pitch = 0.084
       }
       landingSound(m, S.room, ride.active)
@@ -743,6 +753,7 @@ stick.onlostpointercapture = () => {
   joyX = joyY = 0
   $('#stick div').style.transform = ''
 }
+const pilotAngle = () => Math.atan2(Math.sin(S.heading), Math.cos(S.heading))
 const look = lookControls({
   canvas,
   tags: $('#tags'),
@@ -751,11 +762,12 @@ const look = lookControls({
   select: sceneClick,
   toast,
   start: () => promptVisible(false),
-  walk: () => {
-    walking = null
-  },
-  turn: () => {
-    if (walking) walking.freeLook = true
+  turn: (mode) => {
+    if (mode === 'face') {
+      walking = null
+      // Commit even a quick stationary drag between animation frames.
+      if (S.pos && !S.pack?.guide) S.pos.angle = pilotAngle()
+    } else if (mode === 'touch' && walking) walking.freeLook = true
     if (S.pack?.guide) S.freeLook = true
     S.faceDoor = false
   },
@@ -934,7 +946,7 @@ function hint() {
     if (!signal && S.pack.places === 1 && !S.pack.bag.length)
       signal = touch
         ? 'Drag to look · Tap a path to walk'
-        : 'Hold both mouse buttons or use WASD to walk · Drag to look'
+        : 'Left-drag to look · Right-drag to turn · Both to walk'
   } else if (r.id === 352) {
     a = { type: 'site' }
     desc = 'Set coordinates'
@@ -963,10 +975,11 @@ function followLift(dt) {
   if (S.freeLook || dlg.open || ride.active) return
   const out = guide === 'arrive' || (S.first && (guide === 'leave' || S.faceDoor))
   const yaw = out ? lookOut(p.room) : lookIn(p.room)
-  const turn = Math.atan2(Math.sin(yaw - S.yaw), Math.cos(yaw - S.yaw))
-  if (reduceLiftMotion.matches) S.yaw = yaw
+  S.orbit = 0
+  const turn = Math.atan2(Math.sin(yaw - S.heading), Math.cos(yaw - S.heading))
+  if (reduceLiftMotion.matches) S.heading = yaw
   else
-    S.yaw +=
+    S.heading +=
       Math.sign(turn) * Math.min(Math.abs(turn) * (1 - Math.exp(-dt * 7)), dt * (S.faceDoor ? 4.2 : 3.4))
   if (S.faceDoor && !guide && Math.abs(turn) < 0.015) S.faceDoor = false
   S.pitch += (0.11 - S.pitch) * (1 - Math.exp(-dt * 5))
@@ -1003,7 +1016,7 @@ function renderFrame(ms) {
     if (S.pack.guide || S.faceDoor) followLift(dt)
     if (!dlg.open && !leaving && !ride.active && !landing) {
       const down = (...k) => +k.some((t) => keys.has(t))
-      S.yaw += (down('r') - down('q')) * dt * 2.295
+      S.heading += (down('r') - down('q')) * dt * 2.295
       const x = joyX + down('d', 'arrowright') - down('a', 'arrowleft'),
         z = joyY + down('s', 'arrowdown') - (look.forward ? 1 : down('w', 'arrowup'))
       const hyp = Math.hypot(x, z)
@@ -1020,13 +1033,13 @@ function renderFrame(ms) {
         const step =
           (dt * (keys.has('shift') || Math.hypot(joyX, joyY) > 0.9 ? speed : pace)) / Math.max(1, hyp)
         delta = [
-          (Math.cos(S.yaw) * x - Math.sin(S.yaw) * z) * step,
-          (Math.cos(S.yaw) * z + Math.sin(S.yaw) * x) * step,
+          (Math.cos(S.heading) * x - Math.sin(S.heading) * z) * step,
+          (Math.cos(S.heading) * z + Math.sin(S.heading) * x) * step,
         ]
       } else if (walking) delta = steerToGate(p, dt)
       if (delta) {
         const [dx, dz] = delta
-        p.angle = Math.atan2(dx, -dz)
+        p.angle = look.facing ? pilotAngle() : Math.atan2(dx, -dz)
         const next =
           walking || S.straight
             ? constrain({ x: p.x + dx, z: p.z + dz }, S.room, p)
@@ -1035,7 +1048,7 @@ function renderFrame(ms) {
         // directly. Only the outdoor bend needs a change of reference.
         if (!S.straight && (!walking || walking.freeLook)) {
           const correction = trailTurn(S.room, p) - trailTurn(S.room, next)
-          S.yaw += correction
+          S.heading += correction
           if (!walking) p.angle += correction
         }
         if (walking && Math.hypot(next.x - p.x, next.z - p.z) < dt * 0.033) {
@@ -1047,7 +1060,8 @@ function renderFrame(ms) {
         } else if (walking) walking.stuck = 0
         p.x = next.x
         p.z = next.z
-      } else if (S.first && !S.pack.guide) p.angle = Math.atan2(Math.sin(S.yaw), Math.cos(S.yaw))
+      } else if (S.first && !S.pack.guide) p.angle = pilotAngle()
+      look.follow(dt, !!delta || down('q', 'r'))
       if (!S.pack.guide && ms - lastSent > 48) {
         const pose = [p.x, p.z, p.angle].join(',')
         if (pose !== lastPose) {

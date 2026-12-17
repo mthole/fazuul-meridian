@@ -30,7 +30,8 @@ try {
         `
     window.gateHit = () => pick(591,328,S.room,true)?.kind
     window.controls = () => ({
-      yaw:S.yaw,pitch:S.pitch,room:S.room?.id,x:S.pos?.x,z:S.pos?.z,forward:look.forward,auto:Boolean(walking),first:S.first
+      id:S.id,angle:S.pos?.angle,yaw:S.yaw,orbit:S.orbit,looking:look.looking,
+      pitch:S.pitch,room:S.room?.id,x:S.pos?.x,z:S.pos?.z,forward:look.forward,auto:Boolean(walking),first:S.first
     })`,
     })
   })
@@ -69,6 +70,8 @@ try {
     const after = await read()
     assert((after.yaw - before.yaw) * xsign > 0.23, 'Unexpected horizontal direction')
     assert((after.pitch - before.pitch) * ysign > 0.1, 'Unexpected vertical direction')
+    if (button === 'left') assert.equal(after.angle, before.angle, 'left drag turned a stationary pilot')
+    else assert(Math.cos(after.yaw - after.angle) > 0.9999, 'right drag did not face the view')
     await stop()
   }
   await load()
@@ -159,6 +162,144 @@ try {
   await mouse.click(591, 328)
   await stop()
   console.log('Click-to-walk off by default, opt-in remembered, Escape and live toggle passed.')
+
+  // Watch the authoritative pilot from an independent browser, including
+  // the point where it leaves our room and becomes a visible passer-by.
+  const observer = await browser.newPage({ viewport: { width: 820, height: 600 } })
+  const start = await read(),
+    seen = []
+  observer.on('websocket', (ws) =>
+    ws.on('framereceived', ({ payload }) => {
+      const m = JSON.parse(payload)
+      if (m.t !== 'frame') return
+      const pilot = [...m.visitors, ...m.passers].find((p) => p.id === start.id)
+      if (pilot) seen.push(pilot)
+    }),
+  )
+  await observer.goto(url)
+  await observer.waitForSelector('#cover', { state: 'hidden' })
+  assert(seen.length)
+  await page.screenshot({ path: join(tmpdir(), 'resort-fieldMouseStart.jpg'), quality: 90 })
+  await mouse.move(445, 335)
+  await page.keyboard.down('w')
+  await page.waitForFunction((x) => window.controls().x < x - 0.5, start.x)
+  await down('left')
+  await mouse.move(845, 335, { steps: 8 })
+  await page.waitForFunction(() => window.controls().room === 286)
+  const side = await read()
+  assert(
+    Math.abs(side.yaw - start.yaw - 1.6) < 0.03 && side.looking,
+    'left drag did not look across the trail',
+  )
+  assert(
+    Math.abs(side.angle - start.angle) < 0.001 && Math.abs(side.z - start.z) < 0.02,
+    'walking line changed',
+  )
+  await page.screenshot({ path: join(tmpdir(), 'resort-fieldMouseSide.jpg'), quality: 90 })
+  await up('left')
+  await page.waitForFunction(() => window.controls().orbit === 0)
+  await page.keyboard.up('w')
+  await stop()
+  const straight = await read()
+  assert(straight.x < side.x - 1 && Math.abs(straight.z - start.z) < 0.02)
+  assert(Math.abs(straight.yaw - start.yaw) < 0.001)
+  assert(
+    seen.some((p) => p.room === 286),
+    'observer missed the crossing',
+  )
+  assert(
+    seen.every((p) => Math.abs(p.angle - start.angle) < 0.001),
+    'a private camera turn was broadcast',
+  )
+  console.log('Walked west across a room boundary looking sideways. Both pilots saw the same straight line.')
+
+  await page.keyboard.press('v')
+  await mouse.move(415, 334)
+  await down('left')
+  await mouse.move(695, 334, { steps: 5 })
+  await up('left')
+  await stop()
+  const parked = await read()
+  assert(parked.first && Math.abs(parked.orbit - 1.12) < 0.03)
+  assert(Math.abs(parked.angle - start.angle) < 0.001)
+  assert(
+    seen.every((p) => Math.abs(p.angle - start.angle) < 0.001),
+    'first-person glance was broadcast',
+  )
+  await down('right')
+  await mouse.move(768, 334)
+  await up('right')
+  await stop()
+  const faced = await read()
+  assert(Math.abs(faced.yaw - parked.yaw - 0.292) < 0.03, 'lost the parked view')
+  assert(Math.abs(faced.angle - faced.yaw) < 0.001 && faced.orbit === 0)
+  assert(Math.abs(seen.at(-1).angle - faced.angle) < 0.001, 'observer missed stationary right drag')
+  await observer.close()
+  console.log(
+    'A first-person glance stayed private. A stationary right drag turned the pilot for both players.',
+  )
+
+  await mouse.move(500, 340)
+  await down('left')
+  await mouse.move(663, 340, { steps: 4 })
+  const glance = await read()
+  await down('right')
+  const linked = await read()
+  assert(linked.forward && Math.abs(linked.angle - glance.yaw) < 0.001 && linked.orbit === 0)
+  await moving()
+  await up('right')
+  await mouse.move(581, 340, { steps: 3 })
+  await up('left')
+  await stop()
+  const parkedAgain = await read()
+  assert(!parkedAgain.forward && Math.abs(parkedAgain.angle - linked.angle) < 0.001)
+  assert(Math.abs(parkedAgain.orbit + 0.328) < 0.03)
+  await page.click('#rose .E')
+  await page.waitForFunction(() => window.controls().auto)
+  await mouse.move(400, 312)
+  await down('left')
+  await mouse.move(530, 312, { steps: 3 })
+  const auto = await read()
+  await page.waitForTimeout(220)
+  assert(auto.auto && (await read()).auto, 'left drag cancelled a compass walk')
+  await up('left')
+  await down('right')
+  await mouse.move(600, 312, { steps: 3 })
+  await up('right')
+  await stop()
+  assert(Math.cos((await read()).angle - (await read()).yaw) > 0.9999)
+  console.log('Look, walk with both, look again, keep a compass walk and deliberately take over passed.')
+
+  // Start a clean run on the open tarmac. Holding W should adopt the
+  // new bearing immediately, and keep it when the right button comes up.
+  await page.evaluate(() => {
+    localStorage.removeItem('meridian')
+    sessionStorage.removeItem('meridian')
+  })
+  await load()
+  await mouse.move(445, 335)
+  const before = await read()
+  await page.keyboard.down('w')
+  await page.waitForFunction((x) => window.controls().x < x - 0.3, before.x)
+  await down('right')
+  await mouse.move(565, 335, { steps: 4 })
+  const drive = await read()
+  assert(Math.abs(drive.yaw - before.yaw - 0.48) < 0.03)
+  assert(Math.cos(drive.angle - drive.yaw) > 0.9999)
+  await up('right')
+  await page.waitForFunction((a) => {
+    const b = window.controls()
+    return Math.hypot(b.x - a.x, b.z - a.z) > 1.25
+  }, drive)
+  await page.keyboard.up('w')
+  await stop()
+  const end = await read()
+  const course = Math.atan2(end.x - drive.x, drive.z - end.z)
+  assert(
+    Math.cos(course - drive.yaw) > 0.9999 && Math.cos(end.angle - drive.yaw) > 0.9999,
+    'right drag did not steer W',
+  )
+  console.log('Right-drag changed the walking line and kept it after release.')
   assert.deepEqual(errors, [])
   console.log(
     'First/third person look, separate axes, persistence, blur and Escape passed on ' +
