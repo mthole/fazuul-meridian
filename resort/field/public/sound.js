@@ -196,10 +196,17 @@ export function environment(room, avatars, me, eye) {
   if (!own) return
   const listener = own.root.position
   for (const a of avatars.values()) {
-    const n = Math.floor(a.phase / Math.PI + 0.5)
-    const foot = a.step !== undefined && n !== a.step
-    a.step = n
-    if (!foot || a.run < 0.32 || a.p.afar) continue
+    if (a.rustle) {
+      const leaf = a.rustle
+      const d = Math.hypot(leaf.x - listener.x, leaf.z - listener.z)
+      if (d < 10) {
+        const pos = distance(leaf, listener, eye)
+        const gain = (a === own ? 0.43 : 0.72) * a.run * pos.gain * Math.min(1, (10 - d) / 4)
+        mix.play({ what: 'rustle', size: leaf.size }, { pan: pos.pan, gain })
+      }
+    }
+    if (!a.contact || a.p.afar) continue
+    const { foot, wet } = a.contact
     const pos = distance(a.root.position, listener, eye)
     const gain = (a === own ? 0.55 : 0.34) * pos.gain * a.run
     if (gain < 0.051) continue
@@ -207,12 +214,12 @@ export function environment(room, avatars, me, eye) {
     mix.play(
       {
         what: 'walk',
-        foot: n % 2,
+        foot,
         soft: zone === 'jungle' || zone === 'storm',
-        wet: zone === 'storm' || room.id === 251,
+        wet: wet || zone === 'storm' || room.id === 251,
         metal: ['lab', 'coils', 'spark'].includes(zone),
       },
-      { pan: a === own ? (n % 2 ? 0.12 : -0.12) : pos.pan, gain },
+      { pan: a === own ? (foot ? 0.12 : -0.12) : pos.pan, gain },
     )
   }
   const t = ctx.currentTime,

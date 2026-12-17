@@ -496,6 +496,29 @@ export function foley(ctx, bus) {
       case 'miss':
         miss(0.18)
         return
+      case 'rustle': {
+        // The broad frond scrapes the suit, then smaller leaflets flick
+        // back at slightly different times. Larger plants sound lower.
+        const f = clamp(1.25 / Math.max(0.3, m.size ?? 1.2), 0.72, 1.45)
+        const variation = ((next * 37) % 89) / 89
+        const spread = 0.56 + 0.41 * variation
+        air(0, 646 * f, 2180 * f, 0.51, 0.142, 0.042 + 0.064 * variation, 0.58)
+        air(0.012, 2384 * f, 849 * f, 0.53, 0.127, 0.138 * spread, 0.7)
+        for (let i = 0; i < 6; i++) {
+          const n = ((next * 47) % 101) / 101
+          air(
+            (0.046 + 0.108 * i + 0.098 * n) * spread,
+            (2340 + n * 3000) * f,
+            (1182 + n * 1196) * f,
+            0.097 + 0.117 * n,
+            (0.04 + 0.041 * n) * (1 - 0.094 * i),
+            0.003 + 0.018 * n,
+            0.71,
+          )
+        }
+        air(0.37 * spread, 1401 * f, 420 * f, 0.37, 0.038 + 0.039 * variation, 0.074, 0.53)
+        break
+      }
       case 'walk': {
         const { soft, wet, metal, foot } = m
         const f = foot ? 1.04 : 0.957

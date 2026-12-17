@@ -57,7 +57,11 @@ function check(samples, first) {
   assert(samples.some((m) => m.along > lead + 15))
 }
 await session(
-  (game, add) => [add('Hiker', 81, [], 0, 0), add('Rover', 141, [], 0, 0, 1)],
+  (game, add) => [
+    add('Hiker', 81, [], 0, 0),
+    add('Rover', 141, [], 0, 0, 1),
+    add('Rambling', 262, [], 0, 0, 2),
+  ],
   async ({ open }) => {
     const p = await open(0, 1040, 662)
     await observe(p)
@@ -67,13 +71,27 @@ await session(
     await p.mouse.down({ button: 'right' })
     await p.mouse.down({ button: 'left' })
     await p.waitForFunction(() => window.trail.at(-1).along > 10)
+    await p.waitForFunction(() => window.trail.at(-1).along > 11)
+    await p.waitForTimeout(350)
+    await p.mouse.up({ button: 'left' })
+    await p.mouse.up({ button: 'right' })
+    const straight = await p.evaluate(() => window.trail)
+    const start = straight[0],
+      verge = straight.at(-1)
+    assert(verge.along < 12 && verge.feet[2] < start.feet[2] - 11, 'walk reaches the outside of the bend')
+    assert(
+      straight.every(
+        (m) => Math.abs(m.feet[0] - start.feet[0]) < 0.08 && Math.abs(m.yaw - start.yaw) < 0.0001,
+      ),
+      'both buttons caused automatic steering',
+    )
     await p.snap('TrailBend')
+    await p.getByRole('button', { name: /Follow trail/ }).waitFor()
+    await p.keyboard.press('e')
     await p.waitForFunction(() => window.trail.at(-1).along > 33)
     await p.snap('TrailMid')
     await p.waitForFunction((t) => window.trail.at(-1).token > t, token, { timeout: 28000 })
-    await p.mouse.up({ button: 'left' })
-    await p.mouse.up({ button: 'right' })
-    await p.waitForTimeout(220)
+    await p.locator('#interact', { hasText: 'Stop walking' }).waitFor({ state: 'hidden' })
     const frames = await p.evaluate(() => window.trail)
     assert(frames.every((m) => m.room === 81))
     assert.equal(frames.at(-1).token, token + 1)
@@ -99,6 +117,45 @@ await session(
       await q.locator('#interact', { hasText: 'Stop walking' }).waitFor({ state: 'hidden' })
       check(await q.evaluate(() => window.trail), true)
     }
-    console.log('Continuous self-return, both mouse buttons, touch wrap both ways and private names passed.')
+    await q.close()
+    // A step backwards toward the south exit of the derelict used to
+    // slew both pilot and camera by nearly 140° in the first 23 metres.
+    const h = await open(2, 1040, 662)
+    await observe(h)
+    await h.keyboard.down('s')
+    await h.waitForFunction(() => window.trail.at(-1).along > 11)
+    await h.waitForTimeout(420)
+    await h.keyboard.up('s')
+    const held = await h.evaluate(() => window.trail)
+    const entry = held[0],
+      end = held.at(-1)
+    assert(
+      held.every((m) => Math.abs(m.yaw - entry.yaw) < 0.0001 && Math.abs(m.feet[0] - entry.feet[0]) < 0.08),
+    )
+    assert(end.along < 12 && end.feet[2] - entry.feet[2] > 11)
+    await h.keyboard.down('d')
+    await h.waitForFunction(() => window.trail.at(-1).along > 12)
+    await h.keyboard.up('d')
+    await h.click('#rose .S')
+    await h.waitForFunction(() => window.trail.at(-1).along > 19)
+    await h.keyboard.down('w')
+    await h.getByText('Stop walking', { exact: false }).first().waitFor({ state: 'hidden' })
+    await h.evaluate(() => {
+      window.trail = []
+    })
+    await h.waitForFunction(() => window.trail.length >= 12)
+    await h.keyboard.up('w')
+    const manual = await h.evaluate(() => window.trail)
+    assert(
+      manual.every((m) => Math.abs(m.yaw - manual[0].yaw) < 0.0001),
+      'taking control left camera assist active',
+    )
+    assert(
+      Math.hypot(manual.at(-1).feet[0] - manual[0].feet[0], manual.at(-1).feet[2] - manual[0].feet[2]) > 0.29,
+      'stuck after taking control',
+    )
+    console.log(
+      'Manual mouse and keyboard steering, taking over on a bend, continuous self-return, touch wrap and private names passed.',
+    )
   },
 )

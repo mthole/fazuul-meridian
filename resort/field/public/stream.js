@@ -59,5 +59,6 @@ export function landscapeCache(root, make) {
       tiles.set(key, node)
       if (jobs.length && jobs[0].spare > 0 && performance.now() - start > 1.2) break
     }
+    return tiles
   }
 }

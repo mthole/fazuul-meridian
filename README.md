@@ -18,6 +18,8 @@ Open [the spaceport](http://127.0.0.1:4210). This guest server binds to loopback
 
 Walk west through the circular gate. On a computer, hold both mouse buttons to walk and move the mouse to steer. Release either button to stop. You can also use WASD. Click objects, machines or travelers to interact, or press E for the nearby action. To walk by clicking a path, turn on **Help → Mouse look → Click paths to walk**. On a phone, use the left stick, drag to look or tap a path to walk. The compass works on both. Tap the player count for profile settings.
 
+In the jungle, steer around bends yourself or choose **Follow trail** or a compass direction to walk automatically. Move manually to take over. Boots leave short-lived prints in wet earth. Listen for the rustle of nearby pilots brushing past the fronds. The game respects reduced motion and the Effects volume setting.
+
 Audio starts on your first interaction. Tap the speaker to mute. Help (**H**) lets you adjust music and effects or pick one of seven scores. **By location** follows the current region. Jungle tracks alternate over time, so a change in music gives away nothing about your route. The browser remembers these settings.
 
 ## Host an invitation-only island
@@ -85,6 +87,7 @@ npm run check
 cd ../field
 npm run mouse
 npm run jungle
+npm run underfoot
 npm run lift
 npm run passage
 npm run audio

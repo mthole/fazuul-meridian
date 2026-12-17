@@ -9,6 +9,7 @@ import { butterflies } from './fauna.js'
 import { stationFor, obstructions, solidSite, passive, limits } from './fixtures.js'
 import { visibility } from './stream.js'
 import { wonders } from './wonders.js'
+import { footprints, stride } from './footing.js'
 import { forest } from './flora.js'
 import * as T from './three.js'
 import { group, add, pilot, ring, ion, destroy } from './forms.js'
@@ -31,7 +32,8 @@ const world = new T.Scene(),
 const sky = heavens(world)
 const topography = relief(world)
 const cityLife = meridian(world)
-const trees = forest(world),
+const tracks = footprints(world),
+  trees = forest(world),
   flutter = butterflies(world)
 const places = wonders(world)
 const stormTint = new T.Color(0x626783),
@@ -679,20 +681,21 @@ export function draw(t, dt, state) {
   const baseYaw = state.yaw + (pilotAt.turn || 0)
   const yaw = baseYaw + focusOffset(pilotAt, baseYaw, dt, state)
   const twist = curvePosition(roomData, pos)
+  const live = !ride.active && !document.hidden
   for (const [pid, a] of players) {
     const self = pid === id,
       p = self ? pilotAt : a.p,
       r = a.root.position
     const len = flat(p.x - r.x, p.z - r.z)
     const f = self || len > 3.2 ? 1 : 1 - Math.exp(-dt * 16)
-    r.x += (p.x - r.x) * f
-    r.z += (p.z - r.z) * f
+    const dx = (p.x - r.x) * f,
+      dz = (p.z - r.z) * f
+    r.x += dx
+    r.z += dz
     const targetHeight = roomData.center.level === 'surface' ? island.heightAt(p) : 0
     r.y += (targetHeight - r.y) * f
     a.root.visible = !self || !first
-    const stride = len > 3.2 ? 0 : Math.min(1, (len * f) / Math.max(0.0001, dt * 4.9))
-    a.run += (stride - a.run) * Math.min(1, dt * 14)
-    a.phase += dt * (7 + 4 * a.run)
+    stride(a, dx, dz, dt, live)
     theater.perform(a, pid, p.angle + (p.turn || 0), self, dt, yaw)
   }
   const sn = Math.sin(yaw),
@@ -772,7 +775,8 @@ export function draw(t, dt, state) {
   topography(t, roomData.center.level, x, z, lighting)
   cityLife(t, roomData.center.level, x, z)
   places(roomData.center.level, x, z)
-  trees(t, roomData.center.level, x, z)
+  tracks(t, roomData, players, blocks, pilotAt, live)
+  trees(t, roomData.center.level, x, z, live ? players : null, reduceMotion.matches)
   flutter(t, roomData, x, z)
   streets(t, x, z, eye.position.x, eye.position.z, sn, -cs)
   const origin = roomData.center

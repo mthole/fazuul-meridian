@@ -1,6 +1,6 @@
 import { lookControls } from './look.js'
 import { directManipulation } from './gestures.js'
-import { boundary } from './paths.js'
+import { boundary, lead } from './paths.js'
 import { track } from './chart.js'
 import {
   applyDistrict,
@@ -13,6 +13,8 @@ import {
   portalSide,
   portalPlane,
   constrain,
+  freeStep,
+  trailTurn,
   offset,
   speed,
   pace,
@@ -908,12 +910,17 @@ function hint() {
     if (r.id === walking.from && destination) {
       signal =
         wilderness(walking.from) || wilderness(walking.to)
-          ? 'Walking ' + cardinal[walking.d].label.toLowerCase()
+          ? walking.road.curve
+            ? 'Following trail'
+            : 'Walking ' + cardinal[walking.d].label.toLowerCase()
           : cardinal[walking.d].label + ' · ' + destination
     }
   } else if (n && n.r < 2.96) {
     if (n.type === 'take') desc = 'Take ' + catalog[n.k].name
-    if (n.type === 'go') desc = bearing(r, n.d)
+    if (n.type === 'go') {
+      const dir = cardinal[n.d]
+      desc = r.roads?.[n.d]?.curve && p.x * dir.x + p.z * dir.z > lead ? 'Follow trail' : bearing(r, n.d)
+    }
     if (n.type === 'site' && !r.device.cab) desc = r.site[0]
   } else if (r.id === 1) {
     a = { type: 'go', d: 'W' }
@@ -1014,7 +1021,16 @@ function renderFrame(ms) {
       if (delta) {
         const [dx, dz] = delta
         p.angle = Math.atan2(dx, -dz)
-        const next = constrain({ x: p.x + dx, z: p.z + dz }, S.room, p)
+        const next = walking
+          ? constrain({ x: p.x + dx, z: p.z + dz }, S.room, p)
+          : freeStep(S.room, p, dx, dz)
+        // Only a deliberately selected route follows the trail's tangent.
+        // Compensate the changing local frame for every manual control.
+        if (!walking || walking.freeLook) {
+          const correction = trailTurn(S.room, p) - trailTurn(S.room, next)
+          S.yaw += correction
+          if (!walking) p.angle += correction
+        }
         if (walking && Math.hypot(next.x - p.x, next.z - p.z) < dt * 0.033) {
           walking.stuck = (walking.stuck || 0) + dt
           if (walking.stuck > 1.3) {

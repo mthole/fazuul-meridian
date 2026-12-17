@@ -44,6 +44,7 @@ class Stand {
   c = []
   faces = []
   sway = []
+  sprigs = []
   vertex(x, y, z, color, level = 1, weight = 0) {
     this.p.push(x, y, z)
     const col = rgb(color)
@@ -135,6 +136,11 @@ class Stand {
     g.computeVertexNormals()
     g.computeBoundingSphere()
     const m = new T.Mesh(g, foliage)
+    if (this.sprigs.length) {
+      m.sprigs = this.sprigs
+      g.attributes.position.setUsage(T.DynamicDrawUsage)
+      g.boundingSphere.radius += 1
+    }
     m.receiveShadow = true
     return m
   }
@@ -407,6 +413,113 @@ function breaksInCanopy(x, z) {
   return false
 }
 const meters = 32
+// Only the low, flexible plants participate. The mesh stays batched, and
+// the small section being bent is restored exactly after the recoil.
+function sprig(s, first, x, y, z) {
+  let reach = 0
+  for (let i = first; i < s.p.length; i += 3) reach = Math.max(reach, Math.hypot(s.p[i] - x, s.p[i + 2] - z))
+  if (reach > 0.13) s.sprigs.push({ first, last: s.p.length, x, y, z, r: reach + 0.37 })
+}
+function verge(s, x, y, z, p, rng, thick = false) {
+  const a = rng() * tau,
+    size = thick ? 0.73 + rng() * 0.54 : 0.49 + rng() * 0.48
+  for (let i = 0; i < 8; i++) {
+    const h = size * (0.59 + rng() * 0.41)
+    s.leaf(
+      x,
+      y - 0.036,
+      z,
+      a + 2.4 * i,
+      h,
+      (thick ? 0.176 : 0.127) * h,
+      h * (0.38 + 0.51 * (i % 3)),
+      p[i % 2],
+      p[2 + (i % 2)],
+      0.21,
+      h * 0.13,
+    )
+  }
+}
+const tileKey = (a, b) => (a + 75) * 1024 + (b + 75) * 3
+function brushwood() {
+  const moving = new Set()
+  function touch(t, a, tiles, reduced) {
+    const { x, z } = a.root.position,
+      { dx, dz } = a
+    const travel = Math.hypot(dx, dz)
+    if (a.ghost || travel < 0.012 || a.run < 0.15) return
+    const ux = dx / travel,
+      uz = dz / travel
+    // Sweep the last step so even a fast pilot between two frames can
+    // brush a leaf. Include crowns rooted on the other side of a tile seam.
+    const radius = 2.6 + travel
+    for (let i = Math.floor((x - radius) / meters); i <= Math.floor((x + radius) / meters); i++)
+      for (let j = Math.floor((z - radius) / meters); j <= Math.floor((z + radius) / meters); j++) {
+        const mesh = tiles.get(tileKey(i, j) + 2)
+        if (!mesh?.sprigs) continue
+        for (const plant of mesh.sprigs) {
+          const rx = plant.x - x,
+            rz = plant.z - z,
+            reach = plant.r
+          if (plant.until > t || Math.abs(rx) > reach + travel || Math.abs(rz) > reach + travel) continue
+          const closest = clamp(rx * ux + rz * uz, -travel, 0)
+          if ((rx - ux * closest) ** 2 + (rz - uz * closest) ** 2 > reach * reach) continue
+          const across = rz * ux - rx * uz,
+            sign = Math.sign(across)
+          plant.until = t + 0.93
+          if (!(a.nextBrush > t)) {
+            a.rustle = { x: plant.x, z: plant.z, size: reach }
+            a.nextBrush = t + 0.32
+          }
+          if (reduced) continue
+          const position = mesh.geometry.attributes.position
+          const rest = position.array.slice(plant.first, plant.last)
+          const angle = sign * Math.min(1.26, Math.abs(across) * 1.62)
+          const c = Math.cos(angle),
+            s = Math.sin(angle)
+          moving.add({
+            plant,
+            position,
+            rest,
+            start: t,
+            u: c * ux - s * uz,
+            v: c * uz + s * ux,
+            strength: 0.54 + 0.32 * a.run,
+          })
+        }
+      }
+  }
+  return (t, tiles, players, x, z, reduced) => {
+    if (players)
+      for (const a of players.values()) {
+        const p = a.root.position
+        if ((p.x - x) ** 2 + (p.z - z) ** 2 < 17 * 17) touch(t, a, tiles, reduced)
+      }
+    for (const pulse of moving) {
+      const { plant, position, rest, start, u, v, strength } = pulse
+      const age = t - start,
+        out = position.array
+      if (reduced || !players || age > 0.91) {
+        out.set(rest, plant.first)
+        moving.delete(pulse)
+      } else {
+        const angle = strength * 1.78 * Math.exp(-5.6 * age) * Math.sin(12.7 * age)
+        const c = Math.cos(angle),
+          s = Math.sin(angle)
+        for (let k = 0; k < rest.length; k += 3) {
+          const h = rest[k + 1] - plant.y
+          const along = (rest[k] - plant.x) * u + (rest[k + 2] - plant.z) * v
+          const push = along * (c - 1) + h * s
+          out[plant.first + k] = rest[k] + push * u
+          out[plant.first + k + 1] = plant.y + h * c - along * s
+          out[plant.first + k + 2] = rest[k + 2] + push * v
+        }
+      }
+      position.needsUpdate = true
+    }
+  }
+}
+
 export function stand(a, b, kind) {
   const s = new Stand(),
     key = (a + 79) * 7139 + (b + 42) * 75299,
@@ -432,7 +545,15 @@ export function stand(a, b, kind) {
     const bend = island.sample(island.brush, x, z),
       space = (bend - 1.84) * 1.62
     if (floor) {
-      if (space < 0.94 || dist < 5.46 || way < 1.364 || civic < 7.9) continue
+      if (dist < 5.46 || civic < 7.9) continue
+      const edge = Math.min(bend, way),
+        first = s.p.length
+      if (edge > 0.66 && edge < 1.67 && rng() < 0.58) {
+        verge(s, x, y, z, p, rng)
+        sprig(s, first, x, y, z)
+        continue
+      }
+      if (space < 0.94 || way < 1.364) continue
       const v = rng(),
         r = (0.12 + rng() * 0.52) * ramp(1.4, 3.74, way)
       if (r < 0.01) continue
@@ -471,6 +592,7 @@ export function stand(a, b, kind) {
           s.pod(x, y + h * 0.931, z, v, v * 0.81, v * 0.84, p[4], 0xffefb0, 5, 0.038)
         }
       }
+      if (v >= 0.215) sprig(s, first, x, y, z)
       continue
     }
     if (way < 6.72 && dist > 8.47 && civic > 16 && !breaksInCanopy(x, z)) {
@@ -522,19 +644,43 @@ export function stand(a, b, kind) {
     fn(s, p, x, y, z, h, rng, rich)
     if (rich) s.cluster(x, y - 0.08, z, 2.96, p, rng() * tau, 7)
   }
+  // Let walkers read the outside of a tight bend before they get to it.
+  // Keep gaps at ordinary paths and clearings, including crossing trails.
+  if (floor) {
+    const rng = seeded(key + 72757)
+    for (let i = 0; i < 525; i++) {
+      const x = (a + rng()) * size,
+        z = (b + rng()) * size
+      const bend = island.sample(island.brush, x, z)
+      if (
+        bend < 1.92 ||
+        bend > 2.97 ||
+        island.sample(island.trail, x, z) < 2.36 ||
+        island.sample(island.nodes, x, z) < 7.35 ||
+        island.sample(island.civic, x, z) < 8.5
+      )
+        continue
+      const first = s.p.length,
+        y = island.ground(x, z)
+      if (y < sea + 0.26) continue
+      verge(s, x, y, z, palette[regionAt(x, z)], rng, true)
+      sprig(s, first, x, y, z)
+    }
+  }
   return s.finish()
 }
 // Trunks and crowns have the same silhouettes in both meshes. Only pods,
 // hanging foliage and small roots change with distance.
 export function forest(scene) {
   const root = group(scene),
-    load = landscapeCache(root, stand)
+    load = landscapeCache(root, stand),
+    bend = brushwood()
   const { canopy, detail, floor } = visibility
-  return (t, level, x, z) => {
+  return (t, level, x, z, players, reduced) => {
     root.visible = level === 'surface'
-    if (!root.visible) return
+    if (!root.visible) return bend(t, null, null)
     wind.value = t
-    load(x, z, (request) => {
+    const tiles = load(x, z, (request) => {
       const east = Math.floor(x / meters),
         south = Math.floor(z / meters)
       const count = Math.ceil((canopy + 60) / meters)
@@ -542,11 +688,12 @@ export function forest(scene) {
         for (let b = south - count; b <= south + count; b++) {
           const d = Math.hypot((a + 0.5) * meters - x, (b + 0.5) * meters - z)
           if (d > canopy + 60) continue
-          const tile = (a + 75) * 1024 + (b + 75) * 3
+          const tile = tileKey(a, b)
           request(tile, d, canopy, 0, detail + 5, [a, b, 0])
           request(tile + 1, d, detail, 42, 0, [a, b, 1])
           request(tile + 2, d, floor, 36, 0, [a, b, 2])
         }
     })
+    bend(t, tiles, players, x, z, reduced)
   }
 }

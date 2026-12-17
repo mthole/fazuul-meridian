@@ -1,6 +1,6 @@
 import { stationFor, solidSite, obstructions, limits } from './fixtures.js'
 import { floors, constrainLift } from './lift.js'
-import { lead, boundary, alongCurve } from './paths.js'
+import { lead, boundary, arcAt, alongCurve } from './paths.js'
 // Navigation and geometry shared with the server. The camera faces north at 0.
 export const cardinal = {
   N: { x: 0, z: -1, angle: 0, back: 'S', label: 'North' },
@@ -233,6 +233,59 @@ export function curvePosition(r, p) {
   if (t <= lead) return
   const side = c.x * p.z - c.z * p.x
   return { road, c, d, t, side }
+}
+// Saves measure progress down a trail and distance to its right. Manual
+// input instead describes a straight line in the plane of the ground.
+// Project the requested endpoint back onto this branch of the trail.
+// A local solve is important where two different branches overlap.
+export function freeStep(room, p, dx, dz) {
+  const ordinary = constrain({ x: p.x + dx, z: p.z + dz }, room, p)
+  const curve = curvePosition(room, p) || curvePosition(room, ordinary)
+  if (!curve) return ordinary
+  const { road, c } = curve
+  const start = c.x * p.x + c.z * p.z,
+    side = c.x * p.z - c.z * p.x
+  const forward = c.x * dx + c.z * dz,
+    right = c.x * dz - c.z * dx
+  const a = arcAt(road, start)
+  const cos = Math.cos(a.turn),
+    sin = Math.sin(a.turn)
+  const f = a.f + cos * forward - sin * (side + right),
+    r = a.r + sin * forward + cos * (side + right)
+  let t = start + forward,
+    offset = side + right
+  for (let i = 0; i < 7; i++) {
+    const b = arcAt(road, t)
+    const x = f - b.f,
+      z = r - b.r,
+      u = Math.cos(b.turn),
+      v = Math.sin(b.turn)
+    const error = x * u + z * v
+    offset = z * u - x * v
+    if (Math.abs(error) < 0.000005) break
+    t += error
+  }
+  // A glancing step can skim the verge. When walking directly into it,
+  // stop at the brush rather than sliding sideways all the way around.
+  const step = Math.hypot(dx, dz),
+    across = offset - side
+  if (Math.abs(offset) > road.width && Math.abs(across) > step * 0.32) {
+    const stop = Math.sign(offset) * road.width
+    t = start + (t - start) * Math.max(0, (stop - side) / across)
+    offset = stop
+  }
+  // The server meters steps in save coordinates. Do not spend extra
+  // movement budget on the short, inside edge of a turn.
+  const stretch = Math.hypot(t - start, offset - side)
+  if (stretch > step) {
+    t = start + ((t - start) * step) / stretch
+    offset = side + ((offset - side) * step) / stretch
+  }
+  return constrain({ x: c.x * t - c.z * offset, z: c.z * t + c.x * offset }, room, p)
+}
+export function trailTurn(room, p) {
+  const path = curvePosition(room, p)
+  return path ? arcAt(path.road, path.t).turn : 0
 }
 export function worldPoint(r, p) {
   const x = r?.center?.x ?? 0,

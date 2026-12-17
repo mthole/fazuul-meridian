@@ -1,7 +1,7 @@
 // A physical walking arc for an exit whose compass direction cannot be
 // represented by a straight line. Coordinates are metres forward and right
 // relative to the selected exit. Endpoint tangents match the compass line,
-// so a key can stay held through the bend and the arrival.
+// so a compass walk can follow the bend through the arrival.
 export const block = 26
 export const lead = 7.33
 const samples = new WeakMap()

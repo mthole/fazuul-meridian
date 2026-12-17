@@ -90,6 +90,7 @@ export const timing = {
   cheer: 1.5,
   wave: 1.69,
   walk: 0.36,
+  rustle: 0.56,
   bow: 1.68,
   shrug: 1.15,
   whistle: 1.39,

@@ -70,7 +70,9 @@ function landMaterial() {
     vec2 leaf=metre+sin(metre.yx*1.071+metre.xy*.79)*.56;
    float sun=texture2D(sand,leaf/43.).r+texture2D(sand,metre/19.).r;
    float canopy=.72+.34*smoothstep(1.18,1.42,sun);
-   diffuseColor.rgb*=vec3(.96,1.,1.026)*canopy*(.965+streaks*(.67+vStreet.z));
+   float tread=smoothstep(.14,.67,vStreet.z+.42*streaks);
+   vec3 duff=mix(vec3(.82,.91,.92),vec3(1.13,1.043,.956),tread);
+   diffuseColor.rgb*=duff*canopy*(.965+streaks*(.67+vStreet.z));
    }`,
       )
   }

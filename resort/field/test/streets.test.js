@@ -10,6 +10,8 @@ import {
   cardinal,
   side,
   constrain,
+  freeStep,
+  trailTurn,
   crossing,
   dist,
   worldPoint,
@@ -210,4 +212,52 @@ test('resuming on a retired ramp cannot cross a shortened trail by standing stil
   g.receive(next, { t: 'move', token: next.token, x: next.d.x + 0.5, z: 0.7, angle: 0 })
   assert.equal(next.d.room, 147)
   db.close()
+})
+
+test('manual steering projects a straight stride onto every forest bend', () => {
+  let bends = 0
+  for (const room of rooms)
+    for (const [d, road] of Object.entries(room.roads)) {
+      if (!road.curve) continue
+      bends++
+      const c = cardinal[d],
+        tag = room.id + d
+      for (let t = lead - 0.1; t < boundary(road); t += 1.8) {
+        for (const lateral of [-0.86, 0, 0.86]) {
+          const p = { x: c.x * t - c.z * lateral, z: c.z * t + c.x * lateral }
+          const w = worldPoint(room, p)
+          const angle = trailTurn(room, p)
+          for (const steer of [0, Math.PI * 0.5, Math.PI, Math.PI * 1.5, 0.32]) {
+            const input = c.angle + steer,
+              step = 0.39
+            const next = freeStep(room, p, Math.sin(input) * step, -Math.cos(input) * step)
+            const end = worldPoint(room, next)
+            const error = (end.x - w.x) * Math.cos(input + angle) + (end.z - w.z) * Math.sin(input + angle)
+            assert(Math.abs(error) < 0.013, tag + ' automatic turn ' + error)
+            assert(dist(next, p) <= step + 0.0001 && dist(end, w) > 0.27, tag + ' speed')
+            assert(dist(constrain({ ...next }, room, p), next) < 0.0001, tag + ' server correction')
+          }
+        }
+      }
+    }
+  assert.equal(bends, 327)
+})
+
+test('derelict south and west paths stop at the verge until the pilot turns', () => {
+  const r = rooms[262]
+  for (const d of ['S', 'W']) {
+    const c = cardinal[d]
+    let p = side(d, 0)
+    for (const step of [0.11, 0.47, 0.93]) {
+      for (let i = 0; i < 125; i++) {
+        const angle = c.angle - trailTurn(r, p)
+        p = freeStep(r, p, Math.sin(angle) * step, -Math.cos(angle) * step)
+        const w = worldPoint(r, p)
+        assert(Math.abs((w.x - r.center.x) * c.z - (w.z - r.center.z) * c.x) < 0.03, 'lateral drift')
+      }
+      const at = worldPoint(r, p)
+      assert(at.along > 11 && at.along < 12)
+      assert(dist(at, worldPoint(r, freeStep(r, p, -c.x * 0.33, -c.z * 0.33))) > 0.28)
+    }
+  }
 })

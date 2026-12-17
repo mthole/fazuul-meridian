@@ -18,6 +18,7 @@
     "scenes": "node test/scenes.js",
     "transfer": "node test/transfer.js",
     "jungle": "node test/jungle.js",
+    "underfoot": "node test/underfoot.js",
     "walk": "node test/walk.js",
     "coop": "node test/coop.js",
     "interface": "node test/interface.js",
