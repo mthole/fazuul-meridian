@@ -9,7 +9,7 @@ import { spots, syllables, field, sweep, letterAt } from './arcade.js'
 import { exhibits } from './fixtures.js'
 import { walkingRoute } from './routes.js'
 import { toggleChart, surveyPlot } from './chart.js'
-import { wilderness, bearing, colors, idText, dockWalls } from './layout.js'
+import { wilderness, bearing, colors, dockWalls } from './layout.js'
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,
@@ -230,7 +230,6 @@ export function menus({
         btn(command.startsWith(':') ? 'action' : stay ? 'repeat' : 'cmd', title, command),
       ),
     )
-  const pretty = (r) => (wilderness(r.id) ? r.title : idText(r.id) + ' · ' + r.title)
   const details = (room, open = false, omit) =>
     room.observations
       .filter((o) => o.text !== omit)
@@ -357,7 +356,7 @@ export function menus({
         radioTimer = setInterval(() => register.clock(panel), 1000)
         break
       case 'room': {
-        sub = wilderness(room.id) ? 'Under the canopy' : 'Station ' + idText(room.id) + ' · ' + room.region
+        sub = wilderness(room.id) ? 'Under the canopy' : room.region
         h = room.title
         body = para(room.text)
         if (room.id === 1)
@@ -642,11 +641,7 @@ export function menus({
             311: 'Spark chamber II',
             312: 'Spark chamber III',
           }[room.id] ?? room.site[0]
-        sub = wilderness(room.id)
-          ? room.title
-          : idText(room.id) +
-            ' · ' +
-            (room.title.toLowerCase() === h.toLowerCase() ? room.region : room.title)
+        sub = room.title.toLowerCase() === h.toLowerCase() ? room.region : room.title
         const record = room.device.record && room.site[1] !== 'statue'
         const discovered =
           room.device.record &&
@@ -735,7 +730,7 @@ export function menus({
                   ...seen
                     .slice(-12)
                     .reverse()
-                    .map((r) => btn('cmd', pretty(r), 'teleport ' + r.id)),
+                    .map((r) => btn('cmd', r.title, 'teleport ' + r.id)),
                 )
           }
           break
@@ -933,16 +928,30 @@ export function menus({
           S.target != null ? btn('clear', 'Clear route') : '',
           room.id !== 1 ? btn('recall', 'Emergency return') : '',
         )
+        const visited = pack.seen.filter((r) => !wilderness(r.id))
+        const districts = new Map()
+        for (const r of visited.sort((a, b) => a.title.localeCompare(b.title))) {
+          if (!districts.has(r.region)) districts.set(r.region, [])
+          districts.get(r.region).push(btn('route', r.title, r.id, r.id === room.id ? 'primary' : ''))
+        }
+        const regions = [...districts.keys()].sort(
+          (a, b) => Number(b === room.region) - Number(a === room.region) || a.localeCompare(b),
+        )
         body +=
-          title('Charted stations') +
-          (pack.seen.filter((r) => !wilderness(r.id)).length > 6
-            ? formInput('Name or number', 'Find', 'filter')
-            : '') +
-          '<div class="grid" id="visited">' +
-          pack.seen
-            .filter((r) => !wilderness(r.id))
-            .sort((a, b) => a.id - b.id)
-            .map((r) => btn('route', pretty(r), r.id, r.id === room.id ? 'primary' : ''))
+          title('Charted places') +
+          (visited.length > 6 ? formInput('Place or district', 'Find', 'filter') : '') +
+          '<div id="visited">' +
+          regions
+            .map(
+              (region) =>
+                '<section aria-label="' +
+                esc(region) +
+                '">' +
+                (regions.length > 1 ? lab(region) : '') +
+                '<div class="grid">' +
+                districts.get(region).join('') +
+                '</div></section>',
+            )
             .join('') +
           '</div>'
         break
@@ -953,7 +962,7 @@ export function menus({
           route = path?.dirs
         if (!destination) return open('map')
         h = destination.title
-        sub = 'Route · ' + idText(destination.id)
+        sub = 'Route · ' + destination.region
         body = route?.length
           ? card(
               lab(
@@ -1005,6 +1014,12 @@ export function menus({
             btn('tips', 'Get a hint'),
             btn('history', 'History and commands'),
           ) +
+          (S.physicalJungle
+            ? ''
+            : '<fieldset class="mouse-options crossings"><legend>Jungle crossings</legend>' +
+              '<div><label><input type="radio" name="crossing" value="manual" id="manualCrossing"><span>Manual</span></label>' +
+              '<label><input type="radio" name="crossing" value="straight" id="straightCrossing"><span>Straight</span></label></div>' +
+              '<p id="crossingHelp" aria-live="polite"></p></fieldset>') +
           '<div class="mix">' +
           levelControl('volume', 'Music') +
           levelControl('effects', 'Effects') +
@@ -1020,18 +1035,12 @@ export function menus({
           ($('#audio').getAttribute('aria-pressed') === 'false'
             ? para('Sound is off. Close Help and tap the speaker to hear the game.')
             : '') +
-          (S.physicalJungle
-            ? ''
-            : '<fieldset class="mouse-options crossings"><legend>Jungle crossings</legend>' +
-              '<div><label><input type="radio" name="crossing" value="manual" id="manualCrossing"><span>Manual</span></label>' +
-              '<label><input type="radio" name="crossing" value="straight" id="straightCrossing"><span>Straight</span></label></div>' +
-              '<p id="crossingHelp" aria-live="polite"></p></fieldset>') +
           (!touch || matchMedia('(any-pointer: fine)').matches ? mouseOptions() : '') +
           '<details open><summary>Move and explore</summary>' +
           para(
             touch
               ? 'Drag to look around. Push the stick to walk. Push it to the edge to run. Tap the camera beside the speaker to switch views.'
-              : 'Walk with WASD or the arrow keys. Hold Shift to run. Turn left with Q and right with E. Scroll to zoom.',
+              : 'W walks forward, S steps back and A/D sidestep. Arrow keys also work. Shift runs. Q turns left, E turns right. Scroll to zoom.',
           ) +
           para(
             touch
@@ -1217,12 +1226,16 @@ export function menus({
       '</div>'
     )
   }
+  function noteHeading(n) {
+    const place = S.pack.seen.find((r) => r.id === n.room)?.title
+    return place && place !== n.title && !wilderness(n.room) ? n.title + ' · ' + place : n.title
+  }
   function noteList(arr) {
     return arr
       .map(
         (n) =>
           '<section class="card inscribed">' +
-          lab(n.title + (wilderness(n.room) ? '' : ' · ' + idText(n.room))) +
+          lab(noteHeading(n)) +
           para(n.text) +
           replayButton(n) +
           '</section>',
@@ -1241,11 +1254,11 @@ export function menus({
   }
   function mapView() {
     const room = S.room
-    if (wilderness(room.id)) return card(surveyPlot(S))
+    if (wilderness(room.id)) return card(surveyPlot(S, esc))
     return (
       card(
-        lab(pretty(room)) +
-          surveyPlot(S, fullDeck, S.target == null ? null : steps(S.target)) +
+        lab(room.region + ' · ' + room.title) +
+          surveyPlot(S, esc, fullDeck, S.target == null ? null : steps(S.target)) +
           row(
             btn('scale', fullDeck ? 'Zoom in' : 'Whole deck'),
             btn('chart', $('#streetmap').hidden ? 'Show streets on compass' : 'Compass only'),
@@ -1374,8 +1387,18 @@ export function menus({
     open(op, a)
   }
   function filter(text) {
-    for (const b of panel.querySelectorAll('#visited button,#notes .card'))
-      b.hidden = !b.textContent.toLowerCase().includes(text.toLowerCase())
+    const query = text.trim().toLowerCase()
+    for (const group of panel.querySelectorAll('#visited section')) {
+      const district = group.getAttribute('aria-label')
+      for (const b of group.querySelectorAll('button')) {
+        // Pilots who learned a code on the Ceeveese can still look it up.
+        const code = /^\d{1,3}$/.test(query) && Number(b.dataset.arg) === Number(query)
+        b.hidden = !code && !(b.textContent + ' ' + district).toLowerCase().includes(query)
+      }
+      group.hidden = !group.querySelector('button:not([hidden])')
+    }
+    for (const card of panel.querySelectorAll('#notes .card'))
+      card.hidden = !card.textContent.toLowerCase().includes(query)
   }
   panel.oninput = (e) => {
     if (e.target.form?.dataset.form === 'note')

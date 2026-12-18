@@ -210,7 +210,7 @@ export function landingArt(parent, room, reduced) {
       q.visible = slide > 0.82 && (!motion || (Math.floor(t * 5) + (docked ? 4 - i : i)) % 4 !== 0)
     }
     const warm = here && (c.phase === 'calling' || c.phase === 'closing')
-    let label = floorName[id] + '   ' + id
+    let label = floorName[id] + ' deck'
     if (approaching)
       label =
         c.phase === 'calling'

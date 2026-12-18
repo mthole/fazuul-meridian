@@ -223,17 +223,10 @@ header nav {
   display: block;
 }
 #place small {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-#number {
-  color: var(--dim);
-  letter-spacing: 0.02em;
-}
-#number::before {
-  content: '/ ';
-  opacity: 0.5;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 #place b {
   display: block;
@@ -893,6 +886,9 @@ p {
   gap: 7px;
   align-items: center;
   margin: 7px 0;
+}
+#visited section + section {
+  margin-top: 18px;
 }
 .grid {
   display: grid;

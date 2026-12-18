@@ -401,20 +401,29 @@ export function pilot(p, tint = 0, zleen = false) {
     radio: null,
   }
 }
-export function pose(r, time, walk = 0, phase = 0) {
+export function pose(r, time, walk = 0, phase = 0, stepAngle = 0) {
   const { legs, arms, head, body, knees, elbows } = r
+  const forward = Math.cos(stepAngle),
+    across = Math.sin(stepAngle)
   body.position.set(0, 1.02 + Math.sin(time * 2.85) * 0.013 + Math.abs(Math.sin(phase)) * 0.04 * walk, 0)
-  body.rotation.set(-walk * 0.069, Math.sin(phase) * 0.097 * walk, Math.cos(phase) * 0.035 * walk)
+  body.rotation.set(
+    -walk * forward * 0.069,
+    Math.sin(phase) * 0.097 * walk,
+    (Math.cos(phase) * 0.035 - across * 0.075) * walk,
+  )
   body.scale.setScalar(1)
   head.rotation.set(0, Math.sin(time * 1.63) * 0.076 * (1 - walk), 0)
   for (let i = 0; i < legs.length; i++) {
     const stride = phase + PI * i,
       swing = Math.sin(stride) * walk,
       lift = Math.max(0, Math.cos(stride)) * walk
-    legs[i].rotation.set(0.57 * swing + 0.39 * lift, 0, 0)
+    // Open and close the stance on a sidestep so the boots never cross.
+    const side = i ? 1 : -1
+    const spread = side * Math.max(0, side * across * swing)
+    legs[i].rotation.set(0.57 * swing * forward + 0.39 * lift, 0, 0.36 * spread)
     legs[i].position.y = 0.92
     knees[i].rotation.x = -0.81 * lift
-    arms[i].rotation.set(-0.57 * swing - 0.08 - 0.22 * walk, 0, (i ? 1 : -1) * 0.105)
+    arms[i].rotation.set(-0.57 * swing * forward - 0.08 - 0.22 * walk, 0, side * 0.105 + 0.16 * spread)
     elbows[i].rotation.set(0.18 + 0.61 * walk, 0, 0)
   }
 }

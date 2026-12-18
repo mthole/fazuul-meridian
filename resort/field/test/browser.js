@@ -53,9 +53,8 @@ try {
     const act = (sel) => (mobile ? p.tap(sel) : p.click(sel))
     const at = async (id) => {
       assert.ok(await waitForState(id), 'Player reached the expected place')
-      await p
-        .locator('#number', { hasText: id >= 4 && id <= 284 ? '—' : String(id).padStart(3, '0') })
-        .waitFor()
+      await p.locator('#title', { hasText: state.room.title }).waitFor()
+      assert.equal(await p.textContent('#district'), state.room.region)
     }
     async function waitForState(id) {
       for (let i = 0; i < 360; i++) {
@@ -292,7 +291,7 @@ try {
   await b.p.press('.log + form input', 'Enter')
   await b.p
     .locator('#panel h2')
-    .getByText(/Short Corridor/)
+    .getByText(/Hexagonal Slot Corridor/)
     .waitFor()
   await b.act('#close')
   await b.act('#rose .N')

@@ -59,7 +59,10 @@ export function liftPanel(g, id) {
   const c = cabView(g, id)
   const options = floors
     .filter((n) => n !== id)
-    .map((n) => [floorName[n] + ' · ' + n, 'lift ' + floorName[n].toLowerCase()])
+    .map((n) => [
+      (n < id ? 'Up to ' : 'Down to ') + floorName[n] + ' deck',
+      'lift ' + floorName[n].toLowerCase(),
+    ])
   if (!c)
     return [
       'Choose a deck to call the lift. You’ll walk aboard when the doors open. Move to take control.',

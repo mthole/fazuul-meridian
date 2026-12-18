@@ -404,15 +404,23 @@
   box-shadow: 0 0 12px #f8ad49;
 }
 .lift {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 #panel .lift button {
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 3px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 14px;
+  text-align: left;
+}
+#panel .lift span {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
 }
 #panel .lift b {
-  font: 18px Term;
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--amber);
 }
 #panel .lift .here {
@@ -423,7 +431,8 @@
   border-color: var(--amber);
 }
 .lift em {
-  min-height: 13px;
+  white-space: nowrap;
+  font-size: 13px;
 }
 #panel .wheel {
   position: relative;

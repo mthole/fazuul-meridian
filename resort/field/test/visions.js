@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import assert from 'node:assert/strict'
 import { Game } from '../engine.js'
-import { scenes } from '../catalog.js'
+import { rooms, scenes } from '../catalog.js'
 
 const file = join(mkdtempSync(join(tmpdir(), 'meridian-test-')), 'visions.sqlite')
 const db = new DatabaseSync(file)
@@ -55,7 +55,7 @@ try {
   assert(await player.locator('#pack').isHidden())
   async function walk(dir, id) {
     await player.tap('#rose .' + dir)
-    await player.locator('#number', { hasText: String(id) }).waitFor()
+    await player.locator('#title', { hasText: rooms[id].title }).waitFor()
     await player.locator('#interact', { hasText: 'Stop walking' }).waitFor({ state: 'hidden' })
   }
   async function take(name) {

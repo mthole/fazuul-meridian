@@ -234,6 +234,16 @@ try {
   assert(Math.abs(faced.yaw - parked.yaw - 0.292) < 0.03, 'lost the parked view')
   assert(Math.abs(faced.angle - faced.yaw) < 0.001 && faced.orbit === 0)
   assert(Math.abs(seen.at(-1).angle - faced.angle) < 0.001, 'observer missed stationary right drag')
+  await page.keyboard.down('a')
+  await page.waitForFunction((a) => {
+    const b = window.controls()
+    return Math.hypot(b.x - a.x, b.z - a.z) > 0.6
+  }, faced)
+  await page.keyboard.up('a')
+  await stop()
+  const remote = seen.at(-1)
+  assert(Math.cos(remote.angle - faced.angle) > 0.9999, 'the other player saw a turn during a strafe')
+  assert(Math.hypot(remote.x - faced.x, remote.z - faced.z) > 0.25, 'the other player missed the step')
   await observer.close()
   console.log(
     'A first-person glance stayed private. A stationary right drag turned the pilot for both players.',
@@ -343,6 +353,66 @@ try {
   console.log(
     'Q, E, R, uppercase E turn direction, stationary facing, F and Space prompt, no action during typing passed.',
   )
+  // Start with a fresh camera, then cross the seam between an idle
+  // glance, a new walk, a strafe and a mouse takeover of a held turn.
+  await page.evaluate(() => {
+    localStorage.removeItem('meridian')
+    sessionStorage.removeItem('meridian')
+  })
+  await load()
+  const walkFrom = async (a) => {
+    await page.waitForFunction((a) => {
+      const b = window.controls()
+      return Math.hypot(b.x - a.x, b.z - a.z) > 0.65
+    }, a)
+    const b = await read()
+    return Math.atan2(b.x - a.x, a.z - b.z)
+  }
+  await mouse.move(430, 336)
+  await down('left')
+  await mouse.move(946, 336, { steps: 5 })
+  await up('left')
+  const view = await read()
+  assert(view.orbit > Math.PI / 2)
+  await page.keyboard.down('w')
+  assert(Math.cos((await walkFrom(view)) - view.yaw) > 0.999, 'walk ignored the parked camera')
+  await page.keyboard.up('w')
+  await stop()
+  const front = await read()
+  await page.keyboard.down('d')
+  assert(Math.sin((await walkFrom(front)) - front.yaw) > 0.999, 'D did not sidestep')
+  assert(Math.cos((await read()).angle - front.yaw) > 0.999, 'D turned the suit')
+  await down('right')
+  await mouse.move(968, 351)
+  const held = await read()
+  await up('right')
+  assert(Math.sin((await walkFrom(held)) - held.yaw) > 0.999, 'strafe changed direction on release')
+  await page.keyboard.up('d')
+  await stop()
+  const back = await read()
+  assert(Math.cos(back.angle - held.yaw) > 0.999, 'release turned the suit')
+  await page.keyboard.down('s')
+  assert(Math.cos((await walkFrom(back)) - back.yaw) < -0.999, 'S did not step back')
+  await page.keyboard.up('s')
+  await stop()
+  assert(Math.cos((await read()).angle - back.yaw) > 0.999, 'S turned the suit')
+  await page.keyboard.down('q')
+  await page.waitForFunction((a) => Math.sin(window.controls().angle - a) < -0.1, back.angle)
+  await down('right')
+  await mouse.move(1016, 351)
+  const taken = await read()
+  await up('right')
+  await page.keyboard.down('q') // OS repeat, no intervening keyup
+  await page.waitForTimeout(220)
+  await page.keyboard.up('q')
+  assert(Math.cos((await read()).yaw - taken.yaw) > 0.99999, 'old turn resumed after right drag')
+  await page.click('#rose .W')
+  await page.waitForFunction(() => window.controls().auto)
+  await page.keyboard.down('e')
+  await page.waitForFunction(() => !window.controls().auto)
+  await page.keyboard.up('e')
+  await stop()
+  console.log('Parked view, strafe, backstep, held turn takeover and compass cancellation passed.')
   assert.deepEqual(errors, [])
   console.log(
     'First/third person look, separate axes, persistence, blur and Escape passed on ' +

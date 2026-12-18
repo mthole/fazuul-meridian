@@ -1,6 +1,6 @@
 // These panels issue the same intentions as keyboard players. Only the server
 // knows the sequence, correct ingredients, timers, outcomes and winning address.
-import { liftButtons } from './lift.js'
+import { floorName, floors, liftButtons } from './lift.js'
 const tones = {
   red: ['#fa7c65', 'M4 5h16v14H4Z'],
   purple: ['#bf96ff', 'M12 3 21 12 12 21 3 12Z'],
@@ -199,28 +199,26 @@ export function instrument(room, pack, { esc, btn, row, commands }) {
     case 335:
     case 340: {
       const action = liftButtons(id, d.cab, pack)
-      const decks = [
-        [293, 'City', 'city'],
-        [335, 'Lower', 'lower'],
-        [340, 'Coil', 'coil'],
-      ]
-      const keys = decks
-        .map(([at, name, floor]) => {
+      const keys = floors
+        .map((at) => {
           const here = at === id,
             dest = d.cab?.to === at
+          const name = floorName[at]
+          const stop = here ? room.title : pack.seen.find((r) => r.id === at)?.title
+          const direction = at < id ? '↑ Up' : '↓ Down'
           return (
             '<button type="button" class="' +
             (here ? 'here' : dest ? 'dest' : '') +
             '" data-op="cmd" data-arg="lift ' +
-            floor +
+            name.toLowerCase() +
             '" ' +
             (here || d.cab ? 'disabled' : '') +
-            '><b>' +
-            at +
-            '</b><span>' +
+            '><span><b>' +
             name +
+            ' deck</b>' +
+            (stop ? esc(stop) : '') +
             '</span><em>' +
-            (here ? 'Here' : dest ? 'To' : '') +
+            (here ? 'Here' : dest ? 'Bound ' + (at < id ? 'up' : 'down') : direction) +
             '</em></button>'
           )
         })

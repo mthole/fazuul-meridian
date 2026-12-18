@@ -1,6 +1,7 @@
 // Record the actual post-render positions in two isolated browser contexts.
 // Instrument only the test response, keeping the live page free of debug state.
 import { chromium } from 'playwright'
+import { rooms } from '../catalog.js'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { tmpdir } from 'node:os'
@@ -64,7 +65,7 @@ try {
     await p.fill('#command', t)
     await p.press('#command', 'Enter')
   }
-  const at = (p, id) => p.locator('#number', { hasText: String(id).padStart(3, '0') }).waitFor()
+  const at = (p, id) => p.locator('#title', { hasText: rooms[id].title }).waitFor()
   const photo = async (p, tag) =>
     p.screenshot({ path: join(tmpdir(), 'resort-field' + tag + '.jpg'), quality: 91 })
   await send(b, 'w')

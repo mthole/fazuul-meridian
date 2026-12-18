@@ -311,7 +311,6 @@ export const bearing = (room, dir) =>
   wilderness(room.id) || wilderness(room.exits[dir].id)
     ? cardinal[dir].label
     : cardinal[dir].label + ' · ' + room.exits[dir].title
-export const idText = (id) => String(id).padStart(3, '0')
 export function side(d, n = 8.95) {
   const { x, z } = cardinal[d]
   return { x: x * n, z: z * n }

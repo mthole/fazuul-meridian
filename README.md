@@ -22,7 +22,9 @@ Your standby pass folds into a paper plane. Follow it to a loose part, or tap th
 
 Tap **×** to put the pass away. Returning pilots can opt in from **Help → Follow my ticket**. If you have a stamp, use **Standby pass** in Help or the stamp in the notebook. A destination you mark on the map takes priority. The plane stays inside the city gates.
 
-Walk west through the circular gate. On a computer, hold **W** to walk. **Left-drag** to look around without changing course. Release while walking to ease the camera back. While standing, the view stays where you leave it. **Right-drag** to turn your pilot toward the view. Hold **both mouse buttons** to walk and steer. Release either to stop mouse walking. Turn left with **Q** and right with **E** or **R**. Click objects, machines or travelers to interact. Press **F** or **Space** for the nearby action. To walk by clicking a path, turn on **Help → Mouse look → Click paths to walk**. On a phone, use the left stick, drag to look or tap a path to walk. The compass works on both. Tap the player count for profile settings.
+Walk west through the circular gate. On a computer, hold **W** to walk. **Left-drag** to look around without changing course. Release while walking to ease the camera back. When stopped, release the left button and press **W** to walk the way you’re looking. **A/D** sidestep and **S** backs up. **Right-drag** to turn your pilot toward the view. Hold **both mouse buttons** to walk and steer. Release either to stop mouse walking. Turn left with **Q** and right with **E** or **R**. Click objects, machines or travelers to interact. Press **F** or **Space** for the nearby action. To walk by clicking a path, turn on **Help → Mouse look → Click paths to walk**. On a phone, use the left stick, drag to look or tap a path to walk. The compass works on both. Tap the player count for profile settings.
+
+Tap the compass center or press **M**. Choose a visited place on the map or search by name or district. If you know a station code, the search also recognizes it for a place you’ve visited.
 
 Follow the trail through the jungle or steer freely. Forks reconnect, and you can walk back the way you came. Repeated names and a blank map make it easy to get lost. Try remembering a patch of red trees, the sound of rain or the shape of the city wall.
 
@@ -32,7 +34,7 @@ Audio starts on your first interaction. Tap the speaker to mute. In **Help** (**
 
 Visions stay open until you dismiss them. Scroll to read a longer passage. A statue speaks to everyone present, while the orb and the Hall of Voices speak only to the listener. Open the notebook with **G** to replay your recorded clues and visions without taking another turn. If an object vanishes from your pack, watch for its original slot number and a brief outline.
 
-**Umflungoo** is an optional word game in room 291. Offer a mongoo, then yell guesses. Letters in the right positions stay lit for everyone in the room. The first pilot to yell the full word gets a flungoon. Crack it for 2, 5 or 12 crackers. Tap another pilot in the room to pay for a part, a hint or help. Agree on the exchange first. Each pilot keeps at least one cracker when paying. You can escape without any crackers.
+**Umflungoo** is an optional word game in the Hall of Umflungoo. Offer a mongoo, then yell guesses. Letters in the right positions stay lit for everyone in the room. The first pilot to yell the full word gets a flungoon. Crack it for 2, 5 or 12 crackers. Tap another pilot in the room to pay for a part, a hint or help. Agree on the exchange first. Each pilot keeps at least one cracker when paying. You can escape without any crackers.
 
 In the cinema, the projectionist and audience share one clock. The audience gets the film dialogue and captions. Arrive late or turn audio back on and the show carries on from that moment. Tap the screen for the text. A machine in a neighboring room may call through the wall. Private readings stay with the pilot holding the device.
 
@@ -128,6 +130,7 @@ npm run jungle
 npm run crossings
 npm run underfoot
 npm run shadows
+npm run places
 npm run lift
 npm run passage
 npm run visions

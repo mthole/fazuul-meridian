@@ -1,4 +1,4 @@
-import { wilderness, block, colors, idText, worldPoint } from './layout.js'
+import { wilderness, block, colors, worldPoint } from './layout.js'
 
 const radar = document.querySelector('#streetmap')
 const ctx = radar.getContext('2d')
@@ -155,9 +155,93 @@ export function track(S, ms, direction) {
   }
 }
 
+// Short signs fit between adjacent streets. The full name stays on each
+// visited stop and in the destination list, including on the whole-deck view.
+const signs = {
+  0: 'South entry',
+  1: 'Tarmac',
+  2: 'North entry',
+  3: 'West entry',
+  285: 'South desk',
+  286: 'East gate',
+  287: 'North gate',
+  288: 'West desk',
+  289: 'Walls',
+  290: 'Hex slot',
+  291: 'Umflungoo',
+  292: 'Dogleg',
+  293: 'Cubicle',
+  294: 'Maps',
+  295: 'Samples',
+  296: 'Sphere',
+  298: 'Foon-ball',
+  299: 'Ozone',
+  300: 'Path',
+  301: 'Dark',
+  302: 'Dome',
+  303: 'Voices',
+  304: 'Curtain',
+  305: 'Swept',
+  308: 'Tables',
+  309: 'Long hall',
+  310: 'West spark',
+  311: 'Mid spark',
+  312: 'East spark',
+  313: 'Gold',
+  314: 'Carpet',
+  315: 'Lookout',
+  316: 'Entrance',
+  317: 'Machines',
+  318: 'Control',
+  319: 'Transfer',
+  320: 'Hopper',
+  321: 'Console',
+  322: 'Buttons',
+  323: 'Globe',
+  324: 'Reception',
+  325: 'South end',
+  326: 'South hall',
+  327: 'North hall',
+  328: 'Lights',
+  329: 'Sculpture',
+  330: 'Lobby',
+  332: 'Cathedral',
+  335: 'Low hall',
+  336: 'Stone',
+  337: 'Globules',
+  338: 'Light',
+  339: 'Passage',
+  340: 'N–S hall',
+  341: 'Deck',
+  342: 'Coils',
+  343: 'Hopper',
+  344: 'Desks',
+  345: 'Console',
+  346: 'Dock',
+  347: 'Junction',
+  348: 'East hall',
+  350: 'Mist',
+}
+function stopMarker(place, seen, self, spacing, radius, esc) {
+  const stroke = self ? '#ffd18b' : seen ? '#82d7c7' : '#8aabaa'
+  const dot = `<circle r="${radius}" fill="${self ? stroke : seen ? '#255158' : '#112731'}" stroke="${stroke}" stroke-width="1.8"/>`
+  if (!seen) return dot
+  const title = '<title>' + esc(place.title) + '</title>'
+  if (self || spacing < 53) return title + dot
+  const text = signs[place.id] ?? place.title
+  const w = Math.min(86, spacing - 7)
+  const size = Math.min(w * 0.21, (w - 8) / (text.length * 0.61))
+  const h = w * 0.54
+  return (
+    title +
+    `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="8" fill="#173e44" stroke="${stroke}" stroke-width="1.5"/>` +
+    `<text text-anchor="middle" y="${size * 0.34}" font-size="${size}" font-weight="700" fill="#f3fff4">${esc(text)}</text>`
+  )
+}
+
 // The full atlas uses the same centers and distances as the live scene.
 // Unvisited destinations have an outline. Hidden routes stay hidden.
-export function surveyPlot(S, wide, route) {
+export function surveyPlot(S, esc, wide, route) {
   if (wilderness(S.room.id))
     return '<p>The canopy hides your position. Follow the sun, the city walls and the things you leave behind.</p>'
   survey(S)
@@ -176,7 +260,7 @@ export function surveyPlot(S, wide, route) {
     dz = wide ? (top + bottom) / 2 : pos.z
   const s = wide
     ? Math.min(60 / block, 466 / Math.max(1, right - left), 298 / Math.max(1, bottom - top))
-    : 66 / block
+    : (innerWidth < 620 ? 94 : 66) / block
   const X = (x) => +(262 + (x - dx) * s).toFixed(2),
     Z = (z) => +(175 + (z - dz) * s).toFixed(2)
   const radius = Math.min(21, s * block * 0.39)
@@ -217,33 +301,14 @@ export function surveyPlot(S, wide, route) {
     if (x < 0 || x > 524 || y < 0 || y > 350) continue
     const seen = known.has(n.id),
       self = n.id === S.room.id
-    const color = self ? '#ffd18b' : seen ? '#82d7c7' : '#8aabaa'
+    const action = seen
+      ? ` data-op="route" data-arg="${n.id}" aria-label="${esc(n.title)}" style="cursor:pointer"`
+      : ''
     svg.push(
-      '<g transform="translate(' +
-        x +
-        ' ' +
-        y +
-        ')" ' +
-        (seen ? 'data-op="route" data-arg="' + n.id + '" style="cursor:pointer"' : '') +
-        '><circle r="' +
-        radius +
-        '" fill="' +
-        (self ? color : seen ? '#255158' : '#112731') +
-        '" stroke="' +
-        color +
-        '" stroke-width="1.8"/>',
+      `<g transform="translate(${x} ${y})"${action}>`,
+      stopMarker(n, seen, self, s * block, radius, esc),
+      '</g>',
     )
-    if (radius > 9 && !self)
-      svg.push(
-        '<text text-anchor="middle" y="4" font-size="' +
-          Math.min(13, radius * 0.88) +
-          '" fill="' +
-          (self ? '#162832' : '#f3fff4') +
-          '" font-family="Term">' +
-          idText(n.id) +
-          '</text>',
-      )
-    svg.push('</g>')
   }
   svg.push(
     '<g transform="translate(' +

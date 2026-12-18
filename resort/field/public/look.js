@@ -21,7 +21,7 @@ export function mouseOptions() {
     '<label><input type="checkbox" id="clickWalk"' +
     (clickToWalk ? ' checked' : '') +
     '>Click paths to walk</label>' +
-    '<p>Left-drag to look around while walking straight. Right-drag to turn your pilot. Hold both to walk and steer.</p></fieldset>'
+    '<p>Left-drag to look without steering. While stopped, look, release, then press W to walk that way. Right-drag to turn. Hold both buttons to walk and steer.</p></fieldset>'
   )
 }
 export function bindMouseOptions(panel) {
@@ -52,6 +52,11 @@ export function lookControls({ canvas, tags, S, pick, select, toast, start, turn
     S.orbit = 0
     returning = false
     turn('face')
+  }
+  // A new walk starts toward a parked view. Holding a key through a
+  // glance or changing keys as the camera eases back keeps the old course.
+  function takeView() {
+    if (S.orbit && !looking() && !returning) face()
   }
   function follow(dt, moving) {
     if (!S.orbit || looking() || (!moving && !returning)) return
@@ -197,12 +202,10 @@ export function lookControls({ canvas, tags, S, pick, select, toast, start, turn
   }
   return {
     reset,
+    takeView,
     follow,
     get looking() {
       return looking()
-    },
-    get facing() {
-      return !!(drag?.right && drag.changed)
     },
     get forward() {
       return !!drag?.forward

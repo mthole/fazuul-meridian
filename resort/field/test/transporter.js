@@ -25,7 +25,7 @@ await session(
     } finally {
       await a.keyboard.up('a')
     }
-    await landing(a, 'Hallway')
+    await landing(a, 'Docking Hallway')
     await a.act('#tags .site')
     await a.act('[data-arg=":feed"]')
     await a.act('[data-op=insert][data-arg="3"]')
@@ -39,12 +39,12 @@ await session(
     // The passenger called the egg here while the other player was still
     // choosing what to feed the empty call station.
     await b.waitForSelector('dialog[data-page=site] [data-arg=board]')
-    await landing(a, 'Short Corridor')
+    await landing(a, 'Hexagonal Slot Corridor')
     assert.equal(await a.locator('#pack .has').count(), 3)
     console.log('Strafed through the portal, recovered two rejected items and refreshed an open call slot')
     await b.act('[data-arg=board]')
     await ride(b, 'board')
-    await landing(b, 'Short Corridor')
+    await landing(b, 'Hexagonal Slot Corridor')
     // With no camera input, forward should now walk to the correct door.
     await a.keyboard.down('w')
     try {
@@ -55,7 +55,7 @@ await session(
     await a.at(290)
     await a.act('#rose button.W')
     await ride(a, 'board')
-    await landing(a, 'Short Corridor')
+    await landing(a, 'Hexagonal Slot Corridor')
     await a.command('feed snarp')
     await Promise.all([a, b].map((p) => ride(p, 'sail')))
     await Promise.all([a, b].map((p) => landing(p, 'Transporter Lobby')))
@@ -94,7 +94,7 @@ await session(
     )
     await a.command('feed frakkle')
     await ride(a, 'sail')
-    await landing(a, 'Hallway')
+    await landing(a, 'Docking Hallway')
     await a.snap('TransporterHome')
     await a.act('#boarding button')
     await a.at(346)
@@ -127,7 +127,7 @@ await session(
     })
     await a.waitForTimeout(440)
     await a.command('board')
-    await landing(a, 'Hallway')
+    await landing(a, 'Docking Hallway')
     const [start, end] = await a.evaluate(() => window.sampledRide)
     assert(
       end.frames - start.frames >= 2 && end.frames - start.frames <= 5,

@@ -196,7 +196,10 @@ export function performanceStage(world, players, eye, motion, score) {
         : 0
   }
   function perform(a, id, heading, self, dt, yaw) {
-    pose(a, time, a.run, a.phase)
+    // Infer the step from the same world-space stride for both pilots.
+    // Keep its direction through the brief easing at the end of a walk.
+    if (Math.hypot(a.dx, a.dz) > 0.0001) a.stepAngle = Math.atan2(a.dx, -a.dz) - heading
+    pose(a, time, a.run, a.phase, a.stepAngle)
     const main = tracks.get(id),
       other = receivers.get(id)
     const task = main ?? other

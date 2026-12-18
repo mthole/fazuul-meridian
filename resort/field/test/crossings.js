@@ -12,7 +12,7 @@ const probe = `
     suit:suit.id,manual:physical.turn??0,at:twist?.t??0,weight:crossing?.weight??0,
     x:pos.x,z:pos.z,side:twist?.side??0,arm,
     floor:Math.abs(suit.position.y-localGround(suit.position.x,suit.position.z)),
-    label:document.querySelector('#number').textContent,
+    label:document.querySelector('#district').textContent,
     others:[...players.values()].filter(a=>a.root!==suit && a.root.visible).map(a=>({
       name:a.p.name,visible:!a.el?.hidden,range:suit.position.distanceTo(a.root.position),
       ahead:crossing?.local(a.root.position.x,a.root.position.z).along-crossing?.t
@@ -72,7 +72,7 @@ async function check(p, room, first) {
   for (const s of samples) {
     assert(s.straight && s.first === first)
     assert.equal(s.suit, start.suit)
-    assert.equal(s.label, '—', 'maze location leaked')
+    assert.equal(s.label, 'Uncharted', 'maze location leaked')
     assert(s.floor < 0.0001)
     assert(Math.abs(s.yaw - start.yaw) < 0.0001, 'forced camera rotation')
     if (s.at) assert(Math.abs(s.side) < 0.7, 'drift across trail')

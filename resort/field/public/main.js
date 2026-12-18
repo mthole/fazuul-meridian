@@ -9,7 +9,6 @@ import {
   bearing,
   cardinal,
   directions,
-  idText,
   nearest,
   portalSide,
   portalPlane,
@@ -655,7 +654,7 @@ function deliver(m) {
       boarding(m, S.pack)
       if (entered) {
         $('#title').textContent = m.title
-        $('#number').textContent = wilderness(m.id) ? '—' : idText(m.id)
+        $('#district').textContent = m.region
         $('#look').setAttribute('aria-label', 'Look around · ' + m.title)
         $('#look').title = m.title + ' · Look around (L)'
         log(m.text, 'room', m.title, true)
@@ -856,6 +855,7 @@ function steer(e) {
 }
 stick.onpointerdown = (e) => {
   walking = null
+  look.takeView()
   padId = e.pointerId
   stick.setPointerCapture(padId)
   steer(e)
@@ -878,6 +878,9 @@ const look = lookControls({
   turn: (mode) => {
     if (mode === 'face') {
       walking = null
+      // A deliberate mouse turn takes over from a held keyboard turn.
+      // Preserve the movement keys, including a strafe or backstep.
+      for (const key of turns) keys.delete(key)
       // Commit even a quick stationary drag between animation frames.
       if (S.pos && !S.pack?.guide) S.pos.angle = pilotAngle()
     } else if (mode === 'touch' && walking) walking.freeLook = true
@@ -937,8 +940,14 @@ window.onkeydown = (e) => {
   keyboardFocus = k === 'tab'
   if (k === 'shift' || steeringKeys.includes(k)) {
     e.preventDefault()
-    if (walking && turns.includes(k)) walking.freeLook = true
-    if (k !== 'shift') S.faceDoor = false
+    // A key held through a mouse takeover, dialog or focus change must
+    // wait for a fresh press. OS key repeat cannot restart a turn.
+    if (e.repeat) return
+    if (k !== 'shift') {
+      if (!walking && !look.forward && !steeringKeys.some((key) => keys.has(key))) look.takeView()
+      walking = null
+      S.faceDoor = false
+    }
     keys.add(k)
     return
   }
@@ -1158,7 +1167,9 @@ function renderFrame(ms) {
     if (!dlg.open && !leaving && !ride.active && !landing) {
       const down = (...k) => +k.some((t) => keys.has(t))
       const turn = down(...rightTurn) - down('q')
-      S.heading += turn * dt * 2.295
+      const rotation = turn * dt * 2.295
+      S.heading += rotation
+      if (look.looking) S.orbit -= rotation
       const x = joyX + down('d', 'arrowright') - down('a', 'arrowleft'),
         z = joyY + down('s', 'arrowdown') - (look.forward ? 1 : down('w', 'arrowup'))
       const hyp = Math.hypot(x, z)
@@ -1181,7 +1192,9 @@ function renderFrame(ms) {
       } else if (walking) delta = steerToGate(p, dt)
       if (delta) {
         const [dx, dz] = delta
-        p.angle = look.facing ? pilotAngle() : Math.atan2(dx, -dz)
+        // A/D strafe and S backs up. Facing stays the same when either
+        // mouse button comes up. Guided walks and the stick face the path.
+        p.angle = walking || padId !== undefined ? Math.atan2(dx, -dz) : pilotAngle()
         const next =
           walking || S.straight
             ? constrain({ x: p.x + dx, z: p.z + dz }, S.room, p)

@@ -153,7 +153,7 @@ export async function session(prepare, run) {
       p.snap = async (tag) =>
         p.screenshot({ path: join(tmpdir(), 'resort-field' + tag + '.jpg'), quality: 92 })
       p.at = async (id) => {
-        await p.locator('#number', { hasText: String(id).padStart(3, '0') }).waitFor({ state: 'attached' })
+        await p.waitForFunction((id) => window.locationShown?.(id), id)
         await p.waitForSelector('#passage', { state: 'hidden' })
       }
       p.site = async () => {
@@ -163,6 +163,7 @@ export async function session(prepare, run) {
       await p.route('**/main.js', async (r) => {
         const response = await r.fetch()
         const hooks = `
+          window.locationShown=id=>S.room?.id===id && document.querySelector('#title').textContent===S.room.title
           window.refreshRoom=()=>send({t:'resync'})
           window.sampleShot=take=>{
             if(S.room.id!==332)throw Error('Only scrub in the cinema')

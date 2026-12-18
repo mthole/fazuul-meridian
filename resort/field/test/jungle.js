@@ -13,7 +13,7 @@ const probe = `
      ground:ground(suit.position.x,suit.position.z),
      along:pilotAt.along??null,
      arm:Math.hypot(eye.position.x-pilotAt.x,eye.position.z-pilotAt.z),
-     label:document.querySelector('#number').textContent
+     label:document.querySelector('#district').textContent
    })
 `
 async function observe(p) {
@@ -37,7 +37,7 @@ function check(samples, first) {
   for (const [i, m] of samples.entries()) {
     assert.equal(m.first, first)
     assert.equal(m.id, samples[0].id, 'suit replaced')
-    assert.equal(m.label, '—', 'location exposed')
+    assert.equal(m.label, 'Uncharted', 'location exposed')
     assert(Math.abs(m.feet[1] - m.ground) < 0.0001, 'feet above forest floor')
     if (!i) continue
     const prev = samples[i - 1]

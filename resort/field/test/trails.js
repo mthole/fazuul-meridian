@@ -12,7 +12,7 @@ const probe = `
     room:roomId,first,yaw,straight:state.straight,physical:state.physicalJungle,
     suit:suit.id,turn:physical.turn??0,fold:!!crossing,
     x:pilotAt.x,z:pilotAt.z,dx:pos.x,dz:pos.z,arm,
-    label:document.querySelector('#number').textContent,
+    label:document.querySelector('#district').textContent,
     others:[...players.values()].filter(a=>a.root!==suit && a.root.visible).map(a=>a.p.name)
   })
 `
@@ -59,7 +59,7 @@ async function check(p, route, first = false, straight = false) {
     assert(s.physical && !s.straight && !s.fold)
     assert.equal(s.first, first)
     assert.equal(s.suit, start.suit)
-    assert.equal(s.label, '—', 'jungle location leaked')
+    assert.equal(s.label, 'Uncharted', 'jungle location leaked')
     assert.equal(s.turn, 0)
     if (straight) {
       assert(Math.abs(s.x - start.x) < 0.05, 'sideways movement')
