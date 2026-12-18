@@ -1,0 +1,318 @@
+/* Seat stub, ink seals and private subtitles. */
+#pass {
+  display: flex;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 9px);
+  max-width: 100%;
+  filter: drop-shadow(0 3px 6px #0924324d);
+}
+#pass button {
+  color: #15383e;
+  background: #ffedbd;
+  min-height: 50px;
+  line-height: 1.12;
+  font-size: 14px;
+}
+#pass #stub {
+  text-align: left;
+  border-radius: 8px 5px 5px 8px;
+  padding: 5px 14px 5px 8px;
+  border-left: 4px solid #ef8151;
+}
+#pass button:hover {
+  background: #fff8da;
+}
+#stub svg {
+  width: 34px;
+  height: 34px;
+}
+#stub small {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: #994427;
+  margin-bottom: 2px;
+}
+#pass #fold {
+  border-radius: 5px 8px 8px 5px;
+  border-left: 1px dashed #765f47a1;
+  width: 40px;
+  color: #815436;
+}
+#fold svg {
+  width: 16px;
+}
+#pass[data-goal='file'] #stub {
+  border-color: #22af99;
+}
+#pass[data-goal='file'] small {
+  color: #106257;
+}
+#exits button.paperway,
+#tags button.paperway {
+  color: #152530;
+  background: #ffda8c;
+  box-shadow:
+    0 0 0 2px #173234,
+    0 0 0 4px #ffeaa983,
+    0 3px 9px #202d3244;
+}
+#tags button.paperway {
+  font-size: 14px;
+  padding: 7px 12px;
+}
+#tags button.paperway:after {
+  border-top-color: #ffda8c;
+}
+#pack button.has.paperway {
+  outline: 2px solid #ffd381;
+  outline-offset: 2px;
+}
+#aside {
+  pointer-events: none;
+  position: fixed;
+  top: var(--top);
+  left: 50%;
+  width: max-content;
+  max-width: min(330px, 100vw - 42px);
+  color: #fff4d3;
+  background: #102832e8;
+  border-radius: 16px;
+  border: 1px solid #ffedbd69;
+  box-shadow: 0 5px 20px #052b3242;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 16px;
+  line-height: 1.27;
+  font-weight: 600;
+  font-style: italic;
+  padding: 9px 17px;
+  transform: translateX(-50%);
+}
+#aside:before {
+  content: '“';
+  color: var(--amber);
+}
+#aside:after {
+  content: '”';
+  color: var(--amber);
+}
+body:has(dialog[open]) #aside,
+body.vision #aside {
+  display: none;
+}
+#panel .paper {
+  background: linear-gradient(90deg, #d5613d 6px, transparent 6px),
+    repeating-linear-gradient(120deg, #fff0c6, #fff0c6 4px, #fceabf 5px);
+  padding: 10px 14px 12px 20px;
+  border-radius: 10px;
+  color: #8e422b;
+  font:
+    500 13px Term,
+    monospace;
+}
+#panel .paper b {
+  display: block;
+  font:
+    800 22px Field,
+    sans-serif;
+  margin: 2px 0 5px;
+  color: #173c46;
+}
+#panel .paper small,
+#panel .postmark small {
+  margin: 0 0 2px;
+  color: inherit;
+}
+.paper div:not(:empty) {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #875f3980;
+}
+.seal {
+  width: 42px;
+  height: 42px;
+  transform: rotate(-13deg);
+  color: #087264;
+}
+.paper span:nth-child(even) .seal {
+  color: #af4a30;
+  transform: rotate(11deg);
+}
+#panel button.postmark {
+  display: flex;
+  width: 100%;
+  gap: 9px;
+  justify-content: start;
+  text-align: left;
+  padding: 9px 12px 9px 8px;
+  color: #193c44;
+  background: #ffedbd;
+  border-color: #fff6dd;
+  margin: 0 0 12px;
+}
+#panel .postmark b {
+  margin-left: auto;
+  color: #175b5b;
+  font-size: 13px;
+}
+#panel .postmark small {
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  color: #994427;
+}
+#panel button.postmark:hover {
+  background: #ffda8c;
+}
+@media (max-width: 1120px) {
+  #aside {
+    top: calc(var(--top) + 72px);
+    max-width: min(330px, 36vw);
+    font-size: 14px;
+  }
+}
+@media (max-width: 870px), (max-height: 510px) {
+  #pass {
+    top: calc(100% + 6px);
+  }
+  #pass button {
+    min-height: 43px;
+    font-size: 13px;
+  }
+  #pass #stub {
+    padding: 4px 9px 4px 5px;
+    gap: 6px;
+  }
+  #stub svg {
+    width: 27px;
+    height: 27px;
+  }
+  #stub small {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+  #pass #fold {
+    width: 42px;
+  }
+  #aside {
+    left: auto;
+    right: var(--right);
+    transform: none;
+    top: calc(var(--top) + 62px);
+    max-width: 42vw;
+  }
+}
+@media (max-width: 577px) {
+  #aside {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    top: calc(var(--top) + 116px);
+    max-width: min(275px, 90vw);
+  }
+}
+@media (max-height: 510px) {
+  #pass button {
+    min-height: 39px;
+  }
+  #aside {
+    top: calc(var(--top) + 51px);
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #aside {
+    animation: reflect 0.24s ease-out;
+  }
+  @keyframes reflect {
+    from {
+      opacity: 0;
+      translate: 0 5px;
+    }
+  }
+}
+/* On phones the conversation log moves to the top. Reserve space
+   for both the ticket and the pilot's line before placing game text. */
+@media (max-width: 870px), (pointer: coarse) {
+  body:has(#pass:not([hidden])) {
+    --stub-space: 115px;
+  }
+  body:has(#pass:not([hidden])) #terminal #transcript,
+  body:has(#pass:not([hidden])) #notice {
+    top: calc(var(--top) + var(--stub-space));
+  }
+  body:has(#pass:not([hidden])) #terminal #transcript {
+    max-width: min(390px, 100vw - var(--left) - var(--right));
+  }
+}
+@media (max-width: 1120px) {
+  body:has(#pass:not([hidden])) #notice {
+    top: calc(var(--top) + 124px);
+  }
+}
+@media (max-width: 577px) {
+  body:has(#pass:not([hidden])):has(#aside:not([hidden])) {
+    --stub-space: 180px;
+  }
+  body:has(#pass:not([hidden])) #notice {
+    top: calc(var(--top) + var(--stub-space));
+  }
+  body:has(#pass:not([hidden])) #terminal #transcript span:nth-last-child(n + 2) {
+    display: none;
+  }
+  body:has(#pass:not([hidden])):has(#aside:not([hidden])) #transcript .receipt {
+    visibility: hidden;
+  }
+}
+@media (max-width: 867px) and (max-height: 510px) {
+  body:has(#pass:not([hidden])) {
+    --stub-space: 96px;
+  }
+  body:has(#pass:not([hidden])) #notice {
+    top: calc(var(--top) + var(--stub-space));
+  }
+}
+
+#panel .pilotMix {
+  display: grid;
+  grid-template-columns: 3.6em 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+#panel .pilotMix label {
+  display: block;
+}
+#panel .pilotMix select {
+  grid-column: 2;
+}
+#panel #pilotSample {
+  width: 42px;
+  padding: 0;
+  color: var(--aqua);
+}
+#pilotLine {
+  font-size: 14px;
+  font-style: italic;
+  color: var(--paper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .freshInk {
+    animation: postmark 0.43s ease-in-out;
+  }
+  @keyframes postmark {
+    0% {
+      opacity: 0;
+      transform: scale(1.8) rotate(8deg);
+    }
+    42% {
+      opacity: 1;
+      transform: scale(0.87) rotate(-16deg);
+    }
+    58% {
+      transform: scale(1.05) rotate(-13deg);
+    }
+  }
+}

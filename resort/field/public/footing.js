@@ -2,6 +2,7 @@ import * as T from './three.js'
 import { island } from './island.js'
 import { minX, minZ, pitch, ramp, regionAt, sea } from './terrain.js'
 import { seeded } from './forms.js'
+import { pace, speed as topSpeed } from './layout.js'
 
 // Use the rendered stride for local and remote suits. A delivery correction,
 // spawn or vehicle journey must never draw a line between unrelated places.
@@ -30,6 +31,7 @@ export function stride(a, dx, dz, dt, live) {
   const p = a.root.position
   a.contact = {
     foot,
+    sprint: ramp(pace, topSpeed, length / dt),
     heading,
     x: p.x - dx * lag + side * c + 0.045 * s,
     z: p.z - dz * lag + side * s - 0.045 * c,

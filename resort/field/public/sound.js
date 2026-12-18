@@ -1,7 +1,7 @@
 import { lineFor } from './orchestra.js'
 import { tracks, soundtrack } from './soundtrack.js'
 import { speakers, recital } from './speech.js'
-import { foley } from './foley.js'
+import { foley, stepGain } from './foley.js'
 // Only local files. Playback starts with an explicit gesture.
 const clamp = (v) => Math.min(1, Math.max(0, v))
 function setting(key, fallback) {
@@ -11,6 +11,7 @@ function setting(key, fallback) {
 let ctx,
   master,
   effects,
+  speech,
   mix,
   chamber,
   dialogue,
@@ -20,9 +21,13 @@ let ctx,
   choice = Object.hasOwn(tracks, localStorage.meridianTrack) ? localStorage.meridianTrack : 'auto',
   on = false
 let volume = setting('meridianVolume', 0.45),
-  level = setting('meridianEffects', 0.69)
+  level = setting('meridianEffects', 0.69),
+  // Older pilots had a single effects fader. Carry its balance (including
+  // silence) into their first visit, then remember each channel separately.
+  voices = setting('meridianVoices', Math.round(level * 80) / 100)
 // The mastered tracks are much louder than a short synthesized click.
-const effectScale = 1.82
+const effectScale = 1.82,
+  voiceScale = effectScale / 0.8
 function adjust(g, n) {
   if (g) g.gain.setTargetAtTime(n, ctx.currentTime, 0.039)
 }
@@ -34,17 +39,20 @@ export function tune(n, group = 'music') {
       adjust(master, volume)
       if (!volume) chamber?.clear()
       music(zone)
+    } else if (group === 'voices') {
+      const silent = !voices
+      localStorage.meridianVoices = voices = clamp(n)
+      adjust(speech, voices * voiceScale)
+      if (!voices) dialogue?.clear()
+      if (silent !== !voices) ++epoch
     } else {
+      localStorage.meridianVoices ??= voices
       localStorage.meridianEffects = level = clamp(n)
       adjust(effects, level * effectScale)
-      if (!level) {
-        ++epoch
-        dialogue?.clear()
-        mix?.clear()
-      }
+      if (!level) mix?.clear()
     }
   }
-  return isMusic ? volume : level
+  return isMusic ? volume : group === 'voices' ? voices : level
 }
 
 export function music(place) {
@@ -89,7 +97,10 @@ export async function startSound() {
     effects.gain.value = level * effectScale
     effects.connect(limit)
     mix = foley(ctx, effects)
-    dialogue = speakers(ctx, effects, duck)
+    speech = ctx.createGain()
+    speech.gain.value = voices * voiceScale
+    speech.connect(limit)
+    dialogue = speakers(ctx, speech, duck)
 
     player = soundtrack(ctx, master)
   }
@@ -99,7 +110,7 @@ export async function startSound() {
   if (starting) nextRain = nextBell = 0
   if (ctx.state !== 'running') await ctx.resume()
   if (!on || !wanted || document.hidden || ticket !== epoch) return false
-  if (starting && level > 0) dialogue.load('ruckus')
+  if (starting && voices > 0) dialogue.load('ruckus')
   music(zone)
   return true
 }
@@ -148,16 +159,21 @@ let lastAnnouncement, lastRecital
 // A memory never sends a game command. Give the new words a clear
 // channel even if the last speaker is still finishing a verse.
 export function replayVoice(clip, end) {
-  if (!on || !level || document.hidden || !recital(clip)) return
+  if (!on || !voices || document.hidden || !recital(clip)) return
   lastRecital?.stop()
   lastRecital = dialogue.play({ clip, delay: 0 }, 0, 1, end)
   return lastRecital?.stop
 }
 export function announce(clip, delay = 0) {
-  if (!on || !level || document.hidden || !clip) return
+  if (!on || !voices || document.hidden || !clip) return
   lastAnnouncement?.stop()
   const voice = (lastAnnouncement = dialogue.play({ clip, delay }, 0, 1))
   return voice.stop
+}
+// No networked action or dialogue history for a pilot thinking aloud.
+export function innerVoice(clip, onEnd) {
+  if (!on || !voices || document.hidden) return
+  return dialogue?.play({ clip }, 0, 0.55, onEnd)?.stop
 }
 export function playCue(what) {
   if (on && level > 0) return mix.play(typeof what === 'string' ? { what } : what)
@@ -171,13 +187,30 @@ function distance(point, listener, eye) {
     e = eye.matrixWorld.elements
   return { pan: (0.86 * (x * e[0] + z * e[2])) / Math.max(d, 1.96), gain: 1 / (1 + (d / 6.8) ** 2) }
 }
+// Long lines stay attached to their source, even if the listener turns
+// the camera or wanders away. The listener stays at the suit.
+function atSource(line, point, ear, eye, gain, width, floor = 0) {
+  const track = () => {
+    const { pan, gain } = distance(point, ear, eye)
+    const x = point.x - ear.x,
+      z = point.z - ear.z,
+      axis = eye.matrixWorld.elements
+    const behind = Math.max(0, (x * axis[8] + z * axis[10]) / Math.max(2, Math.hypot(x, z)))
+    return {
+      pan: width * pan,
+      level: floor + (1 - floor) * Math.sqrt(gain),
+      tone: (0.72 + 0.28 * gain) * (1 - 0.29 * behind),
+    }
+  }
+  return dialogue.play({ ...line, zone, track }, track().pan, gain)
+}
 // Only distant players recede into the white mist. Keep local feedback,
 // a voice or an item aimed at the listener clear.
 function mist(room, near, gain) {
   return room === 350 && !near && gain < 0.8 ? 710 + 15100 * gain ** 3 : undefined
 }
 export function score(m, origin, target, listener, eye) {
-  if (!on || !level || !listener || document.hidden) return
+  if (!on || !(level || voices) || !listener || document.hidden) return
   const owner = m.id === listener.p.id
   if ((owner && m.trip) || (!owner && m.k === 62 && m.what === 'press')) return
   const ear = listener.root.position
@@ -203,11 +236,11 @@ export function score(m, origin, target, listener, eye) {
   if (m.vocal) {
     lastRecital?.stop()
     const nearEar = m.vocal.clip.startsWith('echo')
-    const voice = (lastRecital = dialogue.play(
-      m.vocal,
-      nearEar ? 0.08 : b.pan * 0.78,
-      nearEar ? 1 : 0.74 + 0.26 * Math.sqrt(b.gain),
-    ))
+    const voice = (lastRecital = !voices
+      ? null
+      : nearEar
+        ? dialogue.play({ ...m.vocal, zone }, 0.08, 1)
+        : atSource(m.vocal, target || origin, ear, eye, 1, 0.78, 0.72))
     const stopMix = mix.play(m, {
       pan: nearEar ? -0.8 : b.pan,
       end: nearEar ? 0.08 : b.pan,
@@ -227,7 +260,12 @@ export function score(m, origin, target, listener, eye) {
   }
   if (m.outcome) {
     const stopMix = mix.play(m, { pan: a.pan, gain, cutoff })
-    const voice = m.outcome.clip ? dialogue.play(m.outcome, a.pan, owner ? 1 : Math.sqrt(gain) * 0.94) : null
+    const voice =
+      !voices || !m.outcome.clip
+        ? null
+        : owner
+          ? dialogue.play({ ...m.outcome, zone }, 0.09, 1)
+          : atSource({ ...m.outcome, cutoff }, origin, ear, eye, 0.82, 1)
     return {
       beat: voice?.beat,
       stop() {
@@ -251,11 +289,11 @@ export function score(m, origin, target, listener, eye) {
 
 // Room cues are not gestures. They can keep playing while a pilot works,
 // but must stop when the listener crosses the boundary.
-export const soundEpoch = () => (on && level && !document.hidden ? epoch : -1)
+export const soundEpoch = () => (on && (level || voices) && !document.hidden ? epoch : -1)
 export function roomSound(m, origin, target, listener, eye, points) {
   if (!listener || !on || document.hidden || m.silent) return
   const pipes = m.cue === 'choral'
-  if (pipes ? !volume : !level) return
+  if (pipes ? !volume : !(level || voices)) return
   // A separate bus lets music survive muting effects and vice versa.
   const source = pipes ? (chamber ??= foley(ctx, master)) : mix
   const ear = listener.root.position
@@ -272,12 +310,19 @@ export function roomSound(m, origin, target, listener, eye, points) {
   const pans = points?.map((point) => distance(point, ear, eye).pan)
   const stop = source.play({ ...m, what: 'room', pans, id: undefined }, { pan, end: b.pan, gain })
   const spoken =
-    voice &&
-    dialogue.play(
-      voice,
-      pan * (leak ? 0.95 : 0.55),
-      m.cue === 'movie' ? 0.97 : leak ? 0.51 : m.cue === 'wind' ? 0.68 : Math.sqrt(gain),
-    )
+    !voices || !voice
+      ? null
+      : home
+        ? dialogue.play({ ...voice, zone }, 0, Math.sqrt(gain))
+        : atSource(
+            voice,
+            origin,
+            ear,
+            eye,
+            m.cue === 'movie' ? 0.97 : leak ? 0.51 : m.cue === 'wind' ? 0.68 : Math.sqrt(m.gain ?? 1),
+            leak ? 0.95 : 0.6,
+            m.cue === 'movie' ? 0.82 : leak ? 0.7 : 0.52,
+          )
   return {
     beat: spoken?.beat,
     stop() {
@@ -308,15 +353,16 @@ export function environment(room, avatars, me, eye, shower = 0, flock = []) {
       }
     }
     if (!a.contact || a.p.afar) continue
-    const { foot, wet } = a.contact
+    const { foot, wet, sprint = 0 } = a.contact
     const pos = distance(a.root.position, listener, eye)
-    const gain = (a === own ? 0.55 : 0.34) * pos.gain * a.run
-    if (gain < 0.051) continue
+    const gain = stepGain(a === own, sprint) * pos.gain * a.run
+    if (gain < 0.03) continue
     const zone = room.zone
     mix.play(
       {
         what: 'walk',
         foot,
+        sprint,
         carpet: room.id === 314,
         soft: zone === 'jungle' || zone === 'storm',
         wet: !sheltered && (wet || zone === 'storm' || room.id === 251 || shower > 0.32),

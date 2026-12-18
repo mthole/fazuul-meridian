@@ -18,11 +18,11 @@ import { createHash } from 'node:crypto'
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const kit = new URL('./kit/', import.meta.url)
 const tests =
-  'arcade.test atlas audio browser-engine browser clearance commons.test community coop crossings details ecology.test encounters events.test expedition experiences game.test guide habitat inspector interface journey.test jungle lift lift.test moments motion mouse passage performers reading reel reliefmap salience.test scenes screenings signals.test solve soundbank.test startup streets.test surroundings survey trails trails.test transfer transporter transporter.test underfoot visions walk workings'
+  'arcade.test atlas audio browser-engine browser clearance commons.test community coop crossings details ecology.test encounters events.test expedition experiences first game.test guide habitat inspector interface journey.test jungle lift lift.test moments motion mouse passage performers reading reel reliefmap salience.test scenes screenings signals.test solve soundbank.test standby.test startup streets.test surroundings survey trails trails.test transfer transporter transporter.test underfoot visions walk workings'
 const client =
-  'acoustics acting arcade atelier attention bake bazaar boot chart cinema city climate controls creatures crossing decks details dispatch echoes elevator fauna fixtures flora foley footing forms gates gestures halls illumination infrastructure island labels land landmarks layout ledger lift light look machinery main menus meridian mechanisms moments orchestra passage paths performance port props quarters rays reactions readings relic relief resonance response routes sculpt shrines sky sound soundtrack sparks speech stagecraft stream suits sunlight tactile terrain thicket threshold view visions waybook weather wonders'
+  'acoustics acting arcade atelier attention bake bazaar boot chart cinema city climate controls creatures crossing decks details dispatch echoes elevator fauna fixtures flora foley footing forms gates gestures glider halls illumination infrastructure island labels land landmarks layout ledger lift light look machinery main menus meridian mechanisms moments orchestra passage paths performance port props quarters rays reactions readings relic relief resonance response routes sculpt shrines sky sound soundstage soundtrack sparks speech stagecraft stream suits sunlight tactile terrain thicket threshold ticket view visions waybook weather wonders'
 const field =
-  'assets catalog commons descriptions devices elevator engine events geography outcomes places server signals sites trails'
+  'assets catalog commons descriptions devices elevator engine events geography outcomes places server signals sites standby trails'
 const host = 'accounts bundle health island publication service snapshots start tunnel restore'
 const from = (dir, names, suffix = '') => names.split(' ').map((name) => dir + '/' + name + suffix)
 export const manifest = [
@@ -38,7 +38,7 @@ export const manifest = [
   ...from('resort/field', field, '.js'),
   'resort/field/package.json',
   ...from('resort/field/public', client, '.js'),
-  ...from('resort/field/public', 'index.html controls.css screen.css sun.svg'),
+  ...from('resort/field/public', 'index.html controls.css screen.css ticket.css sun.svg'),
   ...from('resort/field/test', tests, '.js'),
   ...from('resort/alpha', host, '.js'),
   ...from(

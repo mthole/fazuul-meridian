@@ -8,6 +8,7 @@
     <link rel="icon" href="/sun.svg" />
     <link rel="stylesheet" href="/screen.css" />
     <link rel="stylesheet" href="/controls.css" />
+    <link rel="stylesheet" href="/ticket.css" />
   </head>
   <body>
     <canvas id="scene" aria-label="Explore the planet. Drag to look around."></canvas>
@@ -36,7 +37,26 @@
         ></button>
         <button id="help" data-icon="help" title="How to play (H)" aria-label="Help"></button>
       </nav>
+      <div id="pass" hidden>
+        <button id="stub" type="button">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="19" fill="#14525a" />
+            <path fill="#ff8154" d="M4 14h9L8 18H4zm0 8h9l-3 3H5zm4 6h7l-2 2H10z" />
+            <path fill="#fff1bf" d="m5 20 29-12-9 23-7-7-4 4 1-7z" />
+            <path fill="#ffb24b" d="M15 21 34 8 18 24l-4 4z" />
+            <path fill="#df703c" d="m22 28 6-6-3 9z" /></svg
+          ><span><small></small><b></b></span>
+        </button>
+        <button
+          type="button"
+          id="fold"
+          data-icon="close"
+          title="Put ticket away"
+          aria-label="Put ticket away"
+        ></button>
+      </div>
     </header>
+    <div id="aside" hidden role="status" aria-live="polite"></div>
     <div id="notice" role="status"></div>
     <div id="boarding" class="glass" hidden>
       <div><b></b><small></small></div>

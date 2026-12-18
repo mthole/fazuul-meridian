@@ -91,6 +91,7 @@ const images = new Map([
 ])
 // Bind the recording or model to the actual passage that was drawn. This
 // also lets an old notebook replay an earned clue without a new command.
+const memories = new Map([...images].map(([k, image]) => [scenes[hints.get(k)], image]))
 const echoes = ['particles', 'galaxies', 'dancers', 'stars']
 const spoken = new Map([
   [scenes[1350], 'oracle'],
@@ -102,7 +103,7 @@ export const dreamFor = (text) => (text === scenes[465] ? 'port' : echoes[dreams
 export function replayNote(n) {
   const voice = voiceFor(n.text)
   if (voice) return { ...n, voice }
-  const vision = dreamFor(n.text)
+  const vision = memories.get(n.text) ?? dreamFor(n.text)
   return vision ? { ...n, vision } : n
 }
 export function activate(g, p, verb, i, target = '') {

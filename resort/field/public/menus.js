@@ -1,4 +1,5 @@
 import { registers, evidence } from './ledger.js'
+import { bindVoice, flightDesk, stampLink } from './ticket.js'
 import { song, replayVoice } from './sound.js'
 import { spokenWords } from './speech.js'
 import { tracks } from './soundtrack.js'
@@ -126,6 +127,7 @@ export function menus({
   preview = () => {},
   recall,
   navigate,
+  guide,
 }) {
   const panel = $('#panel'),
     dlg = $('dialog')
@@ -151,7 +153,7 @@ export function menus({
     )
   const trail = []
   let radioTimer
-  let playing, heard, nextLetters
+  let playing, heard, nextLetters, endSample
   const readingSize = new ResizeObserver((entries) => {
     for (const { target } of entries) scrollHint(target)
   })
@@ -250,6 +252,8 @@ export function menus({
   function open(page, payload, refresh = false, replace = false) {
     if (!S.room || !S.pack) return
     if (!refresh && !replace) heard = null
+    endSample?.()
+    endSample = undefined
     if (!refresh || page !== view) playing?.()
     const lastVerse = refresh && view === 'site' && panel.querySelector('[data-verse]')
     readingSize.disconnect()
@@ -296,7 +300,9 @@ export function menus({
       trail.length = 0
       const source = payload.thought?.source
       const title =
-        { platform: 'Spaceport', freenish: 'Freenish', echo: 'An echo' }[source] ?? name(payload.thought)
+        payload.title ??
+        { platform: 'Spaceport', freenish: 'Freenish', echo: 'An echo' }[source] ??
+        name(payload.thought)
       dlg.dataset.page = page
       if (source) dlg.dataset.memory = source
       else delete dlg.dataset.memory
@@ -814,7 +820,11 @@ export function menus({
           '</div>' +
           formInput('Type a command…', 'Send', 'terminal')
         break
+      case 'ticket':
+        ;({ h, sub, body } = flightDesk(S, catalog, { btn, esc, para, row }))
+        break
       case 'notebook': {
+        if (!refresh && S.ticket?.goal === 'file') guide('hide')
         h = 'Field notebook'
         sub =
           pack.places +
@@ -838,6 +848,7 @@ export function menus({
             .join('') +
           '</div>'
         if (tab === 'notes') {
+          body += stampLink(S.ticket)
           const notes = [...pack.notes].reverse()
           if (notes.length >= 6) body += formInput('Search your clues', 'Find', 'search')
           body += notes.length
@@ -987,15 +998,24 @@ export function menus({
           para(
             'Your shuttle is stranded. Explore the city, assemble strange devices and find a way home. You’ll need at least three players for the last flight.',
           ) +
-          row(btn('tips', 'Get a hint'), btn('history', 'History and commands')) +
+          row(
+            S.ticket?.mode || S.ticket?.stamps.length
+              ? btn('ticket', 'Standby pass')
+              : btn('guide', 'Follow my ticket', 'parts', 'primary'),
+            btn('tips', 'Get a hint'),
+            btn('history', 'History and commands'),
+          ) +
           '<div class="mix">' +
           levelControl('volume', 'Music') +
           levelControl('effects', 'Effects') +
+          levelControl('voices', 'Voices') +
           '<label>Score<select id="track" aria-label="Soundtrack"><option value="auto">By location</option>' +
           Object.entries(tracks)
             .map(([key, label]) => '<option value="' + key + '">' + esc(label) + '</option>')
             .join('') +
           '</select></label>' +
+          '<div class="pilotMix"><label for="pilotVoice">Pilot</label><select id="pilotVoice" aria-label="Pilot thoughts"><option value="0">Bright voice</option><option value="1">Deep voice</option><option value="quiet">Captions only</option><option value="off">Thoughts off</option></select>' +
+          '<button type="button" id="pilotSample" aria-label="Preview pilot voice" title="Preview pilot voice"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3v18L21 12Z"/></svg></button></div><div id="pilotLine" role="status" hidden></div>' +
           '</div>' +
           ($('#audio').getAttribute('aria-pressed') === 'false'
             ? para('Sound is off. Close Help and tap the speaker to hear the game.')
@@ -1131,6 +1151,7 @@ export function menus({
       inspect(page === 'robot' ? 116 : page === 'item' ? bag[payload] : room.items[payload], $('#viewer'))
     if ($('#volume')) {
       bindMouseOptions(panel)
+      endSample = bindVoice($, tune)
       function chooseCrossing() {
         $('#straightCrossing').checked = !!S.straight
         $('#manualCrossing').checked = !S.straight
@@ -1151,6 +1172,7 @@ export function menus({
       for (const [slider, channel] of [
         [$('#volume'), 'music'],
         [$('#effects'), 'effects'],
+        [$('#voices'), 'voices'],
       ]) {
         const showLevel = () => {
           const percent = Math.round(slider.valueAsNumber * 100) + '%'
@@ -1164,7 +1186,10 @@ export function menus({
           showLevel()
         }
       }
-      $('#effects').onchange = () => sample()
+      $('#effects').onchange = () => {
+        endSample?.()
+        sample()
+      }
     }
     if (page === 'history') {
       const l = $('.log')
@@ -1258,6 +1283,11 @@ export function menus({
           if (!el.dataset.playing) end()
         }, 1700)
       }
+      return
+    }
+    if (op === 'guide') {
+      guide(a)
+      dlg.close()
       return
     }
     if (op === 'cancel') return back()
@@ -1419,6 +1449,8 @@ export function menus({
     dismiss() {
       if (!dlg.open) {
         clearInterval(radioTimer)
+        endSample?.()
+        endSample = undefined
         playing?.()
         heard = null
         readingSize.disconnect()
@@ -1512,6 +1544,7 @@ export function menus({
         return
       }
       if (shownRoom !== S.room.id) return dlg.close()
+      if (view === 'ticket' && ['ticket', 'room', 'pack'].includes(type)) return open(view, arg, true)
       if (type === 'online') {
         if (view === 'crew') open(view, arg, true)
         if (view === 'player' && $('#localCrew')) $('#localCrew').innerHTML = register.crewByPilot(arg)

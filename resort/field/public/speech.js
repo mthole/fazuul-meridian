@@ -1,3 +1,4 @@
+import { soundstage } from './soundstage.js'
 // Recordings are small, local, fixed takes. The live game never needs a
 // credential or a round trip to a speech service. Never read player text.
 // The cab and transporter only announce their own state. The names are
@@ -108,7 +109,32 @@ export function recital(clip) {
   const delay = clip.startsWith('echo') ? 0.64 : clip === 'oracle' ? 0.86 : 0.62
   return { clip, delay, end: delay + recitals[clip] + 1.6 }
 }
+// The pilot's private asides are short, fixed performances. The index
+// pairs two readings of each line with their measured playback trims.
+export const asides = {
+  wing: 'No flights home. And yet, somehow, my ticket can fly.',
+  button: 'A little blue button. Oh, go on then.',
+  fit: 'I wonder if these two fit together.',
+  think: "Hang on. I think it's trying to think at me.",
+  memory: "I've never been there. How can I remember it?",
+  here: "You are here. Well, that's half the mystery solved.",
+}
+export const innerVoices = {
+  pilot0button: 0.427,
+  pilot1button: 0.881,
+  pilot0fit: 0.525,
+  pilot1fit: 1.035,
+  pilot0here: 0.442,
+  pilot1here: 1,
+  pilot0memory: 0.398,
+  pilot1memory: 0.989,
+  pilot0think: 0.442,
+  pilot1think: 1.059,
+  pilot0wing: 0.452,
+  pilot1wing: 0.977,
+}
 const gainFor = {
+  ...innerVoices,
   ...Object.fromEntries(Object.keys(roomTakes).map((k) => [k, 1])),
   ...Object.fromEntries(Object.keys(recitals).map((k) => [k, 1])),
   ...Object.fromEntries(Object.keys(announcements).map((k) => [k, 0.88])),
@@ -125,6 +151,8 @@ const gainFor = {
 }
 
 export function speakers(ctx, bus, duck) {
+  let aside
+  const stage = soundstage(ctx, bus, duck)
   const cache = new Map(),
     live = new Set()
   function load(clip) {
@@ -160,20 +188,23 @@ export function speakers(ctx, bus, duck) {
     }
     return cache.get(clip)
   }
-  function play({ clip, delay = 0, seek, cutoff }, pan, gain, onEnd) {
+  function play({ clip, delay = 0, seek, cutoff, zone, track }, pan, gain, onEnd) {
     if (!Object.hasOwn(gainFor, clip)) return
-    const grace = Object.hasOwn(recitals, clip) ? 1.4 : 0.41
+    const thought = Object.hasOwn(innerVoices, clip)
+    if (thought && live.size) return
+    if (!thought) aside?.()
+    const grace = Object.hasOwn(recitals, clip) ? 1.4 : thought ? 0.92 : 0.41
     const queued = ctx.currentTime
     let src,
       endVerse,
-      gate,
-      panner,
+      speaker,
       beats,
       when = queued + delay,
       offset = 0
     function done() {
       if (!live.delete(done)) return
-      if (!live.size) duck.gain.setTargetAtTime(1, ctx.currentTime, 0.24)
+      if (aside === done.stop) aside = undefined
+      speaker?.finish()
       endVerse?.()
       onEnd?.()
     }
@@ -191,45 +222,46 @@ export function speakers(ctx, bus, duck) {
         beats = take.beats
         src = ctx.createBufferSource()
         src.buffer = take.buf
-        gate = ctx.createGain()
-        gate.gain.value = gainFor[clip] * gain
-        panner = ctx.createStereoPanner?.() || ctx.createGain()
-        if (panner.pan) panner.pan.value = pan
-        if (cutoff) {
-          const wall = ctx.createBiquadFilter()
-          wall.frequency.value = cutoff
-          wall.Q.value = 0.48
-          src.connect(wall).connect(gate)
-        } else src.connect(gate)
-        gate.connect(panner).connect(bus)
+        const kind = thought
+          ? 'pilot'
+          : Object.hasOwn(announcements, clip)
+            ? 'lift'
+            : Object.hasOwn(recitals, clip)
+              ? 'clue'
+              : Object.hasOwn(roomTakes, clip)
+                ? 'room'
+                : 'device'
+        speaker = stage.start(src, {
+          clip,
+          zone,
+          kind,
+          when,
+          offset,
+          pan,
+          gain: gainFor[clip] * gain,
+          cutoff,
+          track,
+        })
         src.onended = () => {
-          panner.disconnect()
+          speaker.disconnect()
           done()
         }
-        duck.gain.setTargetAtTime(0.44, ctx.currentTime, 0.115)
         src.start(when, offset)
         endVerse = followVerse(ctx, clip, when)
       })
       .catch(done)
     const stop = (immediate = false) => {
       if (!live.has(done)) return
-      if (src) {
-        if (immediate === true) {
-          // A suspended context will not advance a scheduled fade.
-          gate.disconnect()
-          src.stop()
-        } else {
-          gate.gain.setTargetAtTime(0, ctx.currentTime, 0.012)
-          src.stop(ctx.currentTime + 0.047)
-        }
-      }
+      speaker?.stop(immediate === true)
       done()
     }
     done.stop = stop
+    if (thought) aside = stop
     return {
       stop,
       beat: () => {
         if (!beats || !live.has(done)) return
+        speaker?.move()
         const f = (ctx.currentTime - when + offset) * 30,
           i = Math.floor(f),
           s = f - i
@@ -242,6 +274,7 @@ export function speakers(ctx, bus, duck) {
     load,
     clear() {
       for (const v of live) v.stop(true)
+      stage.clear()
     },
   }
 }

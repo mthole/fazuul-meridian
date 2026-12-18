@@ -3,6 +3,7 @@ import { infrastructure } from './infrastructure.js'
 import { quarters } from './quarters.js'
 import { lightRig } from './illumination.js'
 import { canopy } from './sunlight.js'
+import { glider } from './glider.js'
 import { terminal } from './dispatch.js'
 import { standsFor } from './waybook.js'
 import { wardrobe, changeSuit, visibilityChange, costume, liftSuit, shimmer } from './suits.js'
@@ -43,6 +44,7 @@ const world = new T.Scene(),
   eye = new T.PerspectiveCamera(54, 1, 0.05, 650)
 const sky = heavens(world)
 const landscape = group(world)
+const fly = glider(landscape)
 const grove = thicket(engine, world, landscape, eye)
 let crossing
 const weather = canopy(landscape, eye)
@@ -941,6 +943,7 @@ export function draw(t, dt, state) {
     )
   }
   const origin = roomData.center
+  fly(t, dt, state, roomData, sceneArt, localGround, reduceMotion.matches, eye)
   if (floors.includes(roomId)) {
     for (const a of players.values()) {
       const x = a.root.position.x - origin.x,

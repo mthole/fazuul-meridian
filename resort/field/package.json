@@ -12,6 +12,7 @@
     "test:original": "FAZUUL_JUNGLE=original node --test test/game.test.js test/journey.test.js test/streets.test.js",
     "trails": "FAZUUL_JUNGLE=physical node test/trails.js",
     "startup": "node test/startup.js",
+    "first": "node test/first.js",
     "mouse": "node test/mouse.js",
     "passage": "node test/passage.js",
     "lift": "node test/lift.js",

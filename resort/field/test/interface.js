@@ -67,6 +67,7 @@ try {
         terminal: noop,
         toast: noop,
         tune,
+        guide: noop,
         inspect: noop,
         thumbnail: () => '/sun.svg',
       })
@@ -88,7 +89,9 @@ try {
             if ($('#volume').valueAsNumber !== tune()) issues.push(where + ' music level changed')
             if ($('#effects').valueAsNumber !== tune(undefined, 'effects'))
               issues.push(where + ' effects level changed')
-            for (const el of [$('#volume'), $('#effects')]) {
+            if ($('#voices').valueAsNumber !== tune(undefined, 'voices'))
+              issues.push(where + ' voices level changed')
+            for (const el of [$('#volume'), $('#effects'), $('#voices')]) {
               const pct = Math.round(el.valueAsNumber * 100) + '%'
               if (el.nextElementSibling.textContent !== pct || el.getAttribute('aria-valuetext') !== pct)
                 issues.push(where + ' volume readout mismatch')
@@ -156,6 +159,18 @@ try {
         for (const arg of ['coordinates', 'teleport', 'chat', 'whisper', 'loud']) visit('input', arg)
         S.room = places[291]
         visit('input', 'guess')
+        for (const progress of [
+          { mode: 'parts', goal: 'seek', dir: 'S' },
+          { mode: 'parts', goal: 'full' },
+          { mode: 'file', goal: 'file', stamps: ['tower'] },
+          { mode: 'voices', goal: 'voices', dir: 'N', stamps: ['tower', 'chart'] },
+          { mode: null, stamps: ['coils', 'tower', 'voices', 'chart'] },
+        ]) {
+          S.ticket = { room: 291, stamps: [], ...progress }
+          visit('ticket')
+          visit('notebook')
+        }
+        delete S.ticket
         dlg.close()
         return { count: issues.length, issues: issues.slice(0, 12), panels }
       }

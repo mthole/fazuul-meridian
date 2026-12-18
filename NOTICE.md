@@ -22,7 +22,7 @@ Fazuul · Meridian © 2026 its contributors. This program is free software. You 
 
 ## Game audio
 
-The seven music tracks and 66 voice recordings in `resort/field/audio/meridian.pack` were created with ElevenLabs. They are provided only for use with Fazuul · Meridian, including forks and modified versions of the game. See the [game audio terms](resort/field/audio/README.md). Those terms concern only the recordings. The code, including the audio player and packing tool, remains under AGPLv3. The underlying puzzle text and dialogue retain their original terms.
+The seven music tracks and 78 voice recordings in `resort/field/audio/meridian.pack` were created with ElevenLabs. They are provided only for use with Fazuul · Meridian, including forks and modified versions of the game. See the [game audio terms](resort/field/audio/README.md). Those terms concern only the recordings. The code, including the audio player and packing tool, remains under AGPLv3. The underlying puzzle text and dialogue retain their original terms.
 
 The landing animation is captured from the game.
 

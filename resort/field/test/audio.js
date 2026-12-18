@@ -1,7 +1,7 @@
 // Render the shipped synthesizer via the browser's real audio graph.
 // Headless CI can detect a silent cue without a microphone or sound card.
 import { chromium } from 'playwright'
-import { announcements, recitals, roomTakes } from '../public/speech.js'
+import { announcements, recitals, roomTakes, innerVoices } from '../public/speech.js'
 import { recordings } from '../outcomes.js'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -42,6 +42,7 @@ try {
         'ready',
         'win',
         'key',
+        'postmark',
         'teleport',
       ]),
     ]
@@ -256,6 +257,38 @@ try {
     }
   }
   assert(results.padded.rms < results.step.rms * 0.81, 'Carpet failed to muffle footfalls')
+  const walk = await p.evaluate(async () => {
+    const { foley, stepGain } = await import('/foley.js')
+    // Check the actual mix at game cadence. One isolated footstep won't
+    // catch a loop repeating the same pair of left and right sounds.
+    const rate = 44100,
+      count = 18,
+      interval = 0.294
+    const ctx = new OfflineAudioContext(2, Math.ceil((count * interval + 0.36) * rate), rate)
+    const bus = foley(ctx, ctx.destination)
+    const own = stepGain(true)
+    for (let i = 0; i < count; i++)
+      bus.play({ what: 'walk', foot: i % 2 }, { gain: own, pan: i % 2 ? 0.12 : -0.12 }, 0.12 + i * interval)
+    const data = (await ctx.startRendering()).getChannelData(0)
+    const db = (a) => 10 * Math.log10(a.reduce((s, x) => s + x * x, 0) / a.length)
+    const hits = Array.from({ length: count }, (_, i) =>
+      db(data.subarray((0.12 + i * interval) * rate, (0.24 + i * interval) * rate)),
+    )
+    return {
+      own,
+      run: stepGain(true, 1),
+      other: stepGain(false),
+      peak: data.reduce((s, x) => Math.max(s, Math.abs(x)), 0),
+      db: db(data),
+      hits,
+    }
+  })
+  assert(walk.db > -59 && walk.db < -51 && walk.peak < 0.045, 'Check walking mix ' + walk.db + ' dBFS')
+  assert(walk.other < walk.own && walk.run < walk.own)
+  for (const side of [0, 1]) {
+    const hits = walk.hits.filter((_, i) => i % 2 === side)
+    assert(Math.max(...hits) - Math.min(...hits) > 2.5 && new Set(hits.map((v) => v.toFixed(1))).size >= 6)
+  }
   assert(
     results.misted.treble < results.step.treble * 0.58,
     'Mist did not attenuate distant high frequencies',
@@ -298,7 +331,10 @@ try {
           throw Error('Silent or missing ' + clip)
         lengths[clip] = take.buf.duration
       }
+      const aside = voices.play({ clip: 'pilot0think', delay: 0.25 }, 0, 0.55)
+      if (!aside) throw Error('Missing pilot voice')
       voices.play({ clip: 'ruckus', delay: 1.37 }, 0.64, 0.47)
+      if (voices.play({ clip: 'pilot1think' }, 0, 0.55)) throw Error('Pilot interrupted another speaker')
       await Promise.resolve()
       const output = await ctx.startRendering()
       const energy = (i, a, b) =>
@@ -311,12 +347,83 @@ try {
       if (energy(1, 1.4, 4.1) < 2 * energy(0, 1.4, 4.1)) throw Error('No voice panning')
       return lengths
     },
-    [...recordings, ...Object.keys(announcements), ...Object.keys(recitals), ...Object.keys(roomTakes)],
+    [
+      ...recordings,
+      ...Object.keys(innerVoices),
+      ...Object.keys(announcements),
+      ...Object.keys(recitals),
+      ...Object.keys(roomTakes),
+    ],
   )
-  assert.equal(Object.keys(takes).length, 66)
+  assert.equal(Object.keys(takes).length, 78)
   for (const [clip, seconds] of Object.entries({ ...recitals, ...roomTakes }))
     assert(Math.abs(takes[clip] - seconds) < 0.09, 'Check the duration of ' + clip)
-  console.log('Decoded all 66 local voice clips. Ruckus delay, setup, punchline and panning passed.')
+  console.log('Decoded all 78 local voice clips. Ruckus delay, setup, punchline and panning passed.')
+  const space = await p.evaluate(async () => {
+    const { soundstage } = await import('/soundstage.js')
+    const result = {}
+    // Send an impulse down each real voice path and a steady control
+    // signal through the music fader on its own channel.
+    for (const [name, clip, kind, zone] of [
+      ['visor', 'pilot0fit', 'pilot', 'city'],
+      ['lift', 'closing', 'lift', 'lab'],
+      ['hall', 'echo4', 'clue', 'city'],
+      ['square', 'snuge', 'device', 'city'],
+      ['trees', 'snuge', 'device', 'jungle'],
+    ]) {
+      const rate = 44100,
+        ctx = new OfflineAudioContext(3, rate * 3, rate)
+      const fader = ctx.createGain(),
+        bus = ctx.createGain()
+      const merge = ctx.createChannelMerger(3),
+        split = ctx.createChannelSplitter(2)
+      bus.connect(split)
+      for (let c = 0; c < 2; c++) split.connect(merge, c, c)
+      fader.connect(merge, 0, 2)
+      merge.connect(ctx.destination)
+      const music = ctx.createConstantSource()
+      music.connect(fader)
+      music.start()
+      const src = ctx.createBufferSource()
+      src.buffer = ctx.createBuffer(1, rate, rate)
+      src.buffer.getChannelData(0)[0.3 * rate] = 1
+      const stage = soundstage(ctx, bus, fader)
+      const cue = stage.start(src, { clip, kind, zone, when: 0.65, offset: 0, gain: 1, pan: 0 })
+      src.start(0.65)
+      const buf = await ctx.startRendering()
+      const strength = (t0, t1) => {
+        const a = buf.getChannelData(0),
+          b = buf.getChannelData(1)
+        let total = 0,
+          width = 0
+        for (let i = Math.floor(rate * t0); i < rate * t1; i++) {
+          total += a[i] * a[i] + b[i] * b[i]
+          width += (a[i] - b[i]) ** 2
+        }
+        return { total, width }
+      }
+      const bg = buf.getChannelData(2)
+      result[name] = {
+        first: strength(0.95, 0.954).total,
+        reflections: strength(0.955, 1.23),
+        tail: strength(1.23, 1.85).total,
+        before: bg[rate / 2],
+        during: bg[rate],
+        after: bg[rate * 2.9],
+      }
+      cue.disconnect()
+    }
+    return result
+  })
+  for (const r of Object.values(space)) {
+    assert(r.first > 0.007 && r.first < 0.63)
+    assert(r.reflections.width > 0 && r.reflections.total < r.first * 0.33, 'Reflection masked direct speech')
+    assert.equal(r.before, 1, 'Ducked before playback')
+    assert(r.during > 0.79 && r.during < 0.96 && r.after > 0.99, 'Check the score during speech')
+  }
+  assert(space.hall.tail > space.lift.tail * 10 && space.lift.tail > space.visor.tail)
+  assert(space.square.tail > space.trees.tail)
+  console.log('Five voice spaces, stereo reflection, direct clarity and music lead-in and recovery passed')
   const settings = await p.evaluate(async () => {
     const a = await import('/sound.js')
     const events = []
@@ -332,6 +439,8 @@ try {
     if (events.length) throw Error('Started before a gesture')
     a.tune(0.14)
     a.tune(0.72, 'effects')
+    if (a.tune(undefined, 'voices') !== 0.55) throw Error('Speech follows changed effects level')
+    a.tune(0.41, 'voices')
     a.music('city')
     await a.startSound()
     await new Promise((r) => setTimeout(r, 400))
@@ -341,24 +450,80 @@ try {
     a.playCue('win')
     if (events.length !== ctx) throw Error('Playing while muted')
     await a.switchSound()
+    a.tune(0, 'voices')
+    if (a.innerVoice('pilot1here')) throw Error('Voices mute leaked a thought')
+    a.tune(0.41, 'voices')
     a.tune(0, 'effects')
+    if (!a.innerVoice('pilot1here')) throw Error('Effects mute hid the voice')
     const count = events.length
     a.playCue('win')
     if (events.length !== count) throw Error('Effects disabled')
     await a.switchSound()
     a.tune(0.72, 'effects')
-    return [a.tune(), a.tune(undefined, 'effects')]
+    return [a.tune(), a.tune(undefined, 'effects'), a.tune(undefined, 'voices')]
   })
-  assert.deepEqual(settings, [0.14, 0.72])
+  assert.deepEqual(settings, [0.14, 0.72, 0.41])
   await p.reload()
   assert.deepEqual(
     await p.evaluate(async () => {
       const { tune } = await import('/sound.js')
-      return [tune(), tune(undefined, 'effects')]
+      return [tune(), tune(undefined, 'effects'), tune(undefined, 'voices')]
     }),
     settings,
   )
   console.log('Audio activation, mute, resume and independent volume settings passed')
+  const motion = await p.evaluate(async () => {
+    const a = await import('/sound.js')
+    const pans = []
+    const connect = AudioNode.prototype.connect
+    AudioNode.prototype.connect = function (node, ...args) {
+      if (this instanceof GainNode && node instanceof StereoPannerNode) pans.push([this, node])
+      return connect.call(this, node, ...args)
+    }
+    try {
+      if (!(await a.startSound())) await a.switchSound()
+      pans.length = 0 // Ignore the speaker's unmute chime.
+      const origin = { x: 5, z: 0 },
+        ear = { x: 0, z: 0 }
+      const eye = { matrixWorld: { elements: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1] } }
+      const source = a.roomSound(
+        { cue: 'hunger', room: 299, want: 1 },
+        origin,
+        null,
+        { root: { position: ear } },
+        eye,
+      )
+      const start = performance.now()
+      while (pans.length < 2 && performance.now() - start < 2400) await new Promise((r) => setTimeout(r, 25))
+      if (pans.length < 2) throw Error('No voice panner')
+      const [trim, position] = pans.at(-1)
+      const read = () => [position.pan.value, trim.gain.value]
+      const first = read()
+      eye.matrixWorld.elements[0] = -1
+      ear.x = -8.3
+      for (let i = 0; i < 22; i++) {
+        source.beat()
+        await new Promise((r) => setTimeout(r, 42))
+      }
+      const last = read()
+      source.stop()
+      await a.switchSound()
+      return { first, last }
+    } finally {
+      AudioNode.prototype.connect = connect
+    }
+  })
+  assert(
+    motion.first[0] > 0.33 && motion.last[0] < -0.33 && motion.last[1] < motion.first[1] * 0.89,
+    JSON.stringify(motion),
+  )
+  console.log('Camera turn reverses the voice. Walking away lowers it.')
+  await p.evaluate(() => {
+    localStorage.clear()
+    localStorage.meridianEffects = '0'
+  })
+  await p.reload()
+  assert.equal(await p.evaluate(async () => (await import('/sound.js')).tune(undefined, 'voices')), 0)
   const listen = await browser.newPage()
   await listen.route('**/main.js', (r) => r.fulfill({ body: '', contentType: 'text/javascript' }))
   const fetched = []

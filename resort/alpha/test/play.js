@@ -55,6 +55,7 @@ try {
   const phone = await open(true)
   const one = randomBytes(20).toString('hex')
   await enter(pilot, 'Juno', one, await issue())
+  await pilot.waitForSelector('#pass[data-goal="gate"]')
   const send = async (p, cmd) => {
     await p.keyboard.press('Enter')
     await p.fill('#command', cmd)
@@ -66,6 +67,7 @@ try {
   console.log('Invitation, account and movement passed.')
   await enter(phone, 'Juno', one)
   assert.equal(await phone.textContent('#number'), target)
+  await phone.waitForSelector('#pass[data-goal="seek"]')
   await pilot.waitForFunction(() => document.getElementById('loading').innerText.includes('another window'))
   await pilot.close()
   await host.reload()

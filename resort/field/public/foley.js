@@ -5,6 +5,8 @@ import { duration, revealAt } from './acting.js'
 // each gesture as the animation, independent of the display's frame rate.
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n))
 const pitches = { red: 293.66, purple: 349.23, green: 440, yellow: 523.25, blue: 659.26 }
+// Faster steps overlap more, so each one sits further under the score.
+export const stepGain = (local, sprint = 0) => (local ? 0.37 : 0.25) * (1 - 0.117 * sprint)
 export function foley(ctx, bus) {
   const events = new Set()
   const noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 3.6), ctx.sampleRate)
@@ -22,6 +24,10 @@ export function foley(ctx, bus) {
   function clear() {
     for (const v of events) halt(v)
   }
+  // Independent stream so another player's actions don't cycle the
+  // left and right boots through a fixed pair of tones.
+  let stepSeed = 8173
+  const stepNoise = () => (stepSeed = (1664525 * stepSeed + 1013904223) >>> 0) / 4294967296
   let next = 0
   function play(m, { pan = 0, end = pan, gain = 1, cutoff } = {}, time = ctx.currentTime + 0.008) {
     const v = m.what
@@ -62,6 +68,9 @@ export function foley(ctx, bus) {
       const a = ctx.createGain()
       a.gain.setValueAtTime(0, start)
       a.gain.linearRampToValueAtTime(amplitude, start + Math.min(attack, tail * 0.87))
+      // A rolling sole stays in contact well past the heel strike.
+      if (v === 'walk' && attack < tail * 0.49)
+        a.gain.exponentialRampToValueAtTime(amplitude * 0.12, start + tail * 0.54)
       a.gain.exponentialRampToValueAtTime(0.00001, stop)
       if (filter) src.connect(filter).connect(a)
       else src.connect(a)
@@ -749,27 +758,49 @@ export function foley(ctx, bus) {
         break
       }
       case 'walk': {
+        // Keep the heel on the exact animation frame. Change the pressure,
+        // material and roll of the sole, never the player's cadence.
         const { soft, wet, metal, foot } = m
-        const f = foot ? 1.04 : 0.957
+        const rush = m.sprint ?? 0
+        const weight = 0.65 + stepNoise() * 0.58
+        const f = (foot ? 1.016 : 0.984) * (0.88 + 0.25 * stepNoise())
+        const grain = 0.76 + 0.51 * stepNoise()
+        const roll = (0.061 + stepNoise() * 0.178) * (1 - 0.31 * rush)
+        const toe = 0.28 + 1.05 * stepNoise()
+        const tail = (0.81 + stepNoise() * 0.34) * (1 - 0.16 * rush)
         if (m.carpet) {
-          tone(0.023, 105 * f, 49, 0.192, 0.048, 0.023)
-          air(0.011, 408, 114, 0.233, 0.148, 0.034, 0.58)
-          air(0.19, 1181, 466, 0.171, 0.067, 0.057, 1.25)
+          tone(0.023, 93 * f, 45, 0.169 * tail, 0.021 * weight, 0.021)
+          air(0.011, 380 * grain, 127, 0.25 * tail, 0.099 * weight, 0.029, 0.58)
+          air(roll, 1154 * grain, 466, 0.165 * tail, 0.052 * toe, 0.047, 1.25)
           break
         }
-        tone(0.018, (metal ? 190 : 133) * f, 55, 0.139, 0.097, 0.004)
-        air(0.014, soft ? 821 : 479, 166, 0.156, soft ? 0.221 : 0.257, 0.008, 0.43)
+        // A little weight low down with a softer, noisy edge on top.
+        tone(0.012, (metal ? 145 : soft ? 96 : 100) * f, 57 * f, 0.133 * tail, 0.031 * weight, 0.011)
         air(
-          0.15,
-          wet ? 3270 : soft ? 2631 : 2024,
-          wet ? 409 : 580,
-          0.167,
-          wet ? 0.154 : soft ? 0.126 : 0.067,
-          0.033,
-          0.77,
+          0.004,
+          (soft ? 598 : 436) * grain,
+          120 * f,
+          0.184 * tail,
+          (soft ? 0.124 : 0.151) * weight,
+          0.007 + stepNoise() * 0.012,
+          0.51,
         )
-        if (metal) tone(0.052, 356 * f, 337 * f, 0.159, 0.051, 0.006, 'triangle')
-        if (wet) air(0.336, 1420, 1761, 0.217, 0.127, 0.041, 0.59)
+        air(
+          roll,
+          (wet ? 2680 : soft ? 2140 : 1630) * grain,
+          wet ? 454 : 580,
+          0.152 * tail,
+          (wet ? 0.097 : soft ? 0.084 : 0.051) * toe,
+          0.013 + stepNoise() * 0.019,
+          0.69,
+        )
+        if (stepNoise() < (soft ? 0.65 : 0.32)) {
+          const drag = 0.28 + 0.18 * stepNoise()
+          air(roll * 0.4, 401 * f, (soft ? 2159 : 1423) * grain, 0.25 * tail, 0.048 * toe, drag * 0.23, 0.69)
+          air(drag, 1860 * grain, 920 * f, 0.122 * tail, 0.027 * weight, 0.013, 0.78)
+        }
+        if (metal) tone(roll * 0.41, 343 * f, 317 * f, 0.154 * tail, 0.023 * toe, 0.008, 'triangle')
+        if (wet) air(roll + 0.079, 1260 * f, 1911 * grain, 0.197 * tail, 0.066 * toe, 0.031, 0.59)
         break
       }
       case 'bells':
@@ -783,6 +814,13 @@ export function foley(ctx, bus) {
       case 'win':
         for (const [i, f] of [196, 293.66, 392, 493.88, 587.33, 783.99, 1174.66].entries())
           bell(i * 0.133, f, 0.079, 1.7)
+        break
+      case 'postmark':
+        air(0.01, 1020, 3812, 0.143, 0.076, 0.069, 0.64)
+        thump(0.132, 0.34)
+        snap(0.135, 0.72, 0.28)
+        snap(0.188, 1.14, 0.105)
+        bell(0.207, 784, 0.017, 0.54)
         break
       case 'key':
         snap(0, 1.42, 0.34)

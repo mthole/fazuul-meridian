@@ -41,9 +41,12 @@ import { armSound, playCue, music, tune } from './sound.js'
 import { spokenWords } from './speech.js'
 import { lostSlots } from './response.js'
 import { menus } from './menus.js'
+import { standby } from './ticket.js'
 
 const $ = (s) => document.querySelector(s),
   dlg = $('dialog'),
+  cover = $('#cover'),
+  promptBar = $('#prompt'),
   field = $('#command'),
   canvas = $('#scene')
 const paths = {
@@ -160,6 +163,7 @@ function log(text, kind = 'info', from, quiet = false, voice, replace) {
   copy.append(document.createTextNode(spoken))
   line.append(copy)
   line.className = kind
+  if (!from && /^(Transit failed\.|Taken · |Assembled · )/.test(text)) line.classList.add('receipt')
   if (voice) line.classList.add('recited')
   line.entry = entry
   if (kind === 'discovery' && text.length > 130) line.classList.add('passage')
@@ -209,13 +213,19 @@ const ui = menus({
   thumbnail,
   inspect,
   tune,
+  guide: (op) => pass.change(op),
   sample: (what = 'ready') => playCue(what),
   recall: (note) => {
     // Replaying a memory stays entirely on this device. No new turn,
     // discovery, public gesture or machine activation.
     const vision = note?.vision ?? S.thought?.vision
     if (!vision) return
-    if (note) readVision({ thought: { source: vision === 'port' ? 'platform' : 'echo' }, text: note.text })
+    if (note)
+      readVision({
+        thought: { source: vision === 'port' ? 'platform' : 'echo' },
+        title: note.title,
+        text: note.text,
+      })
     S.thought = { room: S.room.id, id: S.id, what: 'recall', vision }
     flash(S.thought)
   },
@@ -236,12 +246,13 @@ const ui = menus({
   },
   close: () => dlg.close(),
 })
+const pass = standby({ $, S, ui, send, catalog, toast })
 const clearDrag = directManipulation({ pack: $('#pack'), ui, S, pick, toast })
 function readVision(line) {
   walking = null
   clearDrag()
   resetControls()
-  if (!$('#prompt').hidden) promptVisible(false)
+  if (!promptBar.hidden) promptVisible(false)
   S.reading = line
   ui.open('thought', line)
 }
@@ -429,7 +440,7 @@ function receive(m) {
     resetControls()
     clearDrag()
     if (dlg.open) dlg.close()
-    if (!$('#prompt').hidden) promptVisible(false)
+    if (!promptBar.hidden) promptVisible(false)
     crossingTrip = { pending: [], sail: m.trip === 'sail', to: m.to, reading }
     watchLanding(crossingTrip)
     try {
@@ -466,7 +477,7 @@ function finishTrip(discard = false) {
     if (!previous.ready && landing === previous) {
       // Skip acts immediately, even if a room packet is missing. Don't let
       // the old room accept input while we wait for the server to catch up.
-      $('#cover').hidden = false
+      cover.hidden = false
       $('#loading').textContent = 'Opening the landing…'
       send({ t: 'resync' })
     }
@@ -506,7 +517,7 @@ function connect() {
     dlg.close()
     $('#online').classList.remove('connected')
     $('#online span').textContent = e.code === 1013 ? 'Full' : 'Offline'
-    $('#cover').hidden = false
+    cover.hidden = false
     $('#loading').textContent =
       e.code === 4001
         ? 'This traveler moved to another window. Reload to join again.'
@@ -529,7 +540,11 @@ function connect() {
 }
 function deliver(m) {
   switch (m.t) {
+    case 'ticket':
+      pass.update(m)
+      break
     case 'hello':
+      pass.hello(m.fresh)
       S.id = previous = m.id
       if (!hosted) {
         key = m.key
@@ -623,6 +638,10 @@ function deliver(m) {
     }
     case 'room': {
       const entered = S.room?.id !== m.id
+      // The custodian or another pilot can refresh this street between
+      // pointerdown and click. Leave an unchanged compass under the finger.
+      const exitsChanged =
+        entered || Object.keys(cardinal).some((d) => S.room.exits[d]?.id !== m.exits[d]?.id)
       // On arrival the door can be on a different wall in the same room.
       // Turn toward the new opening while the tunnel still covers the view.
       if (m.id === 351 && !entered && S.pos?.room === 351 && portalSide(S.room) !== portalSide(m)) {
@@ -643,7 +662,7 @@ function deliver(m) {
         music(m.zone)
       }
       rebuild(m, catalog, sceneClick)
-      rose()
+      if (exitsChanged) rose()
       ui.refresh('room')
       break
     }
@@ -678,7 +697,7 @@ function deliver(m) {
       S.visitors = m.visitors
       if (changedRoster) ui.refresh('visitors')
       sync(m.visitors, S.id, (pid) => ui.open('player', pid), m.passers)
-      if (!landing) $('#cover').hidden = true
+      if (!landing) cover.hidden = true
       break
     }
     case 'moment':
@@ -748,7 +767,7 @@ function compose(value) {
   field.focus({ preventScroll: true })
 }
 function promptVisible(show, value = 'cmd') {
-  $('#prompt').hidden = !show
+  promptBar.hidden = !show
   $('#radio').hidden = show
   document.body.classList.toggle('composing', show)
   if (show) {
@@ -798,7 +817,7 @@ armSound(
   },
   () => toast('Sound could not start. Tap the speaker to try again.'),
 )
-$('#prompt').onsubmit = (e) => {
+promptBar.onsubmit = (e) => {
   e.preventDefault()
   const text = field.value.trim()
   if (mode === 'cmd') terminal(text)
@@ -1203,6 +1222,7 @@ function renderFrame(ms) {
       Math.hypot(joyX, joyY) > 0.07 ||
       steeringKeys.some((key) => keys.has(key))
     )
+    pass.frame(ms, dlg.open || leaving || ride.active || !!landing || !promptBar.hidden || !cover.hidden)
     draw(ms / 1000, dt, S)
     if (!dlg.open) track(S, ms, walking?.from === S.room.id ? walking.d : lastRoute?.next?.[0])
   }

@@ -2,7 +2,8 @@
 // never read layout between writes while the camera moves.
 const container = document.querySelector('#tags')
 const sizes = new WeakMap()
-const controls = 'header,#context,#notice,#radio,#prompt,#transcript,#pack,#stick,#rose,#boarding'
+const controls =
+  'header,#pass,#aside,#context,#notice,#radio,#prompt,#transcript,#pack,#stick,#rose,#boarding'
 let stale = true,
   reserved = []
 const invalidate = () => {

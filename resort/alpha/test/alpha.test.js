@@ -142,6 +142,11 @@ test('local control, private game and status on separate ports, authenticated We
     return first.history.findLast(match)
   }
   const pos = await waitFor((m) => m.t === 'position')
+  const ticket = await waitFor((m) => m.t === 'ticket')
+  assert.equal(ticket.goal, 'gate')
+  assert.equal(ticket.dir, 'W')
+  first.ws.send(JSON.stringify({ t: 'ticket', op: 'hide', token: pos.token }))
+  await waitFor((m) => m.t === 'ticket' && m.mode === null)
   first.ws.send(
     JSON.stringify({
       t: 'book',

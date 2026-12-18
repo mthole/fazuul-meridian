@@ -1,4 +1,5 @@
 import { broadcast, callCrew, expireCalls, fadeTraces, readBook, traceView, writeBook } from './commons.js'
+import { changeTicket, concourse, sendTicket, stamp } from './standby.js'
 import { moment, privateMoment } from './events.js'
 import { signal } from './signals.js'
 import { cabView, crossSill, leaveLanding, arriveInCar, resumeLift } from './elevator.js'
@@ -199,6 +200,7 @@ export class Game {
         consent: false,
         wins: 0,
       }
+      if (d.room === 1) d.ticket = { mode: 'parts' }
     }
     // Restore only inscriptions this pilot previously read on the prototype.
     for (const n of d.notes) {
@@ -357,6 +359,7 @@ export class Game {
         p.d.notes.splice(Math.max(0, drop), 1)
       }
     }
+    stamp(p, title, thought)
     this.tell(p, text, 'discovery', undefined, thought, staged)
   }
   tell(p, text, kind = 'info', from, thought, staged) {
@@ -370,6 +373,10 @@ export class Game {
     for (const u of this.people.values()) this.tell(u, text, 'news')
   }
   fx(p, what, props) {
+    if (p.d.ticket?.mode === 'parts' && props?.k === 0 && !props.bad) {
+      if (what === 'take') p.button = p.d.room
+      if (what === 'press') delete p.button
+    }
     signal(this, p, what, props)
   }
   pulse(room, what, voice) {
@@ -415,6 +422,7 @@ export class Game {
       riding: this.world.lift?.riders.includes(p.key) ?? false,
       guide: a.liftWalk?.kind,
     })
+    sendTicket(this, p)
   }
   locate(p, via, renew = true) {
     const { room, x, z, angle } = p.d
@@ -506,6 +514,9 @@ export class Game {
           }
         }
       }
+      if ([...this.dirty].some(concourse))
+        for (const p of this.people.values())
+          if (p.d.ticket?.mode === 'parts' && concourse(p.d.room)) sendTicket(this, p)
       this.dirty.clear()
     }
     this.sendFrames()
@@ -697,10 +708,12 @@ export class Game {
       p.district = undefined
       // A repeat must not invalidate an action sent as the landing opens.
       this.locate(p, undefined, false)
+      p.lastTicket = undefined
       this.pack(p)
       this.touch(p.d.room)
       return this.flush()
     }
+    if (m.t === 'ticket') return changeTicket(this, p, m)
     if (m.t === 'book') return writeBook(this, p, m)
     if (m.t === 'crew') return callCrew(this, p, m)
     if (m.t === 'profile') {
