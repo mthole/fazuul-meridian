@@ -253,7 +253,11 @@ export function menus({
     const top = refresh ? dlg.scrollTop : 0
     const changedLights = room.id === 318 && room.device.lights.join() !== panelLights
     panelLights = room.device.lights.join()
-    const msg = refresh && !changedLights ? $('.feedback')?.textContent : ''
+    // A changed relay invalidates a stale interlock message, but never the
+    // flight announcement or a player's message to the operator.
+    const last = refresh && $('.feedback')
+    const keep = last && (!changedLights || ['news', 'chat', 'private'].includes(last.dataset.kind))
+    const msg = keep ? last.textContent : ''
     inspect(null)
     view = page
     arg = payload
@@ -338,6 +342,10 @@ export function menus({
         sub = robot ? 'In motion' : personal ? 'In hand · ' + (payload + 1) + ' / 6' : 'On the ground'
         body =
           '<div id="viewer"' + tier(k) + '><small>Drag to turn</small>' + chip(k) + '</div>' + para(o.look)
+        if (k === 59)
+          body += para(
+            'Crack it for 2, 5 or 12 crackers. Trade them with nearby pilots for parts, clues or help. You can escape without spending any.',
+          )
         if (!personal) {
           const full = bag.length >= 6
           body += row(
@@ -533,7 +541,15 @@ export function menus({
         if (bag.includes(58))
           body += row(btn('cmd', 'Think of ' + u.name, 'think #' + (bag.indexOf(58) + 1) + ' at ' + u.id))
         if (bag.length) body += title('Give one object') + tiles(bag, 'present')
-        if (pack.crackers > 1) body += formInput('How many crackers?', 'Give', 'give')
+        if (pack.crackers > 1)
+          body +=
+            title('Give crackers') +
+            para('You have ' + pack.crackers + '. Keep at least one. Agree on a trade before paying.') +
+            '<form data-form="give" class="row"><input type="number" inputmode="numeric" name="text" aria-label="Crackers to give" placeholder="1–' +
+            (pack.crackers - 1) +
+            '" min="1" max="' +
+            (pack.crackers - 1) +
+            '" required><button class="primary">Give</button></form>'
         break
       }
       case 'apply':
@@ -620,7 +636,7 @@ export function menus({
         if (room.id === 298) body += courtPanel(room.device)
         if (room.id === 291)
           body += para(
-            'Build a word from syllables. Correct letters stay visible. Your guess is shouted out loud.',
+            'Yell a guess to the room. Letters in the right places stay lit for everyone. The first pilot to yell the whole word wins.',
           )
         if (room.id === 352) {
           body += para(
@@ -678,9 +694,7 @@ export function menus({
         if (payload === 'guess') {
           body +=
             card('<b id="wordMask">' + esc(room.device.detail) + '</b>') +
-            para(
-              'Tap a syllable for each pair of spaces or type your guess. You can try again until the timer runs out.',
-            )
+            para('Tap syllables or type. Letters in the right places stay lit. Yell the whole word to win.')
           body +=
             '<div class="pairs">' +
             syllables.map((t) => btn('syllable', t, t)).join('') +
@@ -691,7 +705,7 @@ export function menus({
       }
       case 'profile':
         h = 'Players'
-        sub = 'Your profile · ' + pack.crackers + ' crackers'
+        sub = 'Your profile · ' + pack.crackers + (pack.crackers === 1 ? ' cracker' : ' crackers')
         selectedColor = a.color
         body =
           '<form data-form="profile">' +
@@ -1020,7 +1034,9 @@ export function menus({
       esc(h) +
       '</h2>' +
       body +
-      '<div role="status" class="feedback">' +
+      '<div role="status" class="feedback" data-kind="' +
+      esc(keep ? last.dataset.kind : '') +
+      '">' +
       esc(msg) +
       '</div>'
     // A room update can arrive halfway through a line. Keep the nodes
@@ -1309,10 +1325,11 @@ export function menus({
     }[f]
     if (f === 'guess') {
       cmd(text)
-      open('site', null, true)
+      form.elements.text.value = ''
+      if (!touch) form.elements.text.focus({ preventScroll: true })
       return
     }
-    if (text) go(text)
+    if (text) go(text, f === 'coordinates')
   }
   return {
     open,
@@ -1329,6 +1346,24 @@ export function menus({
         dlg.removeAttribute('aria-describedby')
         delete dlg.dataset.side
         delete dlg.dataset.page
+      }
+    },
+    outcome(type) {
+      if (!dlg.open) return
+      if (
+        type === 'wordwin' &&
+        S.room.id === 291 &&
+        (view === 'site' || (view === 'input' && arg === 'guess'))
+      )
+        dlg.close()
+      if (type === 'scatter' && view === 'input' && arg === 'coordinates') {
+        const f = $('[data-form="coordinates"] input')
+        if (!f) return
+        f.setAttribute('aria-invalid', 'true')
+        if (!touch) {
+          f.focus({ preventScroll: true })
+          f.select()
+        }
       }
     },
     feedback(m) {

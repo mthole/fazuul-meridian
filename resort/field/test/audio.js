@@ -1,7 +1,7 @@
 // Render the shipped synthesizer via the browser's real audio graph.
 // Headless CI can detect a silent cue without a microphone or sound card.
 import { chromium } from 'playwright'
-import { announcements, recitals } from '../public/speech.js'
+import { announcements, recitals, roomTakes } from '../public/speech.js'
 import { recordings } from '../outcomes.js'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -74,6 +74,78 @@ try {
       port: { what: 'stand', vision: 'port' },
       dismissed: { what: 'stand', vision: 'port' },
     }
+    const { lifetime, lineFor } = await import('/orchestra.js')
+    // Render all environmental cues, plus the short answers that follow
+    // the actor's own timeline (so don't need a room lifetime).
+    const responses = [
+      'snap',
+      'dodge',
+      'catch',
+      'mesh',
+      'shield',
+      'burst',
+      'full',
+      'grab',
+      'shrink',
+      'restore',
+    ]
+    const variations = {
+      empty: { cue: 'pinpricks', parts: [] },
+      return: { cue: 'lid', room: 193 },
+      echo: { cue: 'hunger', room: 304 },
+      cold: { cue: 'pulse', warm: false },
+      fade: { cue: 'chorus', count: 2, rising: false },
+      retract: { cue: 'globes', count: 0, previous: 5 },
+      ready: { cue: 'relay', lights: [true, true, true, true] },
+      ring: { cue: 'refused', fault: 'ring' },
+      load: { cue: 'refused', fault: 'load' },
+      darkness: { cue: 'pulses', count: 0 },
+      late: { cue: 'movie', frame: 843, elapsed: 18.1 },
+    }
+    for (const frame of [836, 837, 838, 840, 841, 842, 843, 845, 846, 847, 848])
+      variations[frame] = { cue: 'movie', frame }
+    for (const cue of [
+      'flow',
+      'seam',
+      'cloak',
+      'detector',
+      'seal',
+      'link',
+      'flood',
+      'circuit',
+      'resonate',
+      'shaft',
+    ])
+      variations[cue + 'Off'] = { cue, on: false }
+    for (const name of [...Object.keys(lifetime), ...responses, ...Object.keys(variations)]) {
+      const cue = variations[name]?.cue ?? name
+      const room = { hunger: 299, lid: 349, chorus: 303, pulses: 311, projector: 333 }[cue]
+      const m = {
+        what: 'room',
+        cue,
+        room,
+        frame: 835,
+        on: true,
+        rising: true,
+        count: cue === 'payout' ? 12 : 3,
+        previous: 2,
+        trail: [5, 4, 1],
+        want: 14,
+        parts: [{ index: 2 }, { index: 1 }, { index: 0 }],
+        pans: [-0.82, 0, 0.77, 0.29],
+        warm: true,
+        charged: true,
+        swap: true,
+        lights: [false, true, false, false],
+        switched: [0, 1, 2, 3],
+        fault: 'channels',
+        ...variations[name],
+      }
+      if (name === 'echo' && !lineFor(m)?.cutoff) throw Error('No wall filter')
+      if (name === 'hunger' && lineFor(m)?.cutoff) throw Error('Voice filtered in own room')
+      if (name === 'late' && lineFor(m)?.seek !== m.elapsed) throw Error('Voice missed the start offset')
+      extra['room/' + name] = m
+    }
     for (const kind of [...list, 'rejected', 'sweep', 'mute', 'busy', ...visions, ...Object.keys(extra)]) {
       const vision = visions.includes(kind) ? kind : null
       const rate = 24000,
@@ -82,8 +154,12 @@ try {
       const ctx = new OfflineAudioContext(
         2,
         Math.ceil(
-          Math.max(duration(cue.what, cue) + 1.56, extra[kind] ? (cue.vision === 'port' ? 17 : 6) : 3.2) *
-            rate,
+          (cue.what === 'room'
+            ? (lifetime[cue.cue] ?? 2) + 0.21 - (cue.elapsed || 0)
+            : Math.max(
+                duration(cue.what, cue) + 1.56,
+                extra[kind] ? (cue.vision === 'port' ? 17 : 6) : 3.2,
+              )) * rate,
         ),
         rate,
       )
@@ -134,11 +210,14 @@ try {
     } else if (what === 'busy') assert.equal(m.queued, 24)
     else {
       assert(m.peak < 0.95, what + ' clips at ' + m.peak)
-      assert(m.rms > 0.00065, what + ' is too quiet at ' + m.rms)
+      assert(m.rms > (what.startsWith('room/') ? 0.0001 : 0.00065), what + ' is too quiet at ' + m.rms)
       if (m.vision) assert(m.last > 2.5, 'Missing private sound for ' + m.vision)
       assert(m.queued === 1, what + ' scheduled ' + m.queued + ' voices')
     }
   }
+  assert(results['room/late'].first > 0.3 && results['room/late'].last < 2, 'Replayed an earlier movie cue')
+  assert(results['room/ready'].last > 1.2)
+  assert(results['room/pinpricks'].last > results['room/empty'].last)
   const { sweep, combine, press, clap, kick, think } = results
   assert(sweep.L > 0.2 && sweep.R > 0.2, 'Object did not move left to right')
   assert(Math.abs(combine.at - 1.86 * 0.47) < 0.18)
@@ -186,12 +265,12 @@ try {
       if (energy(1, 1.4, 4.1) < 2 * energy(0, 1.4, 4.1)) throw Error('No voice panning')
       return lengths
     },
-    [...recordings, ...Object.keys(announcements), ...Object.keys(recitals)],
+    [...recordings, ...Object.keys(announcements), ...Object.keys(recitals), ...Object.keys(roomTakes)],
   )
-  assert.equal(Object.keys(takes).length, 33)
-  for (const [clip, seconds] of Object.entries(recitals))
+  assert.equal(Object.keys(takes).length, 66)
+  for (const [clip, seconds] of Object.entries({ ...recitals, ...roomTakes }))
     assert(Math.abs(takes[clip] - seconds) < 0.09, 'Check the duration of ' + clip)
-  console.log('Decoded all 33 local voice clips. Ruckus delay, setup, punchline and panning passed.')
+  console.log('Decoded all 66 local voice clips. Ruckus delay, setup, punchline and panning passed.')
   const settings = await p.evaluate(async () => {
     const a = await import('/sound.js')
     const events = []

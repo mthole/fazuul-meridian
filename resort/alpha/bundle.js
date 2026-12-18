@@ -18,11 +18,11 @@ import { createHash } from 'node:crypto'
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const kit = new URL('./kit/', import.meta.url)
 const tests =
-  'arcade.test atlas audio browser-engine browser clearance coop crossings encounters experiences game.test guide inspector interface journey.test jungle lift lift.test motion mouse passage performers reel reliefmap salience.test scenes signals.test solve soundbank.test startup streets.test survey trails trails.test transfer transporter transporter.test underfoot visions walk'
+  'arcade.test atlas audio browser-engine browser clearance coop crossings encounters events.test experiences game.test guide inspector interface journey.test jungle lift lift.test moments motion mouse passage performers reel reliefmap salience.test scenes screenings signals.test solve soundbank.test startup streets.test survey trails trails.test transfer transporter transporter.test underfoot visions walk workings'
 const client =
-  'acting arcade atelier bake bazaar boot chart city controls crossing decks echoes elevator fauna fixtures flora foley footing forms gestures halls island labels land landmarks layout lift light look main menus meridian mechanisms passage paths performance port props relic relief resonance response routes sculpt shrines sky sound soundtrack sparks speech stream terrain thicket threshold view visions wonders'
+  'acting arcade atelier bake bazaar boot chart cinema city controls crossing decks echoes elevator fauna fixtures flora foley footing forms gates gestures halls island labels land landmarks layout lift light look machinery main menus meridian mechanisms moments orchestra passage paths performance port props reactions relic relief resonance response routes sculpt shrines sky sound soundtrack sparks speech stagecraft stream suits terrain thicket threshold view visions wonders'
 const field =
-  'assets catalog descriptions devices elevator engine geography outcomes places server signals sites trails'
+  'assets catalog descriptions devices elevator engine events geography outcomes places server signals sites trails'
 const host = 'accounts bundle health island publication service snapshots start tunnel restore'
 const from = (dir, names, suffix = '') => names.split(' ').map((name) => dir + '/' + name + suffix)
 export const manifest = [

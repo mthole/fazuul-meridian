@@ -1,3 +1,4 @@
+import { artifact } from './relic.js'
 import { marker, port } from './mechanisms.js'
 import * as T from './three.js'
 import {
@@ -275,7 +276,8 @@ function spring(g, q, r, live) {
   cyl(g, '#539cb5', 0, 0.387, 1.975, 0.553, 0.021)
   ring(g, gold, 0, 0.39, 1.975, 0.594, 0.067, true)
   if (active) {
-    cyl(g, glass('#6ef7ff', 0.62, true), 0, 1.041, 1.952, 0.163, 1.348, 0.094)
+    const stream = cyl(q, glass('#6ef7ff', 0.62, true), 0, 1.041, 1.952, 0.163, 1.348, 0.094)
+    stream.name = 'spout'
     for (let i = 0; i < 12; i++) {
       const u = orb(q, '#cdfdff', 0, 0, 0, 0.04, 0.088, 0.04)
       live.push((t) => {
@@ -285,6 +287,11 @@ function spring(g, q, r, live) {
     }
     halo(q, 0, 0.411, 1.937, ion, 1.676, 0.801, 0.79)
   }
+  const valve = group(q, 0, 1.95, 2.21)
+  valve.name = 'valve'
+  ring(valve, ink, 0, 0, 0, 0.213, 0.045)
+  for (let i = 0; i < 3; i++) box(valve, brass, 0, 0, 0, 0.049, 0.422, 0.047).rotation.z = (i * PI) / 3
+  orb(valve, active ? '#ff9664' : ion, 0, 0, 0.068, 0.077)
   pool(g, 0, 0.045, 0, '#735132', 5.22, 4.06, 0.54, true)
 }
 function stalks(g, q, live, rand) {
@@ -463,29 +470,23 @@ function roots(g, q, r, live, rand) {
   const gone = r.device.stage === 1
   pool(g, 0, 0.093, 0, '#1d2433', 4.12, 3.17, 0.848, true)
   if (!gone) {
-    const creature = group(q)
-    orb(creature, 0x7da240, 0, 0.615, 0, 0.774, 0.692, 0.787)
-    for (let i = 0; i < 6; i++) {
-      const a = i * 2.4
-      const x = Math.sin(a) * 0.514,
-        z = Math.cos(a) * 0.52
-      rod(creature, 0x739d37, [0, 0.617, 0], [x, 1.189, z], 0.102, 0.068)
-      gem(creature, i % 2 === 0 ? 0x519338 : 0x84b64d, x, 1.236, z, 0.363, 0.394, 0.381)
-    }
-    for (const s of [-1, 1]) {
-      orb(creature, ivory, s * 0.26, 0.842, 0.713, 0.156, 0.167, 0.117)
-      orb(creature, ink, s * 0.246, 0.836, 0.82, 0.078, 0.134, 0.068)
-    }
-    batch(creature)
+    const creature = artifact(q, 117)
+    creature.name = 'captive'
+    creature.position.y = 0.791
+    creature.scale.setScalar(1.86)
     live.push((t) => {
-      creature.scale.y = 1 + Math.cos(t * 2.94) * 0.084
+      const inhale = Math.cos((t * tau) / 5)
+      creature.scale.y = 1.86 + 0.12 * inhale
       creature.rotation.z = 0.036 * Math.cos(t * 1.49)
+      creature.eyes.scale.y = t % 5 < 0.146 ? 0.21 : 1
     })
   }
   for (let i = -2; i <= 2; i++) {
     const a = i * 0.32
-    const h = gone ? 0.236 : 1.567 + rand() * 0.35
-    const n = group(g, 0, 0, a)
+    const h = 1.567 + rand() * 0.35
+    const n = group(q, 0, 0, a)
+    n.name = 'root-' + (i + 2)
+    n.scale.y = gone ? 0.15 : 1
     n.rotation.y = 0.47 * i
     line(
       n,
@@ -506,6 +507,16 @@ function roots(g, q, r, live, rand) {
   cyl(branch, 0x724836, 0, -0.246, 0, 0.433, 1.864, 0.359, 8)
   orb(branch, 0x291e28, 0, 0.011, 0.32, 0.093)
   for (let i = 0; i < 4; i++) ring(branch, brass, 0, 0.011, 0.377, 0.142 + i * 0.064, 0.017)
+  if (!gone) {
+    const carving = group(q, -1.21, 0.989, 0.533)
+    carving.rotation.z = 0.299
+    for (let i = 0; i < 4; i++) ring(carving, light, 0, 0.011, 0.387, 0.142 + i * 0.064, 0.011)
+    live.push((t, x, z, local) => {
+      const a = stationFor(r)
+      carving.visible = local && Math.hypot(x - a.x, z - a.z) < 4.9
+      carving.scale.setScalar(0.991 + 0.008 * Math.cos(t * 2))
+    })
+  }
   growth(g, rand, 9, 1.581)
 }
 

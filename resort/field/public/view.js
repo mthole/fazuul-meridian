@@ -1,3 +1,5 @@
+import { wardrobe, changeSuit, visibilityChange, costume, liftSuit, shimmer } from './suits.js'
+import { roomStage } from './moments.js'
 import { passages } from './passage.js'
 import { floors, liftButtons, inside, local, lookIn } from './lift.js'
 import { respond } from './response.js'
@@ -13,7 +15,7 @@ import { thicket } from './thicket.js'
 import { footprints, stride } from './footing.js'
 import { forest } from './flora.js'
 import * as T from './three.js'
-import { group, add, pilot, ring, ion, destroy } from './forms.js'
+import { group, add, pilot, destroy } from './forms.js'
 import { meridian } from './meridian.js'
 import { relief } from './relief.js'
 import { ground, altitude, island } from './island.js'
@@ -60,6 +62,7 @@ let w,
   roomId,
   sceneZone
 const players = new Map()
+const suits = wardrobe(players)
 const v3 = new T.Vector3()
 const dusk = new T.Color(0x957daa),
   dawn = new T.Color(0xffd8a6)
@@ -68,6 +71,7 @@ const lightBlue = new T.Color(0x9ac3fa),
 const panel = document.querySelector('dialog')
 const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)')
 export const ride = passages(engine, eye, players, reduceMotion)
+const experiences = roomStage(world, engine, eye, reduceMotion)
 const theater = performanceStage(world, players, eye, reduceMotion, (m, origin, target, listener, eye) => {
   respond(m, listener?.p.id)
   return score(m, origin, target, listener, eye)
@@ -330,6 +334,7 @@ export function rebuild(room, catalog, click) {
     }
     visible = new Set([room.id])
   }
+  experiences.enter(room)
   roomData = room
   roomId = room.id
   localCatalog = catalog
@@ -507,8 +512,12 @@ export function sync(local, id, show, remote = []) {
   ]
   for (const [k, v] of players) {
     const remote = list.find((u) => u.id === k)
-    if (!remote || v.color !== remote.color || v.zleen !== !!remote.zleen || v.ghost !== !!remote.ghost) {
-      destroy(v.root)
+    if (
+      !remote ||
+      v.color !== remote.color ||
+      (v.zleen !== !!remote.zleen && v.shift?.small !== !!remote.zleen)
+    ) {
+      suits.remove(v, k)
       v.el?.remove()
       players.delete(k)
     }
@@ -528,12 +537,14 @@ export function sync(local, id, show, remote = []) {
           if (!a.p?.afar) show(p.id)
         })
       if (a.el && !p.afar) a.el.handoff = { kind: 'guest', pid: p.id }
-      if (a.ghost) ring(a.root, ion, 0, 1.368, 0, 0.669, 0.014, true)
+      visibilityChange(a, a.ghost, performance.now() / 1000, true)
       players.set(p.id, a)
     }
     const a = players.get(p.id)
     if (a.el && a.p?.name !== p.name) a.el.textContent = p.name
     a.p = p
+    a.place = roomId
+    if (a.ghost !== !!p.ghost) visibilityChange(a, !!p.ghost, performance.now() / 1000)
     if (a.el) a.el.handoff = p.afar ? null : { kind: 'guest', pid: p.id }
     a.el?.classList.toggle('afar', !!p.afar)
   }
@@ -595,6 +606,13 @@ export function pick(x, y, room, allowTravel = false) {
     const { c, d } = crossing
     if (ray.direction.x * c.x + ray.direction.z * c.z > 0.31) return { kind: 'gate', d }
     return
+  }
+  if (room.id === 332 && ray.direction.z < -0.001) {
+    const distance = (oz - 10.86 - ray.origin.z) / ray.direction.z
+    if (distance > 0) {
+      ray.at(distance, point)
+      if (Math.abs(point.x - ox) < 7.07 && Math.abs(point.y - base - 5.533) < 3.98) check({ kind: 'site' })
+    }
   }
   if (room.site) {
     const action = { kind: 'site' },
@@ -662,7 +680,14 @@ export function pick(x, y, room, allowTravel = false) {
   }
   return result
 }
+export const lowerDevice = experiences.lowerDevice
 export function flash(m) {
+  if (m.t === 'moment') {
+    if (m.cue === 'vanish' && m.room === roomId) return suits.depart(m.who)
+    return experiences.queue(m)
+  }
+  if (m.voice && roomId === 303) experiences.listen()
+  if (m.what === 'tumble' && m.room === roomId) changeSuit(players.get(m.id), roomId, m.small)
   if (m.trip === 'lift') {
     if (m.what === 'depart') sceneArt?.animateDoor?.depart?.(players.get(m.id))
     return
@@ -710,7 +735,9 @@ export function draw(t, dt, state) {
   const baseYaw = state.yaw + (pilotAt.turn || 0)
   const yaw = baseYaw + focusOffset(pilotAt, baseYaw, dt, state)
   const live = !ride.active && !document.hidden
+  suits.draw(t, roomId)
   for (const [pid, a] of players) {
+    costume(a, t, roomId, reduceMotion.matches)
     const self = pid === id,
       p = self ? pilotAt : crossing ? { ...a.p, ...crossing.project(a.p) } : a.p,
       r = a.root.position
@@ -733,6 +760,8 @@ export function draw(t, dt, state) {
     a.root.visible = (!self || !first) && !a.obscured
     stride(a, dx, dz, dt, live && !a.obscured)
     theater.perform(a, pid, p.angle + (p.turn || 0), self, dt, yaw)
+    liftSuit(a, t, reduceMotion.matches)
+    shimmer(a, t)
   }
   const sn = Math.sin(yaw),
     cs = Math.cos(yaw)
@@ -875,6 +904,9 @@ export function draw(t, dt, state) {
     else project(a.el, px, a.root.position.y + 2.622 + theater.lift(a.p.id), pz)
   }
   const reserved = theater.finish(id)
+  const factor = experiences.play(t, roomData, sceneArt, players.get(id), localCatalog, live) ?? 1
+  ambient.intensity *= factor
+  sun.intensity *= factor
   if (document.body.classList.contains('vision') !== !!reserved)
     document.body.classList.toggle('vision', !!reserved)
   if (!ride.active) environment(roomData, players, id, eye)

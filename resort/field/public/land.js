@@ -1,3 +1,4 @@
+import { shutters } from './gates.js'
 import { port } from './mechanisms.js'
 import { interior } from './halls.js'
 import * as T from './three.js'
@@ -401,17 +402,7 @@ export function roomArt(scene, r) {
   if (r.center.level !== 'surface') return interior(p, r, rand)
   if (r.id !== 1) {
     if (r.id === 304) port(stone, -8.34, 2.17, 0, 'aim')
-    if ((r.id === 299 || r.id === 304) && !r.exits[r.id === 299 ? 'E' : 'W']) {
-      const gate = group(stone, r.id === 299 ? 11 : -11, 0, 0)
-      if (r.id === 304) gate.rotation.y = PI
-      box(gate, ink, 0, 4, 0, 1.75, 8, 23.8)
-      for (let n = -4; n <= 4; n++) {
-        box(gate, steel, -0.91, 4, n * 2.54, 0.18, 7.7, 2.44)
-        box(gate, brass, -1.12, 6.74, n * 2.54, 0.23, 0.18, 2.53)
-        for (let j = 0; j < 3; j++)
-          box(gate, n === 0 ? ion : brass, -1.12, 1.9 + j * 1.6, n * 2.54, 0.24, 0.062, 1.44)
-      }
-    }
+    shutters(p, r)
     const motion = landmarks(stone, p, r, rand)
     batch(stone)
     return { root: p, update: motion }

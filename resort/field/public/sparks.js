@@ -1,3 +1,4 @@
+import { opening } from './gates.js'
 import { marker } from './mechanisms.js'
 import * as T from './three.js'
 import {
@@ -51,11 +52,11 @@ function shell(p, r) {
   for (const d of directions) {
     const q = group(p)
     q.rotation.y = -cardinal[d].angle
-    const gap = !!r.exits[d],
+    const gap = !!r.exits[d] || opening(id, d),
       wall = group(q, 0, 0, -10.94)
     const arch = gap ? 3.98 : 0
     const w = 11 - arch
-    if (id === 304 && d === 'W' && !gap) continue
+    if (id === 304 && d === 'W') continue
     for (const s of [-1, 1]) {
       const bay = group(wall, s * (w / 2 + arch), 0, 0)
       box(bay, dark, 0, h * 0.51, 0, w, h + 0.4, 0.43)
@@ -97,7 +98,8 @@ function shell(p, r) {
       box(wall, dark, 0, (h + 5.32) / 2, 0, 8.73, h - 5.18, 0.68)
       box(wall, accent, 0, 5.289, 0.43, 8.31, 0.107, 0.13)
       box(wall, ink, 0, 5.42, -1.01, 8.26, 0.33, 2.221)
-      lettering(wall, d + ' · ' + r.exits[d].title, 0, 4.78, 0.573, 4.36, 6.41, '#152234', accent)
+      if (r.exits[d])
+        lettering(wall, d + ' · ' + r.exits[d].title, 0, 4.78, 0.573, 4.36, 6.41, '#152234', accent)
       if (id !== 304) for (const x of [-1, 1]) box(wall, accent, 2.844 * x, 0.093, 2.72, 0.093, 0.04, 9.52)
     }
   }

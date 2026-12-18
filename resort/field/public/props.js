@@ -1,10 +1,11 @@
+import { impact, chute, robotCatch } from './reactions.js'
 import { reenact } from './echoes.js'
 import * as T from './three.js'
 import { group, orb, cyl, gem, ring, PI, tau, brass, light, rod } from './forms.js'
 import { passageMark } from './threshold.js'
 import { vision } from './visions.js'
 import { lossEffect, recitalEffect } from './resonance.js'
-import { artifact } from './relic.js'
+import { artifact, cracker } from './relic.js'
 import { ease, envelope, revealAt } from './acting.js'
 import { cloud, tracer, halo, sleeve, streak } from './light.js'
 
@@ -126,11 +127,19 @@ export function stageProps(root, m, quiet) {
   if (v === 'recall')
     return ({ eye, origin, dismissed, side, elapsed }) => dream(0.58, eye, origin, dismissed, side, elapsed)
   const parts = m.pair ?? (m.veiled ? [null, null] : [])
-  const primary = Number.isInteger(m.k) || m.veiled || v === 'give' ? item(root, m.k, m.veiled) : null
+  const primary =
+    Number.isInteger(m.k) || m.veiled ? item(root, m.k, m.veiled) : v === 'give' ? cracker(root) : null
   const combined = ['combine', 'split', 'shuffle'].includes(v)
   const pair = combined || m.pair ? parts.map((k) => item(root, k, m.veiled)) : []
   const scatter = m.scatter?.slice(1).map((k) => item(root, k, false)) ?? []
-  const result = m.out != null || (v === 'combine' && m.veiled) ? item(root, m.out, m.veiled) : null
+  const hiddenGrab = m.response === 'grab' && m.out == null
+  const result =
+    m.out != null || (v === 'combine' && m.veiled) || hiddenGrab
+      ? item(root, m.out, m.veiled || hiddenGrab)
+      : null
+  const intercept = impact(root, m, quiet)
+  const change = v === 'tumble' ? chute(root, quiet) : null
+  const catchBot = m.bot && !m.bad ? robotCatch(root, m, quiet) : null
   const dust = cloud(root, hue),
     spark = halo(root, hue)
   const path = tracer(root, hue)
@@ -328,10 +337,23 @@ export function stageProps(root, m, quiet) {
             : local(0, 1.56, -4.51)
       show(pair[1], at, 0.58 * s * k, propSpin)
       const gain = envelope(p, 0.39, 0.64)
-      streak(line, palm, at, 0.018 * gain)
+      if (m.response === 'snap' && primary?.jaws) {
+        primary.jaws.forEach((jaw, i) => (jaw.rotation.z = (i ? 1 : -1) * 0.624 * ease(0.276, 0.42, p)))
+      }
+      const contact = other && intercept ? intercept(p, palm, at) : at
+      if (m.response !== 'grab') streak(line, palm, contact, 0.018 * gain)
       dust(at, ramp(0.27, 0.86, p), 'sparks', 0.76 * fxSize)
       mark(palm, gain * 1.08)
-      if (result) fly(result, at, floor ?? mid, 0.61, ease(0.427, 0.92, p), 0, floor ? 1.2 : 0.62 * s * k)
+      if (result && m.response === 'grab' && other) {
+        show(result, contact, 0.618 * s * k * ease(0.38, 0.46, p), propSpin)
+      } else if (result && !intercept)
+        fly(result, at, floor ?? mid, 0.61, ease(0.427, 0.92, p), 0, floor ? 1.2 : 0.62 * s * k)
+    } else if (m.bot && floor) {
+      if (catchBot) catchBot(p, primary, floor, L, mid)
+      else {
+        path(R, floor, 0.59, ease(0.13, 0.84, p), 0.039 * fxSize)
+        mark(floor, 0.63 * k)
+      }
     } else if (['take', 'drop', 'give', 'throw', 'feed'].includes(v)) {
       const take = v === 'take',
         feed = v === 'feed',
@@ -340,7 +362,7 @@ export function stageProps(root, m, quiet) {
       const to = take ? mid : drop ? floor : feed ? site : otherEnd
       const end = to ?? chest
       const hitAt = feed ? 0.607 : 0.79
-      const t = ease(take ? 0.042 : 0.23, hitAt, p)
+      const t = ease(take ? 0.042 : m.trigger ? 0.379 : 0.23, hitAt, p)
       const spring = v === 'throw' ? 1.61 : v === 'give' ? 0.71 : take ? 0.82 : 0.88
       const go = m.bad ? t - ease(hitAt, 0.949, p) : t
       const at = fly(
@@ -349,14 +371,19 @@ export function stageProps(root, m, quiet) {
         end,
         spring,
         go,
-        take ? 1.2 : 0.5 * k * s,
+        take ? 1.2 : 0.5 * k * s * (m.trigger ? ease(0.299, 0.381, p) : 1),
         take ? 0.61 * k * s : drop ? 1.2 : feed && !m.bad ? 0.002 : 0.54 * k * (catcher ? 0.58 : s),
         0.91,
       )
       for (const [i, q] of scatter.entries()) {
-        const go = ease(0.1 + 0.09 * i, 0.78, p)
+        const go = ease(m.trigger ? 0.381 + 0.049 * i : 0.1 + 0.09 * i, 0.78, p)
         const at = lerp(i % 2 ? L : R, landings[i], go, spring + 0.13 * i)
-        show(q, at, mix(k * 0.49 * s, 1.2, go), propSpin + go * 4.13 * (i % 2 ? 1 : -1))
+        show(
+          q,
+          at,
+          mix(k * 0.49 * s * (m.trigger ? ease(0.299, 0.381, p) : 1), 1.2, go),
+          propSpin + go * 4.13 * (i % 2 ? 1 : -1),
+        )
       }
       if (m.bad) mark(at, 0.79 * k)
       if (v === 'give' && m.k === undefined) mark(at, 0.58 * k)
@@ -364,6 +391,11 @@ export function stageProps(root, m, quiet) {
       if (feed && result) {
         const back = ease(0.556, 0.9, p)
         fly(result, end, mid, 0.93, back, 0.01, 0.59 * s * k)
+        if (m.out === 57) {
+          result.rotation.z += Math.sin(back * 16.2) * (quiet ? 0.08 : 0.56)
+          result.scale.y *= 0.56 + ease(0.11, 0.42, back) * 0.47
+          result.position.y += Math.sin(back * PI) * 0.29
+        }
       }
     } else if (v === 'drink' && m.site && site) {
       const visor = local(0.03, 1.85, first ? -0.98 : -0.5)
@@ -399,6 +431,7 @@ export function stageProps(root, m, quiet) {
       dust(place, ramp(0.322, 0.911, p), v === 'study' ? 'orbit' : 'sparks', fxSize * 0.89)
       rings(ramp(0.326, 1, p), place, eye, fxSize * (v === 'wheel' ? 1.39 : 0.86))
     } else if (['launch', 'depart', 'arrive', 'answer', 'tumble'].includes(v)) {
+      change?.(p, actor)
       const center = v === 'answer' && site ? site : origin
       transit?.(center, p, time)
       // From inside the helmet the arrival sparks otherwise cross the

@@ -25,6 +25,20 @@ const silver = 0xa8b8be,
   red = 0xee3731,
   berry = 0xa16edd,
   gold = 0xffc449
+// The same stamped octagon appears in a payout and in a hand-to-hand
+// payment. A single chip represents the trade without advertising its size.
+export function cracker(parent) {
+  const q = group(parent)
+  q.name = 'cracker'
+  const die = group(q)
+  die.rotation.x = PI / 2
+  cyl(die, brass, 0, 0, 0, 0.382, 0.102, 0.382, 8)
+  for (const s of [-1, 1]) {
+    cyl(die, light, 0, s * 0.064, 0, 0.274, 0.032, 0.274, 8)
+    for (let i = -1; i <= 1; i++) orb(die, ink, 0.123 * i, s * 0.085, 0, 0.036)
+  }
+  return q
+}
 export function artifact(p, id) {
   const k = { 36: 28, 46: 28, 38: 32, 43: 30, 44: 34, 65: 34, 51: 48, 54: 48 }[id] ?? id
   const q = group(p)
@@ -203,6 +217,14 @@ export function artifact(p, id) {
         cyl(q, brass, 0, 0.43, 0, 0.144, 0.346, 0.32)
         button(0, -0.643, 0, red, 0.084, PI)
       } else box(q, k === 68 ? 0x9ce570 : red, 0, 0.237, 0, 0.46, 0.37, 0.37)
+      if (k === 68) {
+        q.jaws = [-1, 1].map((s) => {
+          const jaw = group(q, s * 0.14, 0.39, 0)
+          rod(jaw, brass, [0, 0, 0], [s * 0.118, 0.27, 0], 0.08, 0.052)
+          rod(jaw, ivory, [s * 0.118, 0.27, 0], [s * 0.024, 0.349, 0], 0.06, 0.016)
+          return jaw
+        })
+      }
       break
     case 18:
     case 53:
@@ -331,14 +353,34 @@ export function artifact(p, id) {
       orb(q, ink, 0, 0, 0.316, 0.387, 0.238, 0.215)
       orb(q, ion, 0, 0, 0.527, 0.083)
       for (const s of [-1, 1]) orb(q, flame, 0.451 * s, 0, 0, 0.09, 0.178, 0.158)
-      rod(q, ink, [0, 0.34, 0], [0.167, 0.726, 0], 0.024)
-      orb(q, light, 0.167, 0.726, 0, 0.062)
+      q.antenna = group(q, 0, 0.34, 0)
+      rod(q.antenna, ink, [0, 0, 0], [0.167, 0.386, 0], 0.024)
+      orb(q.antenna, light, 0.167, 0.386, 0, 0.062)
+      q.jaws = [-1, 1].map((s) => {
+        const jaw = group(q, 0, -0.22, 0.305)
+        box(jaw, brass, s * 0.082, 0, 0, 0.154, 0.069, 0.072)
+        return jaw
+      })
       break
-    case 117:
-      cyl(q, 0x93c954, 0, -0.19, 0, 0.112, 0.63, 0.162)
-      polar(q, 5, (t) => gem(t, 0x39904a, 0, 0.149, 0.211, 0.2))
-      gem(q, 0x79b944, 0, 0.313, 0, 0.201)
+    case 117: {
+      // The captive, loose passenger, carried passenger and thumbnail all
+      // use this same small creature. The eyes close during release.
+      orb(q, 0x81ae42, 0, -0.063, 0, 0.414, 0.387, 0.422)
+      for (let i = 0; i < 6; i++) {
+        const x = Math.sin(i * 2.4) * 0.278,
+          z = Math.cos(i * 2.4) * 0.276
+        rod(q, 0x739d37, [0, -0.06, 0], [x, 0.241, z], 0.057, 0.037)
+        gem(q, i % 2 ? 0x84b64d : 0x519338, x, 0.27, z, 0.173, 0.202, 0.194)
+      }
+      const eyes = (q.eyes = group(q))
+      for (const s of [-1, 1]) {
+        orb(eyes, ivory, s * 0.139, 0, 0.38, 0.084, 0.089, 0.063)
+        orb(eyes, ink, s * 0.133, 0, 0.436, 0.043, 0.071, 0.036)
+        orb(eyes, light, s * 0.133 + 0.014, 0.026, 0.468, 0.012)
+      }
+      eyes.position.y = 0.058
       break
+    }
     case 128:
     case 129:
     case 130:

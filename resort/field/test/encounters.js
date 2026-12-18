@@ -36,7 +36,7 @@ export async function session(prepare, run) {
     async function open(index, width, height, touch = false) {
       const p = await browser.newPage({ isMobile: touch, hasTouch: touch, viewport: { width, height } })
       p.setDefaultTimeout(11000)
-      p.on('pageerror', (e) => problems.push(e.message))
+      p.on('pageerror', (e) => problems.push(e.stack || e.message))
       p.on('console', (m) => {
         if (m.type() === 'error' || /NaN|WebGL: INVALID|WebGL context lost/.test(m.text()))
           problems.push(m.text().slice(0, 178))
@@ -45,7 +45,7 @@ export async function session(prepare, run) {
       p.on('websocket', (ws) =>
         ws.on('framereceived', ({ payload }) => {
           const m = JSON.parse(payload)
-          if (['fx', 'line', 'voyage'].includes(m.t)) p.events.push(m)
+          if (['fx', 'line', 'voyage', 'moment'].includes(m.t)) p.events.push(m)
         }),
       )
       await p.addInitScript((key) => {
@@ -77,6 +77,7 @@ export async function session(prepare, run) {
               duration: this.buffer.duration,
               ended: false,
               delay: args[0] - this.context.currentTime,
+              offset: args[1] ?? 0,
             }
             takes.push(rec)
             this.addEventListener('ended', () => (rec.ended = true))
@@ -105,7 +106,9 @@ export async function session(prepare, run) {
             (await response.text()) +
             `
             window.stands=()=>sceneArt.parts.floats.map(o=>({index:o.i,k:o.k,show:o.q.visible}))
+            window.litGlobes=()=>roomData.device.globes.length
             window.resources=()=>({...engine.info.memory})
+            window.cast=()=>[...players.values()].filter(a=>!a.p.afar).map(a=>({zleen:a.zleen,ghost:a.ghost,visible:a.root.visible}))
             window.onStage=(name)=>{
               // Children can be constructed several seconds before their
               // parent becomes visible. Check the entire scene graph path.
@@ -144,6 +147,16 @@ export async function session(prepare, run) {
         const response = await r.fetch()
         const hooks = `
           window.refreshRoom=()=>send({t:'resync'})
+          window.sampleShot=take=>{
+            if(S.room.id!==332)throw Error('Only scrub in the cinema')
+            const room=structuredClone(S.room)
+            room.received=performance.now()/1000
+            room.device.frame=take?.frame
+            room.device.detail=take?.title
+            room.device.screening=take
+            room.device.projection=take?{until:-take.frame,elapsed:take.elapsed}:undefined
+            deliver(room)
+          }
           window.inspectLift=()=>({x:S.pos.x,z:S.pos.z,room:S.pos.room,riding:S.pack.riding,guide:S.pack.guide,
             cab:S.room.device.cab,yaw:S.yaw,token:S.token})
           window.dropOnce=(kind,id)=>{
@@ -184,7 +197,12 @@ export async function session(prepare, run) {
       await p.waitForSelector('#cover', { state: 'hidden' })
       return p
     }
-    await run({ open, url })
+    try {
+      await run({ open, url })
+    } catch (error) {
+      if (problems.length) console.error('Browser errors', problems.slice(0, 4))
+      throw error
+    }
     assert.deepEqual(problems, [])
   } finally {
     await browser?.close()

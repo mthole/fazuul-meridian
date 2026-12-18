@@ -1,3 +1,4 @@
+import { moment, privateMoment, changes, circuits, sequence } from './events.js'
 import { station } from './signals.js'
 import { cabView, liftCommand, liftPanel, updateLift } from './elevator.js'
 import { floors } from './public/lift.js'
@@ -104,11 +105,13 @@ export function onEntry(g, p) {
   }
   if (id === 338 && b[2] % 2 === 1 && b[2] !== 117)
     g.tell(p, 'The measuring beam evaporates your ' + label(g.lose(p, 2, 'beam')) + '.')
-  if (id === 352) g.tell(p, 'Set all three coordinates. The panel operator can still hear you.', 'news')
+  if (id === 352) {
+    privateMoment(p, 'horizon')
+    g.tell(p, 'Set all three coordinates. The panel operator can still hear you.', 'news')
+  }
   if (id === 318) g.tell(p, 'The laboratory and coil operators can hear speech from here.')
   if (id === 334) g.tell(p, 'The light will yield to an emergency return.')
 }
-const sequence = ['blue', 'green', 'purple', 'red', 'yellow']
 export function siteView(g, id) {
   const w = g.world,
     now = g.now(),
@@ -162,7 +165,7 @@ export function siteView(g, id) {
       stage = a.word ? 1 : 0
       detail = a.word
         ? wordMask(a.word) + ' · ' + clock(a.word.end, now) + 's'
-        : 'Guess the word aloud. Each correct letter holds its position.'
+        : 'Win a flungoon. Crack it open for crackers to trade with other pilots.'
       actions = a.word ? [['Yell a guess', ':guess']] : [['Drop mongoo to start', 'word']]
       break
     case 293:
@@ -192,6 +195,9 @@ export function siteView(g, id) {
       detail = w.shaft > now ? 'A lift is waiting.' : 'A faint mechanical chattering comes from above.'
       if (w.shaft > now) actions = [['Go up', 'up']]
       else actions = [['Aim an object', ':up']]
+      break
+    case 316:
+      stage = w.shaft > now ? 1 : 0
       break
     case 302:
       stage = w.green
@@ -286,6 +292,18 @@ export function siteView(g, id) {
     mask: id === 291 && a.word ? wordMask(a.word) : undefined,
     frame: [332, 333].includes(id) ? film(w)?.frame : undefined,
     screening: id === 332 ? film(w) : undefined,
+    projection:
+      [332, 333].includes(id) && w.show
+        ? {
+            elapsed: Math.max(0, (w.show.step ? 20000 : 3800) + now - w.show.at),
+            // Distinguish consecutive runs of the same title, including after a tab sleeps.
+            until: w.show.at,
+          }
+        : undefined,
+    releaseIn: id === 307 && w.lock ? Math.max(0, w.lockUntil - now) : undefined,
+    wind: /^FAZ11[2-9]$/.test(rooms[id].message) || undefined,
+    appetite: id === 299 ? a.osmo?.want : undefined,
+    flowing: id === 108 && w.springAt > now ? w.springAt - now : undefined,
     slot: id === 320 ? w.ring : undefined,
     active: id === 321 ? w.lab : [341, 342, 343, 345].includes(id) ? w.coils : undefined,
     number: id === 306 ? w.wheel : undefined,
@@ -328,7 +346,10 @@ function hand(g, p, k) {
   return true
 }
 export function siteAction(g, p, verb, arg = '') {
-  return station(g, p, verb, arg, operate)
+  const before = circuits(g.world)
+  const result = station(g, p, verb, arg, operate)
+  changes(g, before)
+  return result
 }
 function operate(g, p, verb, arg) {
   const w = g.world,
@@ -371,6 +392,7 @@ function operate(g, p, verb, arg) {
       if (out === undefined) return tell('The part rolls straight back.')
       consume(i)
       b.splice(i, 0, out)
+      if (id === 331) moment(g, id, 'granfalloon')
 
       return note(r.title, 'A ' + label(k) + ' went in and a ' + label(out) + ' came out.')
     }
@@ -400,6 +422,7 @@ function operate(g, p, verb, arg) {
       const want = a.osmo.want
       delete a.osmo
       everyone(g, [287, 299])
+      moment(g, id, k === want ? 'hatch' : 'groan')
       if (k !== want) return say('A low groan. The hemisphere pushes the offering back and falls asleep.')
       consume(i)
       hand(g, p, 57)
@@ -413,6 +436,7 @@ function operate(g, p, verb, arg) {
         consume(i)
         hand(g, p, prev)
       } else consume(i)
+      moment(g, labRooms, 'clamp', { swap: w.ring !== null })
       w.ring = k
       w.lab = false
       w.globes = 0
@@ -422,12 +446,14 @@ function operate(g, p, verb, arg) {
     }
     if (id === 343) {
       if (w.coils) return tell('The coils are already resonating.')
-      if (k !== [1, 10, 16, 40][w.coil])
+      if (k !== [1, 10, 16, 40][w.coil]) {
+        privateMoment(p, 'contour', { shape: w.coil })
         return tell(
           'The feeder rejects this shape. The next outline is ' +
             ['a long bar', 'a warm crystal', 'a bundle of threads', 'a green cube', 'a switch'][w.coil] +
             '.',
         )
+      }
       consume(i)
       w.coil++
       w.coilTurns = 0
@@ -441,6 +467,7 @@ function operate(g, p, verb, arg) {
       if (w.show) return tell('A screening is in progress.')
       consume(i)
       w.show = { i: iShow, step: 0, at: now + 3800 }
+      moment(g, [332, 333], 'projector')
       everyone(g, [332, 333])
       return tell('The projector coughs to life.')
     }
@@ -477,6 +504,7 @@ function operate(g, p, verb, arg) {
   if (id === 108 && verb === 'drink') {
     if (now < (w.springAt || 0)) return tell('The last bubbles are still rising.')
     w.springAt = now + 60000
+    moment(g, 108, 'flow', { on: true })
     g.touch(id)
 
     g.tell(p, scenes[460], 'info', undefined, undefined, true)
@@ -506,6 +534,7 @@ function operate(g, p, verb, arg) {
         { length: randomInt(2, 6) },
         () => syllables[randomInt(syllables.length)],
       ).join('')
+      moment(g, id, 'wordcall')
       a.word = { answer, open: Array(answer.length).fill(false), end: now + 600000 }
       g.touch(id)
       return say('The voice calls for a word. Yell your guess · ' + wordMask(a.word))
@@ -515,11 +544,13 @@ function operate(g, p, verb, arg) {
       if (!/^[a-z]+$/.test(arg)) return tell('Try one word, letters only.')
       for (let i = 0; i < q.answer.length; i++) if (q.answer[i] === arg[i]) q.open[i] = true
       g.touch(id)
-      if (q.answer !== arg) return say(d.name + ' yells ' + arg + ' · ' + wordMask(q))
+      if (q.answer !== arg)
+        return say((d.timers[62] ? 'A guest' : d.name) + ' yells ' + arg + ' · ' + wordMask(q))
       if (!hand(g, p, 59)) return tell('Clear a space for your prize and yell again.')
+      moment(g, id, 'wordwin', { word: q.answer })
       delete a.word
 
-      return say(d.name + ' found the word ' + arg + ' and won a flungoon.')
+      return say((d.timers[62] ? 'A guest' : d.name) + ' found the word ' + arg + ' and won a flungoon.')
     }
   }
   if (id === 298) {
@@ -530,6 +561,7 @@ function operate(g, p, verb, arg) {
       consume(token)
       const hops = courtSequence()
       a.ball = { history: [hops[0]], hops, count: 1, next: now + 7000 }
+      moment(g, id, 'serve', { trail: [hops[0]] })
       g.touch(id)
       return say('A new round. First light · ' + ballTag(a.ball))
     }
@@ -537,12 +569,14 @@ function operate(g, p, verb, arg) {
       if (!a.ball) return tell('Start a round first.')
       const verdict = score(a.ball.history)
       if (verdict === 'trap') {
+        moment(g, id, 'bells', { trail: a.ball.history.slice(-2) })
         delete a.ball
         g.touch(id)
         return say('Two red bells. The trap ends the round.')
       }
       if (verdict !== 'win') return say('A glancing blow. The ball spins on.')
       if (!hand(g, p, 55)) return tell('You need space for a prize.')
+      moment(g, id, 'victory', { trail: a.ball.history.slice(-3) })
       delete a.ball
 
       g.touch(id)
@@ -550,7 +584,10 @@ function operate(g, p, verb, arg) {
     }
   }
   if (id === 299 && verb === 'osmotic') {
-    if (!a.osmo) a.osmo = { want: randomInt(15), end: now + 330000, next: now + 48000 }
+    if (!a.osmo) {
+      a.osmo = { want: randomInt(15), end: now + 330000, next: now + 48000 }
+      moment(g, [287, 299], 'hunger', { want: a.osmo.want })
+    }
     everyone(g, [287, 299])
     return say('The hemisphere demands a ' + label(a.osmo.want) + '.')
   }
@@ -560,7 +597,10 @@ function operate(g, p, verb, arg) {
       : tell('The lift needs a guide.')
   if (id === 316 && verb === 'down') return g.enter(p, 301, null, { trip: 'shaft', up: false })
   if (id === 302 && (verb === 'think' || verb === 'green')) {
-    if (arg !== 'green') return tell('You catch the scent of new leaves. Concentrate on a colour.')
+    if (arg !== 'green') {
+      privateMoment(p, 'leaves')
+      return tell('You catch the scent of new leaves. Concentrate on a colour.')
+    }
     w.green = Math.min(3, w.green + 1)
     w.greenAt = now + 10000
     refresh([302])
@@ -580,12 +620,14 @@ function operate(g, p, verb, arg) {
     w.lockUntil = now + 120000
     refresh([305, 307, 308])
 
-    if (w.lock === 2)
+    if (w.lock === 2) {
+      moment(g, 307, 'discharge')
       for (const u of seats(g, id))
         if (u.d.consent) {
-          g.dropAll(u)
+          g.dropAll(u, 'pulse')
           g.pack(u)
         }
+    }
     return say(
       [
         'The locks release.',
@@ -599,6 +641,7 @@ function operate(g, p, verb, arg) {
     w.stage[i] = (w.stage[i] + 1) % 4
     w.sparks = w.stage.every((n, j) => n === 3 && seats(g, 310 + j).length > 0)
     refresh([310, 311, 312])
+    moment(g, id, 'pulses', { count: w.stage[i] })
     g.fx(p, 'dance')
     if (w.sparks) g.announce('All three spark chambers are linked.')
     return say(
@@ -644,12 +687,15 @@ function operate(g, p, verb, arg) {
     d.zleen = !d.zleen
 
     g.touch(id)
-    return say(d.name + (d.zleen ? ' tumbles out as a zleen!' : ' comes back to human proportions.'))
+    return say(
+      (d.timers[62] ? 'A guest' : d.name) +
+        (d.zleen ? ' tumbles out as a zleen!' : ' comes back to human proportions.'),
+    )
   }
   if ([341, 342].includes(id) && verb === 'look')
     return tell(w.coil + ' turns are lit. The large feeder stands east of the coils.')
   if (id === 345 && verb === 'press') {
-    if (w.coil !== 4) return tell('A dim outline shows four empty sockets.')
+    if (w.coil !== 4) return tell('Four sockets glow faintly. ' + w.coil + ' of 4 are filled.')
     w.coils = true
     refresh(coilRooms)
 
@@ -659,6 +705,7 @@ function operate(g, p, verb, arg) {
     if (now < w.boxAt) return tell('The box is cooling · ' + clock(w.boxAt, now) + 's')
     const k = w.orb ? 61 : 21
     if (!hand(g, p, k)) return tell('Make a little space first.')
+    moment(g, w.orb ? [193, 349] : 349, 'lid', { charged: w.orb })
     w.boxAt = now + 30000
     w.orb = false
     everyone(g, [193, 349])
@@ -667,13 +714,18 @@ function operate(g, p, verb, arg) {
   }
 
   if (id === 318 && (verb === 'press' || verb === 'panel')) {
+    const reject = (fault, text) => {
+      moment(g, [318, 319], 'refused', { fault, ...(fault === 'channels' && { lights: lit(w, now) }) })
+      return tell(text)
+    }
     if (!lit(w, now).every(Boolean))
-      return tell('The panel needs all four channels. Listen to the voices below.')
+      return reject('channels', 'The panel needs all four channels. Listen to the voices below.')
     const crew = seats(g, 319),
       u = crew[0]
     if (crew.length !== 1 || u.d.bag.length !== 1 || u.d.bag[0] !== 117)
-      return tell('The scale next door reports an incorrect load.')
-    if (w.ring !== 128) return tell('The pilot light blinks blue. Check the ring in the hopper.')
+      return reject('load', 'The scale next door reports an incorrect load.')
+    if (w.ring !== 128) return reject('ring', 'The pilot light blinks blue. Check the ring in the hopper.')
+    moment(g, [318, 319], 'transfer')
     w.coil = 0
     w.coils = false
     w.lab = false
@@ -681,13 +733,16 @@ function operate(g, p, verb, arg) {
     w.ring = null
     refresh([...coilRooms, ...labRooms])
     g.enter(u, 352, null, { trip: 'cross' })
+    moment(g, 352, 'transfer')
     g.pack(u)
 
     return say(u.d.name + ' has crossed the threshold.')
   }
   if (id === 352 && verb === 'submit') {
-    if (arg.trim().split(/\s+/).join(' ') !== w.address.join(' '))
+    if (arg.trim().split(/\s+/).join(' ') !== w.address.join(' ')) {
+      privateMoment(p, 'scatter')
       return tell('The signal scatters. Check your inscriptions and verses, then try again.', 'error')
+    }
     if (b[0] !== 117 || b.length !== 1) return tell('Hold the green passenger alone.')
     consume(0)
     w.freed = false
@@ -710,6 +765,7 @@ function operate(g, p, verb, arg) {
 }
 
 export function updateSites(g, now) {
+  const before = circuits(g.world)
   const w = g.world,
     a = w.games,
     bot = w.gwirg
@@ -721,13 +777,14 @@ export function updateSites(g, now) {
     everyone(g, [from, bot.at])
     const f = w.floor[bot.at]
     if (f.length === 6 && f.at(-1) < 5) {
-      f.pop()
+      moment(g, bot.at, 'vacuum', { index: f.length - 1, scrap: f.pop() })
       g.say(bot.at, 'The custodian vacuums up a loose scrap.')
     }
   }
   if (w.shaft && w.shaft <= now) {
     w.shaft = 0
-    g.touch(301)
+    moment(g, [301, 316], 'shaft', { on: false })
+    everyone(g, [301, 316])
   }
   if (w.lock && w.lockUntil <= now) {
     w.lock = 0
@@ -739,8 +796,10 @@ export function updateSites(g, now) {
     everyone(g, [302, 318])
     g.say(303, 'The chorus loses a voice.')
   }
+  changes(g, before)
   updateLift(g, now)
   if (a.word && a.word.end <= now) {
+    moment(g, 291, 'lostword', { word: a.word.answer })
     g.say(291, 'Time. The lost word was ' + a.word.answer + '.')
     delete a.word
     g.touch(291)
@@ -752,6 +811,7 @@ export function updateSites(g, now) {
       g.say(299, 'The hemisphere falls asleep.')
     } else if (now >= a.osmo.next) {
       a.osmo.next = now + 48000
+      moment(g, [299, 287, 304], 'hunger', { want: a.osmo.want })
       for (const n of [299, 287, 304]) g.say(n, 'A low voice calls for a ' + label(a.osmo.want) + '.')
     }
   }
@@ -775,7 +835,9 @@ export function updateSites(g, now) {
       ball.history.push(ball.hops[ball.count - 1])
       if (ball.history.length > 3) ball.history.shift()
       ball.next = now + 7000
-      g.say(298, 'Lights · ' + ballTag(ball))
+      moment(g, 298, 'hop', { trail: ball.history.slice() })
+      for (const p of g.inRoom(298))
+        p.send({ t: 'line', kind: 'info', text: 'Lights · ' + ballTag(ball), replace: 'court' })
     }
     g.touch(298)
   }
@@ -789,7 +851,7 @@ export function updateSites(g, now) {
       // Send actual film information only to people in the hall, not to
       // every spectator in another room as part of their scene prefetch.
       for (const viewer of g.inRoom(332)) {
-        g.note(viewer, f.title, f.text)
+        g.note(viewer, f.title, f.text, undefined, true)
         g.pack(viewer)
       }
       g.say(333, 'A scene comes into focus on the other side of the west wall.')
@@ -802,6 +864,7 @@ export function updateSites(g, now) {
   ])
     if (w[timer] && now >= w[timer]) {
       w[timer] = 0
+      if (id === 108) moment(g, id, 'flow', { on: false })
       g.touch(id)
     }
   // Repaint a visible countdown at one-second resolution.

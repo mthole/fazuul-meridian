@@ -26,6 +26,10 @@ Audio starts on your first interaction. Tap the speaker to mute. Help (**H**) le
 
 Visions stay open until you dismiss them. Scroll to read a longer passage. A statue speaks to everyone present, while the orb and the Hall of Voices speak only to the listener. Open the notebook with **G** to replay your recorded clues and visions without taking another turn. If an object vanishes from your pack, watch for its original slot number and a brief outline.
 
+**Umflungoo** is an optional word game in room 291. Offer a mongoo, then yell guesses. Letters in the right positions stay lit for everyone in the room. The first pilot to yell the full word gets a flungoon. Crack it for 2, 5 or 12 crackers. Tap another pilot in the room to pay for a part, a hint or help. Agree on the exchange first. Each pilot keeps at least one cracker when paying. You can escape without any crackers.
+
+In the cinema, the projectionist and audience share one clock. The audience gets the film dialogue and captions. Arrive late or turn audio back on and the show carries on from that moment. Tap the screen for the text. A machine in a neighboring room may call through the wall. Private readings stay with the pilot holding the device.
+
 ## Host an invitation-only island
 
 From `resort` after the install above, run
@@ -106,6 +110,10 @@ npm run lift
 npm run passage
 npm run visions
 npm run experiences
+npm run moments
+npm run workings
+npm run screenings
+npm run transfer
 npm run audio
 ```
 
@@ -113,7 +121,7 @@ The browser tests use Playwright with a local installation of Chrome. Set `WEBKI
 
 The JavaScript client renders the world in Three.js. The Node server runs the rules and sends WebSocket updates. The editable tables under `data/` include spoilers. The maps and messages were transcribed from a user-supplied MajorBBS archive, with earlier reference tables from the published GALFAZ work. The game does not run legacy binaries. The optional historical importer `source-material/read-map.mjs` documents the table format and requires the specific original archive and its extracted files. They are unnecessary to play or modify this release.
 
-The game includes seven scores, ten device performances, eight travel announcements and fifteen spoken clues created with ElevenLabs. The recordings play locally with no audio service or API key. No player text is synthesized. The recordings are for use with Fazuul · Meridian only, including forks and modified versions. See the [game audio terms](resort/field/audio/README.md) for the exact scope and how to replace the recordings.
+The game includes seven scores, ten device performances, eight travel announcements, fifteen spoken clues, twelve cinema scenes and twenty-one room voices created with ElevenLabs. The recordings play locally with no audio service or API key. No player text is synthesized. The recordings are for use with Fazuul · Meridian only, including forks and modified versions. See the [game audio terms](resort/field/audio/README.md) for the exact scope and how to replace the recordings.
 
 Generate the spaceport film using `npm run trailer` from `resort/alpha`. The script uses the actual game, Chrome and FFmpeg. Supply a fresh output directory as an argument to record another take.
 

@@ -31,6 +31,43 @@ export const recitals = {
   echo8: 3.32,
   echo9: 3.14,
 }
+// Cinema tracks include the lead-in. Seek in seconds on the server's scene clock.
+// The recordings contain scripted game dialogue only. No pilot names or guesses.
+export const roomTakes = {
+  reel835: 13.959,
+  reel836: 13.813,
+  reel837: 13.179,
+  reel838: 18.394,
+  reel840: 15.119,
+  reel841: 16.297,
+  reel842: 15.669,
+  reel843: 19.688,
+  reel845: 13.831,
+  reel846: 12.179,
+  reel847: 13.482,
+  reel848: 13.565,
+  count1: 0.976,
+  count2: 1.115,
+  count3: 1.162,
+  horizon: 3.234,
+  hunger0: 1.564,
+  hunger1: 1.564,
+  hunger10: 1.613,
+  hunger11: 1.564,
+  hunger12: 1.467,
+  hunger13: 1.613,
+  hunger14: 1.564,
+  hunger2: 1.613,
+  hunger3: 1.711,
+  hunger4: 1.369,
+  hunger5: 1.613,
+  hunger6: 1.418,
+  hunger7: 1.467,
+  hunger8: 1.418,
+  hunger9: 1.418,
+  lost: 3.931,
+  wordcall: 2.126,
+}
 // Cues are offsets into the mastered takes, independent of fetch time.
 const verseStarts = {
   oracle: [0, 2.5, 4.64, 7.27],
@@ -72,6 +109,7 @@ export function recital(clip) {
   return { clip, delay, end: delay + recitals[clip] + 1.6 }
 }
 const gainFor = {
+  ...Object.fromEntries(Object.keys(roomTakes).map((k) => [k, 1])),
   ...Object.fromEntries(Object.keys(recitals).map((k) => [k, 1])),
   ...Object.fromEntries(Object.keys(announcements).map((k) => [k, 0.88])),
   snuge: 1,
@@ -92,6 +130,11 @@ export function speakers(ctx, bus, duck) {
   function load(clip) {
     if (!Object.hasOwn(gainFor, clip)) return
     if (!cache.has(clip)) {
+      // Keep only the current and previous long takes decoded on small phones.
+      if (clip.startsWith('reel')) {
+        const reels = [...cache.keys()].filter((k) => k.startsWith('reel'))
+        if (reels.length >= 2) cache.delete(reels[0])
+      }
       cache.set(
         clip,
         (async () => {
@@ -117,7 +160,7 @@ export function speakers(ctx, bus, duck) {
     }
     return cache.get(clip)
   }
-  function play({ clip, delay }, pan, gain, onEnd) {
+  function play({ clip, delay = 0, seek, cutoff }, pan, gain, onEnd) {
     if (!Object.hasOwn(gainFor, clip)) return
     const grace = Object.hasOwn(recitals, clip) ? 1.4 : 0.41
     const queued = ctx.currentTime
@@ -126,7 +169,8 @@ export function speakers(ctx, bus, duck) {
       gate,
       panner,
       beats,
-      when = queued + delay
+      when = queued + delay,
+      offset = 0
     function done() {
       if (!live.delete(done)) return
       if (!live.size) duck.gain.setTargetAtTime(1, ctx.currentTime, 0.24)
@@ -137,8 +181,13 @@ export function speakers(ctx, bus, duck) {
     load(clip)
       ?.then((take) => {
         if (!live.has(done)) return
-        if (!take || document.hidden || ctx.currentTime > when + grace) return done()
-        when = Math.max(ctx.currentTime + 0.005, when)
+        if (!take || document.hidden || (seek == null && ctx.currentTime > when + grace)) return done()
+        const start = Math.max(ctx.currentTime + 0.005, when)
+        // Charge fetch + decoding time to the movie. Never replay the start of
+        // a scene to someone who opened the door in the middle of a line.
+        if (seek != null) offset = Math.max(0, seek + start - when)
+        if (offset >= take.buf.duration) return done()
+        when = start
         beats = take.beats
         src = ctx.createBufferSource()
         src.buffer = take.buf
@@ -146,21 +195,33 @@ export function speakers(ctx, bus, duck) {
         gate.gain.value = gainFor[clip] * gain
         panner = ctx.createStereoPanner?.() || ctx.createGain()
         if (panner.pan) panner.pan.value = pan
-        src.connect(gate).connect(panner).connect(bus)
+        if (cutoff) {
+          const wall = ctx.createBiquadFilter()
+          wall.frequency.value = cutoff
+          wall.Q.value = 0.48
+          src.connect(wall).connect(gate)
+        } else src.connect(gate)
+        gate.connect(panner).connect(bus)
         src.onended = () => {
           panner.disconnect()
           done()
         }
         duck.gain.setTargetAtTime(0.44, ctx.currentTime, 0.115)
-        src.start(when)
+        src.start(when, offset)
         endVerse = followVerse(ctx, clip, when)
       })
       .catch(done)
-    const stop = () => {
+    const stop = (immediate = false) => {
       if (!live.has(done)) return
       if (src) {
-        gate.gain.setTargetAtTime(0, ctx.currentTime, 0.012)
-        src.stop(ctx.currentTime + 0.047)
+        if (immediate === true) {
+          // A suspended context will not advance a scheduled fade.
+          gate.disconnect()
+          src.stop()
+        } else {
+          gate.gain.setTargetAtTime(0, ctx.currentTime, 0.012)
+          src.stop(ctx.currentTime + 0.047)
+        }
       }
       done()
     }
@@ -169,7 +230,7 @@ export function speakers(ctx, bus, duck) {
       stop,
       beat: () => {
         if (!beats || !live.has(done)) return
-        const f = (ctx.currentTime - when) * 30,
+        const f = (ctx.currentTime - when + offset) * 30,
           i = Math.floor(f),
           s = f - i
         return (beats[i] ?? 0) * (1 - s) + (beats[i + 1] ?? 0) * s
@@ -180,7 +241,7 @@ export function speakers(ctx, bus, duck) {
     play,
     load,
     clear() {
-      for (const v of live) v.stop()
+      for (const v of live) v.stop(true)
     },
   }
 }

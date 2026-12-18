@@ -98,7 +98,7 @@ export function performanceStage(world, players, eye, motion, score) {
       const source = m.what === 'inspect' && m.i != null ? sourceFor(m) : null
       if (m.what === 'inspect' && m.i != null && !source) continue
       if (m.vision && m.id !== state.id) delete m.vision
-      if (m.id === state.id && state.thought && m !== state.thought && !loss) continue
+      if (m.id === state.id && state.thought && m !== state.thought && !loss && !m.trigger) continue
       if (m.vision && m.what !== 'think' && m !== state.thought) continue
       const player = players.get(m.id)
       // Entry detectors can fire before the next visitor list, especially
@@ -119,7 +119,7 @@ export function performanceStage(world, players, eye, motion, score) {
           ? 'recital'
           : m.what === 'depart'
             ? 'out' + m.id
-            : m.what === 'drop' && m.room === 307
+            : m.what === 'drop' && (m.room === 307 || m.trigger)
               ? 'drop' + m.id
               : m.id || 'site'
       if (tracks.has(key)) clear(key)

@@ -1,3 +1,4 @@
+import { roomScore } from './orchestra.js'
 import { duration, revealAt } from './acting.js'
 
 // A short, stereo foley mix per action. Timing uses the same fraction of
@@ -35,7 +36,8 @@ export function foley(ctx, bus) {
       }
     }
     while (events.size >= 24) halt(events.values().next().value)
-    const len = duration(v, m)
+    const len = v === 'room' ? 1 : duration(v, m)
+    const seek = v === 'room' ? m.elapsed || 0 : 0
     const level = ctx.createGain()
     level.gain.value = gain
     const out = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain()
@@ -48,7 +50,7 @@ export function foley(ctx, bus) {
     const sources = new Set()
     const event = { sources, id, what: v, level, out, until: time + len }
     function voice(src, amplitude, at, tail, attack, filter) {
-      const start = time + at * len,
+      const start = time + (at - seek) * len,
         stop = start + tail
       const a = ctx.createGain()
       a.gain.setValueAtTime(0, start)
@@ -71,17 +73,19 @@ export function foley(ctx, bus) {
       src.stop(stop + 0.01)
     }
     function tune(param, at, tail, f, g) {
-      const start = time + at * len
+      const start = time + (at - seek) * len
       param.setValueAtTime(f, start)
       param.exponentialRampToValueAtTime(g, start + tail * 0.84)
     }
     function tone(at, hz, to, tail, amp, rise = 0.008, type = 'sine') {
+      if (at < seek) return
       const n = ctx.createOscillator()
       n.type = type
       tune(n.frequency, at, tail, hz, to)
       voice(n, amp, at, tail, rise)
     }
     function air(at, hz, to, tail, amp, rise = 0.012, q = 1) {
+      if (at < seek) return
       const n = ctx.createBufferSource(),
         filter = ctx.createBiquadFilter()
       n.buffer = noise
@@ -127,6 +131,20 @@ export function foley(ctx, bus) {
     const pitch = pitches[m.tone] ?? [392, 440, 493.88, 587.33, 659.26][(m.k ?? 0) % 5]
     const failed = m.bad
     switch (v) {
+      case 'room':
+        roomScore(m, {
+          tone,
+          air,
+          bell,
+          thump,
+          slide,
+          snap,
+          pan(at, value) {
+            if (out.pan && value != null && at >= seek)
+              out.pan.linearRampToValueAtTime(clamp(value, -1, 1), time + at - seek)
+          },
+        })
+        break
       case 'recall':
         break
       case 'recital': {

@@ -340,6 +340,49 @@
   transform: translateX(31px);
   box-shadow: 0 0 9px #74fec5bd;
 }
+#panel .stations .dot:has(svg) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: #e5f3f1;
+  background: #233940;
+}
+#panel .stations .dot:has(svg).lit {
+  color: #0a3534;
+  background: var(--aqua);
+}
+#panel .stations .dot:has(svg)::after {
+  display: none;
+}
+.stations svg,
+.sockets svg {
+  width: 21px;
+  height: 21px;
+}
+.sockets {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 16px;
+}
+.sockets i {
+  display: grid;
+  place-items: center;
+  font: 600 14px Term;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  color: #dbb694;
+  background: #0c1a20;
+  border: 3px double #db9968;
+}
+.sockets .filled {
+  background: #f4ba74;
+  color: #462814;
+  border-color: #fff0be;
+  box-shadow: 0 0 14px #ffb25d70;
+}
 .winding {
   display: flex;
   align-items: center;
@@ -461,6 +504,31 @@
   font: 500 clamp(18px, 5vw, 26px) Term;
   letter-spacing: 0.09em;
   padding: 12px 2px;
+}
+.dial .bands {
+  display: grid;
+  grid-template-columns: 4fr 3fr 4fr;
+  gap: 9px;
+  margin: 6px 3px;
+}
+.bands i {
+  height: 4px;
+  border-radius: 4px;
+  background: #597172;
+  transition:
+    background 0.18s,
+    box-shadow 0.18s;
+}
+.bands i.filled {
+  background: var(--aqua);
+  box-shadow: 0 1px 8px #77fbd665;
+}
+.bands i.active {
+  background: var(--amber);
+}
+[aria-invalid='true'] + .bands i.filled {
+  background: #ff8f75;
+  box-shadow: none;
 }
 .keypad {
   grid-template-columns: repeat(3, 1fr);

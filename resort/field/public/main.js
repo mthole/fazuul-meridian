@@ -23,7 +23,19 @@ import {
 } from './layout.js'
 import { boarding, landingSound } from './passage.js'
 import { lookIn, lookOut, liftButtons } from './lift.js'
-import { ride, sync, pick, district, rebuild, draw, flash, bubble, thumbnail, inspect } from './view.js'
+import {
+  ride,
+  sync,
+  pick,
+  district,
+  rebuild,
+  draw,
+  flash,
+  lowerDevice,
+  bubble,
+  thumbnail,
+  inspect,
+} from './view.js'
 import { armSound, playCue, music, tune } from './sound.js'
 import { spokenWords } from './speech.js'
 import { lostSlots } from './response.js'
@@ -107,6 +119,7 @@ const send = (m) => {
 }
 function cmd(text, check = true) {
   if (!S.id) return
+  lowerDevice()
   if (check && directions.includes(text)) return travel(text)
   if (/^lift\b/i.test(text)) walking = null
   if (check && /^take\s+[#1-6]/i.test(text)) send({ t: 'cmd', text, token: S.token, floor: S.room.items })
@@ -127,7 +140,7 @@ const clippedLines = new ResizeObserver((entries) => {
     for (const [target, clipped] of measured) target.parentElement?.classList.toggle('clipped', clipped)
   })
 })
-function log(text, kind = 'info', from, quiet = false, voice) {
+function log(text, kind = 'info', from, quiet = false, voice, replace) {
   const entry = { text, kind, from }
   S.log.push(entry)
   if (S.log.length > 120) S.log.shift()
@@ -154,6 +167,10 @@ function log(text, kind = 'info', from, quiet = false, voice) {
   const remove = (el) => {
     clippedLines.unobserve(el.firstElementChild)
     el.remove()
+  }
+  if (replace === 'court') {
+    line.dataset.run = 'court'
+    for (const prev of list.querySelectorAll('[data-run=court]:not(:last-child)')) remove(prev)
   }
   if (line.classList.contains('passage')) {
     for (const older of list.querySelectorAll('.discovery:not(:last-child)')) remove(older)
@@ -365,6 +382,7 @@ function watchLanding(trip) {
   }, 5500)
 }
 function receive(m) {
+  if (m.t === 'room') m.received ??= performance.now() / 1000
   if (landing) {
     if (m.t === 'position') landing.position = m.room
     if (m.t === 'room') landing.address = m.id
@@ -624,6 +642,10 @@ function deliver(m) {
       if (!landing) $('#cover').hidden = true
       break
     }
+    case 'moment':
+      ui.outcome(m.cue)
+      flash(m)
+      break
     case 'fx':
       if (m.vision && m.id === S.id && dlg.open && dlg.dataset.page === 'thought') S.thought = m
       flash(m)
@@ -644,6 +666,7 @@ function deliver(m) {
         m.from,
         dlg.open || /^Welcome back, /.test(m.text) || (m.kind === 'chat' && bubble(m.from, m.text)),
         m.voice,
+        m.replace,
       )
       ui.feedback(m)
       break

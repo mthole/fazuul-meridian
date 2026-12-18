@@ -117,6 +117,7 @@ export function revealAt(m) {
   return m.what === 'drink' ? 1.04 : m.what === 'stand' ? 0.52 : 0
 }
 export function duration(what, action) {
+  if (what === 'drop' && action?.trigger) return 1.83
   if (what === 'recital') return action.vocal.end
   if (what === 'loss') return 2.08
   if (what === 'think' && !action?.bad && (action?.k != null || action?.veiled)) return 3.92

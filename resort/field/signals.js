@@ -37,6 +37,8 @@ export function signal(g, actor, what, props = {}) {
       event.scatter = g.world.floor[room].slice(props.i, props.i + props.n)
     }
     if (props.bot) event.bot = true
+    if (what === 'tumble' && room === 336) event.small = !!actor.d.zleen
+    if (what === 'drop' && props.trigger) event.trigger = props.trigger
     const handed = (what === 'give' || what === 'throw') && to === peer
     if (to === actor || handed || !hold || ['take', 'drop'].includes(what)) {
       if (props.outcome) {
@@ -45,6 +47,7 @@ export function signal(g, actor, what, props = {}) {
         // can be seen across the room. Never send private recordings or text.
         else if ([0, 24, 39, 41].includes(props.k)) event.outcome = { end: props.outcome.end }
       }
+      if (props.response && (event.target || props.response === 'snap')) event.response = props.response
       if (props.consumed) event.consumed = true
       if (Number.isInteger(props.k)) event.k = props.k
       if (Number.isInteger(props.out) && (!props.privateOut || to === actor || to === peer))
@@ -101,7 +104,9 @@ export function station(g, p, verb, arg, operate) {
   const result = operate(g, p, verb, arg)
   if (result === false || p.d.room !== id) return result
   if (offering) {
-    const changed = bag.join() !== before.join()
+    // Replacing the seated ring with an identical one still moves both rings
+    // and resets the globes, even if the inventory ends in the same order.
+    const changed = bag.join() !== before.join() || (id === 320 && k != null && k === w.ring)
     const out =
       changed && bag.length === before.length ? (id === 320 || id === 299 ? bag.at(-1) : bag[i]) : undefined
     g.fx(p, 'feed', { site: true, k, out, bad: !changed })

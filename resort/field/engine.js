@@ -1,3 +1,4 @@
+import { moment } from './events.js'
 import { signal } from './signals.js'
 import { cabView, crossSill, leaveLanding, arriveInCar, resumeLift } from './elevator.js'
 import { stationFor } from './public/fixtures.js'
@@ -753,12 +754,12 @@ export class Game {
     this.touch(p.d.room)
     return true
   }
-  dropAll(p) {
+  dropAll(p, trigger) {
     const f = this.world.floor[p.d.room],
       first = f.length
     while (this.deposit(p, 0)) {}
     const n = f.length - first
-    if (n) this.fx(p, 'drop', { k: f[first], i: first, n })
+    if (n) this.fx(p, 'drop', { k: f[first], i: first, n, trigger })
     return n
   }
   speak(p, verb, arg) {
@@ -870,11 +871,13 @@ export class Game {
       const rob = this.world.gwirg
       if (arg === 'gwirg' && rob.at === id) {
         const i = b.indexOf(68)
-        if (i < 0)
+        if (i < 0) {
+          moment(this, id, 'dodge')
           return fail('The robot dances beyond reach. Something inside it rattles.', 'take', {
             k: 116,
             bot: true,
           })
+        }
         this.remove(p, i)
         b.push(116)
         this.fx(p, 'take', { k: 116, bot: true })
@@ -924,8 +927,9 @@ export class Game {
         who.d.crackers += count
         this.fx(p, 'give', { target: who.id })
         this.pack(who)
-        this.tell(who, d.name + ' gave you ' + count + ' crackers.')
-        return tell('Handed over ' + count + ' crackers.')
+        const amount = count + (count === 1 ? ' cracker' : ' crackers')
+        this.tell(who, d.name + ' gave you ' + amount + '.')
+        return tell('Handed over ' + amount + '.')
       }
       const i = this.slot(b, match[1])
       if (i < 0) return fail('Choose an object you hold.')

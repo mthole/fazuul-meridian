@@ -12,6 +12,7 @@
   <body>
     <canvas id="scene" aria-label="Explore the planet. Drag to look around."></canvas>
     <div id="tags"></div>
+    <div id="broadcast" hidden role="status" aria-live="polite" aria-atomic="true"><b></b><span></span></div>
     <div id="shade"></div>
     <header>
       <button id="look" class="glass" aria-label="Look around" title="Look around (L)">
@@ -54,6 +55,7 @@
       <button type="button" aria-label="Skip travel">Skip <span aria-hidden="true">›</span></button>
     </div>
     <div id="context">
+      <div id="sealTimer" role="timer" hidden></div>
       <div id="intro"></div>
       <button id="interact" class="glass" hidden></button>
     </div>

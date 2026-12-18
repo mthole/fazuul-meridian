@@ -1,3 +1,4 @@
+import { glyph } from './gates.js'
 import { marker, port } from './mechanisms.js'
 import * as T from './three.js'
 import {
@@ -244,6 +245,7 @@ export function tower(p, moving, r, rand, live) {
       box(g, deep, 0, 1.92, 0.381, 3.12, 1.6, 0.19)
       for (const [i, c] of ['#57ff86', '#57abff', '#ffc343', '#ffffff'].entries()) {
         sensor(g, (i - 1.5) * 0.74, 2.32, 0.488, r.device.lights[i], c, 0.213)
+        glyph(g, i, (i - 1.5) * 0.74, 2.32, 0.674, 0.138, r.device.lights[i] ? ink : c)
         box(g, c, (i - 1.5) * 0.74, 2.693, 0.431, 0.46, 0.044, 0.177)
       }
       push(g, 0, 1.526, 0.49, '#3c8dfe', 0.313)
@@ -296,10 +298,44 @@ function hopper(g, floor, stage, slot) {
     for (let i = 0; i < 4; i++) sensor(g, (i - 1.5) * 0.377, 1.14, 0.975, i < stage, c, 0.128)
   } else if (slot != null) {
     const c = ['#428aff', '#ff635d', '#e093ff'][slot - 128]
-    ring(g, c, 0, y + 1.267, 0, 0.62, 0.135, true)
-    halo(g, 0, y + 1.3, 0, c, 3, 2)
+    const seated = group(g, 0, y + 1.267, 0)
+    seated.name = 'seated'
+    ring(seated, c, 0, 0, 0, 0.62, 0.135, true).userData.moving = true
+    halo(seated, 0, 0.033, 0, c, 3, 2)
   }
   pool(g, 0, 0.023, 0, ion, 5.11, 5.11, 0.17)
+}
+// Same five outlines as the tactile keys and the observation readout.
+function labMark(parent, name, x, y, z, r, c) {
+  if (name === 'yellow') return ring(parent, c, x, y, z, 0.86 * r, 0.134 * r)
+  const corners = {
+    blue: [
+      [0, 1],
+      [0.86, 0.5],
+      [0.86, -0.5],
+      [0, -1],
+      [-0.86, -0.5],
+      [-0.86, 0.5],
+    ],
+    red: [
+      [-0.81, 0.71],
+      [0.81, 0.71],
+      [0.81, -0.71],
+      [-0.81, -0.71],
+    ],
+    green: [
+      [0, 0.94],
+      [0.93, -0.72],
+      [-0.93, -0.72],
+    ],
+    purple: [
+      [0, 1],
+      [1, 0],
+      [0, -1],
+      [-1, 0],
+    ],
+  }[name].map(([a, b]) => [x + r * a, y + r * b, z])
+  corners.forEach((pt, i) => rod(parent, c, pt, corners[(i + 1) % corners.length], r * 0.135))
 }
 function globes(p, moving, r, rand, live) {
   const path = []
@@ -308,14 +344,27 @@ function globes(p, moving, r, rand, live) {
     const x = (i - 2) * 3.82,
       y = (lowered ? 3.04 : 4.88) + 0.28 * Math.cos(i * 1.62),
       z = -4.08 + Math.cos(i * 2.7) * 0.51
-    path.push([x, y, z])
-    const a = group(moving, x, y, z)
-    rod(p, chrome, [x, y, z], [x, 8.37, z], 0.163)
-    rod(p, c, [x + 0.131, y, z], [x + 0.131, 8.36, z], 0.063)
-    cyl(p, brass, x, y + 1.28, z, 0.362, 0.31, 0.45)
-    orb(p, glass(c, 0.29, true), x, y, z, 1.34)
-    ring(p, c, x, y, z, 1.337, 0.031)
-    ring(p, lowered ? light : brass, x, y, z, 1.34, 0.067, true)
+    const shell = group(moving, x, y, z)
+    path.push({ x, y, z, shell })
+    shell.name = 'globe-' + name
+    const a = group(shell)
+    // Retract the entire lens, its core and the two visible piston rods.
+    const piston = group(moving, x, 8.37, z)
+    cyl(piston, chrome, 0, -0.5, 0, 0.163, 1)
+    cyl(piston, c, 0.131, -0.5, 0, 0.063, 1)
+    shell.userData.slide = (offset) => {
+      shell.position.y = y + offset
+      piston.scale.y = 8.37 - shell.position.y
+    }
+    shell.userData.slide(0)
+    cyl(shell, brass, 0, 1.28, 0, 0.362, 0.31, 0.45)
+    orb(shell, glass(c, 0.29, true), 0, 0, 0, 1.34)
+    ring(shell, c, 0, 0, 0, 1.337, 0.031)
+    ring(shell, lowered ? light : brass, 0, 0, 0, 1.34, 0.067, true)
+    const mark = group(shell, 0, 0, 1.34)
+    orb(mark, ink, 0, 0, 0, 0.4, 0.4, 0.114)
+    labMark(mark, name, 0, 0, 0.15, 0.32, lowered ? light : c)
+    batch(mark, false)
     for (let j = 0; j < 3; j++) {
       const s = group(a)
       s.rotation.y = (j * tau) / 3
@@ -327,7 +376,7 @@ function globes(p, moving, r, rand, live) {
     for (let k = 0; k < 8; k++)
       jewel(a, '#ffffde', rand() * 1.26 - 0.61, rand() * 1.2 - 0.58, rand() * 1.38 - 0.69, 0.04, 0.084, 0.052)
     batch(a, false)
-    halo(p, x, y, z, c, 5.84, 5.84, lowered ? 0.63 : 0.31)
+    halo(shell, 0, 0, 0, c, 5.84, 5.84, lowered ? 0.63 : 0.31)
     pool(p, x, 0.018, z, c, 6, 6, lowered ? 0.61 : 0.32)
     live.push((t) => {
       a.rotation.y = t * (0.61 + 0.094 * i)
@@ -336,8 +385,8 @@ function globes(p, moving, r, rand, live) {
   }
   for (let j = 0; j < 4; j++) {
     const spark = group(moving)
-    const [x, y, z] = path[j],
-      [X, Y, Z] = path[j + 1]
+    const { x, y, z, shell: a } = path[j],
+      { x: X, y: Y, z: Z, shell: other } = path[j + 1]
     let b = [x, y, z]
     for (let n = 1; n <= 9; n++) {
       const t = n / 9,
@@ -350,7 +399,16 @@ function globes(p, moving, r, rand, live) {
       b = end
     }
     batch(spark, false)
-    live.push((t) => (spark.visible = r.device.stage < 5 && Math.sin(t * 2.18 + j * 4.36) > 0.77))
+    // Shear the bolt along with its two pistons. Keep the ends inside the lenses.
+    spark.matrixAutoUpdate = false
+    live.push((t) => {
+      spark.visible = r.device.stage < 5 && Math.sin(t * 2.18 + j * 4.36) > 0.77
+      if (!spark.visible) return
+      const left = a.position.y - y,
+        slope = (other.position.y - Y - left) / (X - x)
+      spark.matrix.set(1, 0, 0, 0, slope, 1, 0, left - x * slope, 0, 0, 1, 0, 0, 0, 0, 1)
+      spark.matrixWorldNeedsUpdate = true
+    })
   }
 }
 function granfalloon(g) {
@@ -475,7 +533,9 @@ export function lab(p, moving, r, rand, live) {
         const y = 4.02 - i * 0.786,
           q = group(g, 0, y, 0.21)
         q.scale.set(1.39, 0.91, 1)
-        push(q, 0, 0, 0, c, 0.309, ['blue', 'red', 'green', 'yellow', 'purple'][i])
+        const name = ['blue', 'red', 'green', 'yellow', 'purple'][i]
+        push(q, 0, 0, 0, c, 0.309, name)
+        labMark(g, name, -0.727, y, 0.31, 0.146, c)
         halo(q, 0, 0, 0.32, c, 1.34, 1.18, 0.32)
         pool(g, 0, 0.048, i * 0.75, c, 2, 2.21, 0.14)
       }
@@ -549,8 +609,8 @@ function projection(p, moving, r, rand, live) {
     halo(p, side * 8, 3, -8.66, pink, 6, 5)
   }
   for (const h of [1.46, 9.61]) box(p, brass, 0, h, -10.41, 14.37, 0.26, 0.27)
-  if (play) reel(p, moving, play, rand, live)
-  else {
+  // The running film is built only inside the hall by cinema.js.
+  if (!play) {
     box(p, '#515170', 0, 5.48, -11.23, 14.29, 8.1, 0.16)
     for (let j = 0; j < 7; j++) {
       const gas = halo(
@@ -572,99 +632,6 @@ function projection(p, moving, r, rand, live) {
     jewel(p, play ? sky : amber, j * 1.53, h, -4, 0.31, 0.89, 0.31)
   }
   pool(p, 0, 0.03, -8.21, play ? sky : pink, 16, 9, 0.37)
-}
-
-// Little dioramas behind the mist. Scene numbers are the source's four
-// consecutive frames per reel. No titles or answers arrive before showtime.
-function reel(p, moving, n, rand, live) {
-  const set = n < 840 ? 0 : n < 845 ? 1 : 2,
-    beat = n - [835, 840, 845][set]
-  const back = group(p, 0, 1.56, -11.05)
-  box(back, ['#0a3a51', '#452045', '#582244'][set], 0, 3.9, 0, 14.24, 8.01, 0.17)
-  box(back, ['#354961', '#cf6746', '#583d58'][set], 0, 0.43, 0.41, 14.19, 0.871, 0.81)
-  const front = group(moving, 0, 1.56, -9.91)
-  function alien(x, size, s) {
-    const f = group(front, x, 0.74, 0)
-    f.scale.setScalar(size)
-    const c = s === 1 ? 0xc76ca2 : 0x56a684
-    orb(f, c, 0, 1.99, 0, 0.849, 1.027, 0.557)
-    for (const e of [-1, 1]) {
-      orb(f, '#ffe7ae', e * 0.281, 2.31, 0.422, 0.21, 0.286, 0.189)
-      orb(f, ink, e * 0.281 - s * 0.076, 2.29, 0.609, 0.085)
-      for (const j of [1, 2]) {
-        const a = j === 2 ? 0.846 : 0.363
-        rod(f, c, [e * 0.192, 1.81, 0.026], [e * a, 0.51, 0.08], 0.251, 0.175)
-        rod(f, c, [e * a, 0.51, 0.08], [e * a * 1.29, 0.081, 0.356], 0.173, 0.051)
-      }
-    }
-    rod(f, c, [0, 1.73, 0.35], [-s * 1.36, 1.41, 0.49], 0.227, 0.104)
-    rod(f, c, [-s * 1.36, 1.41, 0.49], [-s * 1.81, 2.269, 0.52], 0.11, 0.049)
-    batch(f, false)
-    live.push((t) => {
-      f.position.y = 0.74 + Math.sin(1.79 * t + x) * 0.136
-      f.rotation.z = 0.082 * Math.sin(2 * t + x)
-    })
-    return f
-  }
-  if (set === 0) {
-    for (let i = -5; i <= 5; i++) {
-      box(back, steel, i, 4, 0.23, 0.52, 7, 0.21)
-      for (let j = 0; j < 3; j++) box(back, sky, i, 4.8 + j * 0.536, 0.39, 0.36, 0.078, 0.05)
-    }
-    alien(-2.93, 1.17, -1)
-    alien(3.04, 1.1, 1)
-    if (beat >= 2) alien(1.35, 0.71, 1)
-    const part = group(front, 0, 2.98, 0.93)
-    orb(part, brass, 0, 0, 0, 0.574)
-    for (let i = 0; i <= beat; i++)
-      ring(part, i % 2 === 0 ? light : ion, 0, i * 0.09, 0, 0.782 + 0.09 * i, 0.081).rotation.x = i * 1.821
-    live.push((t) => (part.rotation.y = t * 1.37))
-    lettering(back, ['Assembly', 'Wongum', 'Quahog', 'Greeb'][beat], 0, 6.97, 0.64, 7.2, 5.08)
-  } else if (set === 1) {
-    orb(back, beat === 2 ? sky : amber, 3.22, 5.51, 0.146, 1.36, 1.36, 0.165)
-    for (let j = 0; j < 6; j++)
-      orb(
-        back,
-        j % 2 ? 0xd18847 : 0xc6573c,
-        j * 1.86 - 4.71,
-        1.149,
-        0.27 + j * 0.075,
-        2.41,
-        rand() * 1.023 + 0.91,
-        0.121,
-      )
-    for (let i = -3; i <= 3; i++) {
-      const y = 1.43 + rand() * 2.84
-      box(
-        back,
-        beat === 2 ? ink : bone,
-        i * 1.69,
-        1.41 + y / 2,
-        1.06,
-        beat === 2 ? 0.67 : 0.953,
-        y,
-        0.45,
-      ).rotation.z = beat === 2 ? rand() * 0.43 - 0.187 : 0
-      if (beat !== 2) orb(back, brass, 1.69 * i, 1.39 + y, 1.06, 0.483, 0.417, 0.486)
-    }
-    for (let j = 0; j < 4; j++) {
-      const a = orb(front, light, 0, 4 + j * 0.57, 0, 0.047)
-      live.push((t) => (a.position.x = ((t * 1.73 + j * 2.81) % 12) - 6))
-    }
-  } else {
-    for (let i = -7; i <= 7; i++) box(back, 0x8d5451, i, 3.22, 0.201, 0.92, 6.67, 0.19)
-    for (const s of [-1, 1]) orb(back, light, s * 4.9, 5.26, 0.53, 0.414)
-    const f = alien(beat === 2 ? -4.24 : -2.63, 1.11, -1)
-    alien(2.72, 1.22, 1)
-    if (beat === 2)
-      live.push((t) => {
-        f.rotation.z = PI * 0.81 + 0.091 * Math.cos(t)
-        f.position.y = 4.33
-      })
-    cyl(front, steel, 0, 1.71, 0, 0.214, 2.41)
-    cyl(front, 0xc88765, 0, 2.49, 0, 1.99, 0.291)
-    if (beat === 2) rod(front, amber, [-3.56, 2.74, 0.739], [0.678, 3.43, 0.719], 0.056)
-  }
 }
 
 function conduit(g) {
@@ -1040,6 +1007,7 @@ export function works(p, moving, r, rand, live) {
       box(g, ink, 0, 1.86, 0.441, 2.32, 2.197, 0.073)
       for (let i = -2; i <= 2; i++) box(g, i === 0 ? sky : steel, 0.318 * i, 1.92, 0.481, 0.081, 1.41, 0.064)
       const door = group(g, -1.087, 1.86, 0.543)
+      door.name = 'boxlid'
       box(door, steel, 1.087, 0, 0, 2.33, 2.207, 0.147)
       box(door, ink, 1.087, 0.53, 0.092, 1.41, 0.26, 0.098)
       box(door, brass, 1.941, -0.289, 0.28, 0.137, 0.618, 0.206)

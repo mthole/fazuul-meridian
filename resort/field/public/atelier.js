@@ -247,7 +247,10 @@ export function purpleDesk(p, x, z, office = false) {
 export function mirror(q, radius, h, inside, live) {
   const metal = new T.ShaderMaterial({
     fog: true,
-    uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { indoors: { value: +inside } }]),
+    uniforms: T.UniformsUtils.merge([
+      T.UniformsLib.fog,
+      { indoors: { value: +inside }, sweep: { value: 0 } },
+    ]),
     vertexShader: `
      #include <fog_pars_vertex>
      varying vec3 toEye,up;
@@ -262,7 +265,7 @@ export function mirror(q, radius, h, inside, live) {
     fragmentShader: `
      #include <fog_pars_fragment>
      varying vec3 toEye,up;
-     uniform float indoors;
+     uniform float indoors, sweep;
      void main(){
        vec3 n=normalize(up),v=normalize(toEye),d=reflect(-v,n);
        float a=atan(d.z,d.x);
@@ -276,6 +279,11 @@ export function mirror(q, radius, h, inside, live) {
        c+=.73*exp(-46.*abs(d.y+.02));
        c+=.197*pow(1.-abs(dot(n,v)),.47);
        c+=pow(max(0.,dot(d,normalize(vec3(.432,.654,.21)))),61.);
+       if(indoors<.5) {
+         float arc=sin(a-sweep*.42);
+         float shade=exp(-122.*arc*arc-89.*pow(abs(d.y-.39),2.));
+         c=mix(c,vec3(.046,.162,.203),shade*.7);
+       }
        gl_FragColor=vec4(c,1.);
        #include <tonemapping_fragment>
        #include <colorspace_fragment>
@@ -284,6 +292,15 @@ export function mirror(q, radius, h, inside, live) {
   })
   const cap = mesh(q, new T.SphereGeometry(radius, 48, 20, 0, tau, 0, PI / 2), metal, 0, h, 0)
   cap.userData.solo = true
+  cap.name = inside ? 'osmotic' : 'mirror'
+  if (!inside)
+    live.push((t) => {
+      metal.uniforms.sweep.value = t
+    })
   const lip = ring(q, inside ? '#93faff' : steel, 0, h, 0, radius, 0.026, true)
-  if (inside) live.push((t) => (lip.position.y = cap.position.y = h + Math.cos(t * 1.42) * 0.048))
+  if (inside)
+    live.push((t) => {
+      lip.position.y = cap.position.y = h + Math.cos(t * 1.42) * 0.048
+      cap.scale.y = 1
+    })
 }

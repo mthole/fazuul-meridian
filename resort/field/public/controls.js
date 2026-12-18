@@ -73,6 +73,14 @@ function bulbs(count, on, ink = '#75e9c9') {
     '</div>'
   )
 }
+// Match the four emblems on the actual transfer panel. The fill and text
+// also express readiness without relying on color.
+const circuits = [
+  'M4 17a9 9 0 1 1 16 0ZM3 20h18',
+  'M16 2 6 12h12L8 22',
+  'M9 6a3 3 0 1 1 6 0 3 3 0 1 1-6 0M3 16a3 3 0 1 1 6 0 3 3 0 1 1-6 0M15 16a3 3 0 1 1 6 0 3 3 0 1 1-6 0',
+  'M11 12a4 8 0 1 1-8 0 4 8 0 1 1 8 0M16 12a4 8 0 1 1-8 0 4 8 0 1 1 8 0M21 12a4 8 0 1 1-8 0 4 8 0 1 1 8 0',
+]
 function stations(names, lights, present) {
   return (
     '<div class="stations">' +
@@ -83,10 +91,14 @@ function stations(names, lights, present) {
           (lights[i] ? 'lit' : '') +
           '" aria-label="' +
           (lights[i] ? 'Ready' : 'Waiting') +
-          '"></i><span>' +
+          '" role="img">' +
+          (present ? '' : glyph(circuits[i])) +
+          '</i><span>' +
           n +
           '</span>' +
-          (present ? '<em>' + (present[i] ? 'Occupied' : 'Empty') + '</em>' : '') +
+          '<em>' +
+          (present ? (present[i] ? 'Occupied' : 'Empty') : lights[i] ? 'Ready' : 'Waiting') +
+          '</em>' +
           '</div>',
       )
       .join('') +
@@ -113,6 +125,23 @@ function lever(command, label, on) {
     '"><i></i>' +
     label +
     '</button>'
+  )
+}
+function sockets(fill) {
+  return (
+    '<div class="sockets" role="img" aria-label="' +
+    fill +
+    ' of 4 sockets filled">' +
+    Array.from(
+      { length: 4 },
+      (_, i) =>
+        '<i class="' +
+        (i < fill ? 'filled' : '') +
+        '">' +
+        (i < fill ? glyph('M5 12l5 5L20 6') : i + 1) +
+        '</i>',
+    ).join('') +
+    '</div>'
   )
 }
 function track(fill, n = 4) {
@@ -255,7 +284,7 @@ export function instrument(room, pack, { esc, btn, row, commands }) {
     case 343:
     case 345:
       return panel(
-        track(stage),
+        sockets(stage),
         id === 345 ? lever('press console', 'Start coils', d.active) : commands(actions),
       )
     case 291:
@@ -299,6 +328,7 @@ export function keypad(mode, btn) {
     '" required placeholder="' +
     (landing ? '•••• ••• ••••' : '•••') +
     '">' +
+    (landing ? '<div class="bands" aria-hidden="true"><i></i><i></i><i></i></div>' : '') +
     '<div class="keypad">' +
     [1, 2, 3, 4, 5, 6, 7, 8, 9, 'Clear', 0, '⌫'].map((n) => btn('digit', n, n)).join('') +
     '</div><button class="primary" disabled>' +
@@ -314,6 +344,14 @@ export function dial(form, append) {
   const start = f.selectionStart ?? f.value.length
   const before = numeric(f.value.slice(0, start)).length
   f.value = coords ? formatCoordinate(v) : v.slice(0, 3)
+  if (coords) {
+    f.removeAttribute('aria-invalid')
+    const size = numeric(f.value).length
+    form.querySelectorAll('.bands i').forEach((node, i) => {
+      node.classList.toggle('filled', size >= [4, 7, 11][i])
+      node.classList.toggle('active', size >= [0, 4, 7][i] && size < [4, 7, 11][i])
+    })
+  }
   if (append === undefined && start < f.value.length) {
     const caret = before + (coords && before > 4 ? 1 : 0) + (coords && before > 7 ? 1 : 0)
     f.setSelectionRange(caret, caret)

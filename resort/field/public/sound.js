@@ -1,3 +1,4 @@
+import { lineFor } from './orchestra.js'
 import { tracks, soundtrack } from './soundtrack.js'
 import { speakers, recital } from './speech.js'
 import { foley } from './foley.js'
@@ -34,7 +35,11 @@ export function tune(n, group = 'music') {
     } else {
       localStorage.meridianEffects = level = clamp(n)
       adjust(effects, level * effectScale)
-      if (!level) dialogue?.clear()
+      if (!level) {
+        ++epoch
+        dialogue?.clear()
+        mix?.clear()
+      }
     }
   }
   return isMusic ? volume : level
@@ -166,13 +171,25 @@ function distance(point, listener, eye) {
 export function score(m, origin, target, listener, eye) {
   if (!on || !level || !listener || document.hidden) return
   const owner = m.id === listener.p.id
-  if (owner && m.trip) return
+  if ((owner && m.trip) || (!owner && m.k === 62 && m.what === 'press')) return
   const ear = listener.root.position
   const a = owner ? { gain: 1, pan: 0 } : distance(origin, ear, eye)
   const b = target ? distance(target, ear, eye) : a
   const take = m.what === 'take'
   const close = owner || m.target === listener.p.id
+  const cue =
+    m.response ??
+    (m.bot
+      ? m.bad
+        ? null
+        : 'catch'
+      : m.what === 'tumble' && !m.bad
+        ? m.small
+          ? 'shrink'
+          : 'restore'
+        : null)
   const gain = close ? 1 : Math.max(a.gain, b.gain) * 0.76
+  if (cue) mix.play({ what: 'room', cue }, { pan: a.pan, end: b.pan, gain })
   if (m.vocal) {
     lastRecital?.stop()
     const nearEar = m.vocal.clip.startsWith('echo')
@@ -221,6 +238,41 @@ export function score(m, origin, target, listener, eye) {
   } else if (m.site) mix.play(m, { pan: a.pan, end: b.pan, gain })
   else mix.play(m, { pan: a.pan, gain })
 }
+
+// Room cues are not gestures. They can keep playing while a pilot works,
+// but must stop when the listener crosses the boundary.
+export const soundEpoch = () => (on && level && !document.hidden ? epoch : -1)
+export function roomSound(m, origin, target, listener, eye, points) {
+  if (soundEpoch() < 0 || !listener) return
+  const ear = listener.root.position
+  const a = distance(origin, ear, eye),
+    b = target ? distance(target, ear, eye) : a
+  const voice = lineFor(m)
+  const leak = m.cue === 'hunger' && m.room !== 299
+  const home = m.local && !target
+  const pan = home ? 0 : a.pan
+  const gain =
+    (m.gain ?? 1) *
+    (home ? 1 : m.ambient ? Math.sqrt(a.gain) : 0.46 + 0.54 * Math.sqrt(a.gain)) *
+    (leak ? 0.57 : 1)
+  const pans = points?.map((point) => distance(point, ear, eye).pan)
+  const stop = mix.play({ ...m, what: 'room', pans, id: undefined }, { pan, end: b.pan, gain })
+  const spoken =
+    voice &&
+    dialogue.play(
+      voice,
+      pan * (leak ? 0.95 : 0.55),
+      m.cue === 'movie' ? 0.97 : leak ? 0.51 : m.cue === 'wind' ? 0.68 : Math.sqrt(gain),
+    )
+  return {
+    beat: spoken?.beat,
+    stop() {
+      spoken?.stop()
+      stop?.()
+    },
+  }
+}
+
 let nextRain = 0,
   nextBell = 0
 export function environment(room, avatars, me, eye) {
