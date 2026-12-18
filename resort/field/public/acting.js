@@ -18,7 +18,7 @@ export function ease(lo, hi, x) {
 export function envelope(p, enter = 0.22, leave = 0.79) {
   return ease(0, enter, p) * (1 - ease(leave, 1, p))
 }
-function reach(r, i, x, y, z, k) {
+export function reach(r, i, x, y, z, k) {
   const arm = r.arms[i],
     fore = r.elbows[i]
   d.set(x, y, z).sub(arm.position)
@@ -63,6 +63,7 @@ export const timing = {
   think: 2.07,
   inspect: 1.55,
   study: 1.51,
+  sign: 1.92,
   read: 1.81,
   press: 1.25,
   crack: 1.34,
@@ -167,6 +168,19 @@ export function animate(r, event, p, quiet = false) {
       body.rotation.z += 0.12 * k
       head.rotation.z = 0.11 * k
       break
+    case 'sign': {
+      const write = ease(0.18, 0.76, p)
+      body.rotation.x -= k * 0.126
+      nod(0.31)
+      head.rotation.y += (0.17 - write * 0.24) * k
+      left(-0.196, 0.015, -0.478)
+      right(
+        0.058 + 0.21 * write,
+        0.227 + 0.04 * move * Math.cos(7 * t),
+        -0.459 + 0.043 * move * Math.sin(5 * t),
+      )
+      break
+    }
     case 'bow':
     case 'study':
       body.rotation.x -= k * (v === 'bow' ? 0.85 : 0.23)

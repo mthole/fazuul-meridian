@@ -59,7 +59,7 @@ try {
   await p.route('**/main.js', (r) => r.fulfill({ body: '', contentType: 'text/javascript' }))
   await p.goto(url)
   await p.evaluate(
-    async ({ all, areas }) => {
+    async ({ all, areas, phase }) => {
       // Keep the real game's status nodes connected for the renderer.
       // Hide the HUD without deleting the targets of incoming events.
       for (const el of document.body.children)
@@ -167,6 +167,7 @@ try {
         for (let f = 0; f < 3; f++)
           v.draw(11.33 + f * 0.04, f ? 0.04 : 2.5, {
             id: pos.id,
+            sunrise: phase + 0.45 * r.center.x + 0.19 * r.center.z - 11.33,
             pos,
             yaw,
             pitch:
@@ -200,7 +201,7 @@ try {
       }
       window.sheet = () => sheet.toDataURL('image/jpeg', 0.92)
     },
-    { all, areas },
+    { all, areas, phase: process.env.WEATHER === 'wet' ? 215 : 60 },
   )
   const keys = process.argv[2] && !publish ? process.argv[2].split(',').map(Number) : all.map((r) => r.id)
   for (const [i, id] of keys.entries()) {

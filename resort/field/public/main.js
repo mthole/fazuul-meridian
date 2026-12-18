@@ -31,6 +31,7 @@ import {
   rebuild,
   draw,
   flash,
+  discovery,
   lowerDevice,
   bubble,
   thumbnail,
@@ -87,6 +88,7 @@ const S = {
   straight: !island.plan.physicalJungle && localStorage.meridianJungle === 'straight',
   zoom: 7.1,
   visitors: [],
+  calls: [],
   log: [],
   target: null,
 }
@@ -357,7 +359,8 @@ function rose() {
   }
 }
 function sceneClick(o) {
-  if (o.kind === 'gate') travel(o.d)
+  if (o.kind === 'register') ui.open(o.page)
+  else if (o.kind === 'gate') travel(o.d)
   else if (o.kind === 'guest') ui.open('player', o.pid)
   else if (o.kind === 'site') {
     const action = liftButtons(S.room.id, S.room.device.cab, S.pack)
@@ -584,11 +587,40 @@ function deliver(m) {
       inventory()
       ui.refresh('pack')
       break
-    case 'online':
-      online = m.count
-      $('#online span').innerHTML = '<b>' + Number(online) + '</b> online'
-      $('#online').setAttribute('aria-label', online + ' online · Players and profile')
+    case 'signed':
+      ui.signed(m)
       break
+    case 'online': {
+      online = m.count
+      const old = S.calls
+      S.calls = m.calls || []
+      S.radioOffset = m.now ? m.now - Date.now() : 0
+      S.sunrise = ((m.now || Date.now()) - performance.now()) / 1000
+      const crew = S.calls.length
+      const prior = old.find((c) => c.id === S.id)
+      const mine = S.calls.find((c) => c.id === S.id)
+      const reply = mine && prior && mine.crew.find((u) => !prior.crew.some((p) => p.id === u.id))
+      const fresh = S.calls.find((c) => c.id !== S.id && !old.some((u) => c.id === u.id))
+      const answered =
+        S.calls.some((c) => c.crew.some((u) => u.id === S.id)) &&
+        !old.some((c) => c.crew.some((u) => u.id === S.id))
+      if (S.room && !ride.active && !document.hidden && (reply || answered || (mine && !prior)))
+        playCue('radio')
+      if (!dlg.open && S.room && !ride.active) {
+        if (reply) toast(reply.name + ' answered your crew call.')
+        else if (fresh) toast(fresh.name + ' is looking for a crew · Players')
+      }
+      const button = $('#online')
+      button.classList.toggle('calling', !!crew)
+      button.querySelector('span').innerHTML =
+        '<b>' + Number(online) + '</b> ' + (crew ? 'online · Crew' : 'online')
+      button.setAttribute(
+        'aria-label',
+        online + ' online · Players and profile' + (crew ? ' · Crew call active' : ''),
+      )
+      ui.refresh('online')
+      break
+    }
     case 'room': {
       const entered = S.room?.id !== m.id
       // On arrival the door can be on a different wall in the same room.
@@ -667,6 +699,7 @@ function deliver(m) {
         readVision(m)
         break
       }
+      if (m.kind === 'discovery') discovery(S.id)
       log(
         m.text,
         m.kind,
@@ -941,6 +974,7 @@ function interact() {
   const a = currentAction
   if (!a && lift.command === 'lift join') return cmd(lift.command)
   if (!a || a.room !== S.room.id || a.type === 'room') return ui.open('room')
+  if (a.type === 'register') ui.open(a.at.page)
   if (a.type === 'take') cmd('take #' + (a.i + 1))
   if (a.type === 'go') travel(a.d)
   if (a.type === 'site') sceneClick({ kind: 'site' })
@@ -998,6 +1032,7 @@ function hint() {
           : cardinal[walking.d].label + ' · ' + destination
     }
   } else if (n && n.r < 2.96 && !(r.id === 291 && n.type === 'site')) {
+    if (n.type === 'register') desc = n.at.label
     if (n.type === 'take') desc = 'Take ' + catalog[n.k].name
     if (n.type === 'go') {
       const dir = cardinal[n.d]

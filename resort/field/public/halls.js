@@ -20,7 +20,8 @@ import {
 } from './forms.js'
 import { glass, painting, lettering, pool, halo, frame } from './atelier.js'
 import { cardinal, directions } from './layout.js'
-import { limits, gallery } from './fixtures.js'
+import { deckPrint } from './infrastructure.js'
+import { limits, gallery, deckHeight } from './fixtures.js'
 import { tower, lab, works, voids } from './decks.js'
 
 // Each family gets its own cross section and materials, with a common 26 m
@@ -183,6 +184,7 @@ function pavement(p, r, tones, kind, rand) {
         a.fillStyle = g
         a.fillRect(-320, -320, size, size)
       }
+      deckPrint(a, id, w, d)
     },
     false,
   )
@@ -356,16 +358,7 @@ export function interior(root, r, rand) {
     const kind = names[id - 313],
       c = finishes[kind]
     const [w, d] = limits(id)
-    const height =
-      id === 341 || id === 342
-        ? 10.4
-        : id === 332 || id === 315
-          ? 12.6
-          : [339, 335, 340, 319, 347].includes(id)
-            ? 5.85
-            : [320, 322, 337, 338].includes(id)
-              ? 6.68
-              : 8.37
+    const height = deckHeight(id)
     pavement(shell, r, c, kind, rand)
     if (gallery(id)) arcade(shell, r, c)
     else {

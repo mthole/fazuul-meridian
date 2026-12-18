@@ -1,3 +1,10 @@
+import { attention, beacon, delighted } from './attention.js'
+import { infrastructure } from './infrastructure.js'
+import { quarters } from './quarters.js'
+import { lightRig } from './illumination.js'
+import { canopy } from './sunlight.js'
+import { terminal } from './dispatch.js'
+import { standsFor } from './waybook.js'
 import { wardrobe, changeSuit, visibilityChange, costume, liftSuit, shimmer } from './suits.js'
 import { study } from './tactile.js'
 import { roomStage } from './moments.js'
@@ -8,6 +15,7 @@ import { score, environment, playCue } from './sound.js'
 import { threshold } from './threshold.js'
 import { performanceStage } from './performance.js'
 import { anchor, placeLabels } from './labels.js'
+import { wildlife } from './rays.js'
 import { butterflies } from './fauna.js'
 import { stationFor, obstructions, solidSite, passive, limits } from './fixtures.js'
 import { visibility } from './stream.js'
@@ -37,11 +45,14 @@ const sky = heavens(world)
 const landscape = group(world)
 const grove = thicket(engine, world, landscape, eye)
 let crossing
+const weather = canopy(landscape, eye)
 const topography = relief(landscape)
 const cityLife = meridian(landscape)
 const tracks = footprints(world),
   trees = forest(landscape),
   flutter = butterflies(landscape)
+const animals = wildlife(landscape)
+
 const places = wonders(landscape)
 const stormTint = new T.Color(0x626783),
   terrainTint = new T.Color(),
@@ -67,8 +78,7 @@ const suits = wardrobe(players)
 const v3 = new T.Vector3()
 const dusk = new T.Color(0x957daa),
   dawn = new T.Color(0xffd8a6)
-const lightBlue = new T.Color(0x9ac3fa),
-  gold = new T.Color(0xfff4d9)
+const light = lightRig(world, ambient, sun, rim)
 const panel = document.querySelector('dialog')
 const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)')
 export const ride = passages(engine, eye, players, reduceMotion)
@@ -217,6 +227,10 @@ function clearTags() {
   if (!sceneArt) return
   sceneArt.el?.remove()
   sceneArt.el = null
+  for (const a of sceneArt.dispatch?.stands || []) {
+    a.el?.remove()
+    a.el = null
+  }
   for (const o of sceneArt.parts.floats) {
     o.el?.remove()
     o.el = null
@@ -230,7 +244,8 @@ function makeBlock(room) {
   let entry = blocks.get(room.id)
   if (!entry) {
     const root = group(landscape, room.center.x, altitude(room.center), room.center.z)
-    entry = { root }
+    entry = { root, decor: quarters(root, room.id) }
+    if (room.center.level !== 'surface') infrastructure(root, room.id)
     blocks.set(room.id, entry)
   }
   if ([290, 330, 346, 351, 293, 335, 340].includes(room.id)) {
@@ -249,6 +264,9 @@ function makeBlock(room) {
     )
       playCue(room.device.stage ? 'dock' : 'undock')
   }
+  if (!entry.dispatch && (standsFor(room.id).length || room.trace))
+    entry.dispatch = terminal(entry.root, room)
+  else entry.dispatch?.update(room)
   entry.room = room
   const key = [
     Object.entries(room.exits)
@@ -357,13 +375,14 @@ export function rebuild(room, catalog, click) {
     for (const o of sceneArt.parts.floats) {
       o.el = tag('', o.kind === 'robot' ? 'Gwirg' : localCatalog[o.k].name, () => onAction(o))
     }
+    for (const a of sceneArt.dispatch?.stands || []) a.el = tag('register', a.label, () => onAction(a))
     if (room.site && !passive(room)) {
       sceneArt.el = tag('site', room.site[0], () => onAction({ kind: 'site' }))
       sceneArt.el.handoff = { kind: 'site' }
     }
   }
 }
-function streets(t, x, z, eyeX, eyeZ, lookX, lookZ) {
+function streets(t, x, z, eyeX, eyeZ, lookX, lookZ, calls) {
   // Build the immediate approach before it can enter the view, then warm
   // the rest in small batches. A stationary player also finishes preloading.
   const started = performance.now()
@@ -405,6 +424,8 @@ function streets(t, x, z, eyeX, eyeZ, lookX, lookZ) {
     if (!entry.root.visible) continue
     if (far !== entry.far) {
       entry.far = far
+      for (const o of entry.decor?.children || [])
+        if (o.userData.fixed) o.castShadow = !far && o.receiveShadow
       // One shadow map surrounds the player. Distant scenery is lit but
       // doesn't have to be rasterized a second time into the shadow map.
       entry.root.traverse((m) => {
@@ -412,6 +433,7 @@ function streets(t, x, z, eyeX, eyeZ, lookX, lookZ) {
           m.castShadow = !far && !m.userData.indoor
       })
     }
+    if (entry.dispatch) for (const a of entry.dispatch.stands) a.tick(t, r, reduceMotion.matches, calls)
     entry.stone.update(t, x - r.center.x, z - r.center.z, entry === sceneArt)
     if (entry.animateDoor)
       entry.liftY = entry.animateDoor(t, r, { x: -dx, z: -dz }, { x: x - r.center.x, z: z - r.center.z })
@@ -608,6 +630,16 @@ export function pick(x, y, room, allowTravel = false) {
     if (ray.direction.x * c.x + ray.direction.z * c.z > 0.31) return { kind: 'gate', d }
     return
   }
+  for (const a of sceneArt.dispatch?.stands || []) {
+    // The writing desk is hollow beneath the awning. Its frame, pages
+    // and the opening in between form a single target, also on touch.
+    const localRay = ray.clone().applyMatrix4(a.g.matrixWorld.clone().invert())
+    const box = new T.Box3(new T.Vector3(-a.w / 2, 0, -a.d / 2), new T.Vector3(a.w / 2, a.top, a.d / 2))
+    if (localRay.intersectBox(box, point)) {
+      point.applyMatrix4(a.g.matrixWorld)
+      check(a)
+    }
+  }
   if (room.id === 332 && ray.direction.z < -0.001) {
     const distance = (oz - 10.86 - ray.origin.z) / ray.direction.z
     if (distance > 0) {
@@ -680,6 +712,9 @@ export function pick(x, y, room, allowTravel = false) {
       check({ kind: 'gate', d })
   }
   return result
+}
+export function discovery(id) {
+  delighted(players.get(id), roomId, performance.now() / 1000)
 }
 export const lowerDevice = experiences.lowerDevice
 export function flash(m) {
@@ -825,24 +860,42 @@ export function draw(t, dt, state) {
   const ease = 1 - Math.exp(-dt * 1.49)
   lighting += (lightLevel - lighting) * ease
   mist += (density() - mist) * ease
-  sky(t, eye, lighting, roomData.center.level, roomData, ease)
+  const air = weather(
+    roomData,
+    t,
+    t + (state.sunrise || 0),
+    physical.x,
+    physical.z,
+    foot,
+    ease,
+    reduceMotion.matches,
+    enclosed,
+  )
+  sky(
+    t,
+    eye,
+    lighting + air.rain * 0.68,
+    roomData.center.level,
+    roomData,
+    ease,
+    air.rain,
+    reduceMotion.matches,
+  )
   const sx = Math.round(x * 4) / 4,
     sz = Math.round(z * 4) / 4
-  sun.position.set(sx + 9, foot + 16, sz + 11)
+  sun.position.set(sx - 10.56, foot + 16, sz + 7.84)
   sun.target.position.set(sx, foot, sz)
-  sun.intensity = sceneZone === 'unlit' ? 0.092 : 2.06 - lighting * 1.57
-  ambient.intensity = sceneZone === 'unlit' ? 0.347 : 1.79 - lighting * 0.85
-  ambient.color.copy(gold).lerp(lightBlue, lighting)
+  light(roomData, sceneZone === 'unlit', air, ease)
   if (roomData.center.level === 'surface') {
     if (roomId === 251) terrainTint.copy(stormTint).lerp(paleMist, 0.126)
     else if (sceneZone === 'storm') terrainTint.copy(stormTint)
     else terrainTint.set(regions[regionAt(physical.x, physical.z)].sky).lerp(dusk, lighting)
-    world.fog.color.lerp(terrainTint, ease)
+    world.fog.color.lerp(terrainTint.lerp(stormTint, air.rain * 0.72), ease)
   } else if (roomId === 350 || roomId === 334) world.fog.color.lerp(paleMist, ease)
   else if (sceneZone === 'unlit') world.fog.color.setHex(0x0b111c)
   else if (roomId === 352) world.fog.color.setHex(0x060f23)
   else world.fog.color.copy(dawn).lerp(dusk, lighting)
-  world.fog.density = mist
+  world.fog.density = mist + air.rain * 0.016
   // Keep the island streamed at the true position, including the far
   // clearing. The straight strip alone uses unfolded coordinates.
   const { x: gx, z: gz } = physical
@@ -859,8 +912,34 @@ export function draw(t, dt, state) {
     reduceMotion.matches,
   )
   if (crossing) grove.brush(t, crossing, live ? players : null, reduceMotion.matches)
-  flutter(t, roomData, gx, gz)
-  streets(t, gx, gz, eye.position.x + gx - x, eye.position.z + gz - z, sn, -cs)
+  flutter(t, roomData, gx, gz, players, air.rain)
+  streets(t, gx, gz, eye.position.x + gx - x, eye.position.z + gz - z, sn, -cs, state.calls?.length)
+  const flock = animals(
+    dt,
+    t + (state.sunrise || 0),
+    roomData,
+    gx,
+    gz,
+    blocks,
+    players,
+    air.rain,
+    reduceMotion.matches,
+    enclosed,
+  )
+  for (const a of players.values()) {
+    beacon(a, t, state.calls, reduceMotion.matches)
+    attention(
+      a,
+      t,
+      dt,
+      roomData,
+      sceneArt,
+      players,
+      flock,
+      a.performing || ride.active || enclosed,
+      reduceMotion.matches,
+    )
+  }
   const origin = roomData.center
   if (floors.includes(roomId)) {
     for (const a of players.values()) {
@@ -880,6 +959,11 @@ export function draw(t, dt, state) {
         sceneArt.root.position.y + o.q.position.y + 0.919,
         origin.z + o.q.position.z,
       )
+  for (const a of sceneArt.dispatch?.stands || []) {
+    const distance = Math.hypot(gx - origin.x - a.x, gz - origin.z - a.z)
+    if (enclosed || distance > (roomId === 1 ? 8 : 7.5)) a.el.hidden = true
+    else project(a.el, origin.x + a.x, sceneArt.root.position.y + a.h + a.top + 0.22, origin.z + a.z)
+  }
   if (enclosed && sceneArt.el) sceneArt.el.hidden = true
   else if (sceneArt.el) {
     const a = stationFor(roomData)
@@ -913,7 +997,7 @@ export function draw(t, dt, state) {
   sun.intensity *= factor
   if (document.body.classList.contains('vision') !== !!reserved)
     document.body.classList.toggle('vision', !!reserved)
-  if (!ride.active) environment(roomData, players, id, eye)
+  if (!ride.active) environment(roomData, players, id, eye, air.audio, flock)
   if (!panel?.open) placeLabels(w, h, reserved, theater.exclusions)
   if (crossing) grove.draw(t, crossing, reduceMotion.matches)
   else ride.draw(t, world)

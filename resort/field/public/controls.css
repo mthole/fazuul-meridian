@@ -1483,3 +1483,213 @@ body:has(dialog[open]) #boarding {
     }
   }
 }
+
+/* Spaceport dispatch, signed pages and jungle copper plates. */
+#tags .tag.recruiting {
+  color: #1c3835;
+  background: #99f6e2;
+  box-shadow:
+    0 0 0 2px #174d4a,
+    0 2px 12px #193c4594;
+}
+#localCrew:empty {
+  display: none;
+}
+#online.calling i {
+  background: var(--amber);
+  box-shadow:
+    0 0 0 3px #ffd08640,
+    0 0 0 6px #ffd08622;
+}
+#panel .radioLink {
+  margin: 0 0 10px;
+  color: var(--aqua);
+  border-color: #7af8da60;
+}
+#panel .radioLink::before {
+  content: '◉';
+  color: var(--amber);
+  margin-right: 8px;
+}
+.lastFlights {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px;
+  background: #061217;
+  border: 2px solid #c08749;
+  box-shadow:
+    inset 0 0 0 2px #624e37,
+    0 6px 10px #04161c40;
+  padding: 10px;
+  border-radius: 12px;
+}
+.lastFlights time,
+.lastFlights bdi {
+  padding: 8px;
+  font:
+    14px Term,
+    monospace;
+  color: #f7db9d;
+  background: linear-gradient(#1e353b 47%, #10282f 48%, #193138 52%);
+  overflow-wrap: anywhere;
+  border-radius: 4px;
+}
+.lastFlights time {
+  text-align: right;
+  color: var(--aqua);
+  font-size: 12px;
+  align-self: stretch;
+  display: grid;
+  align-items: center;
+}
+#panel .lastFlights small {
+  margin: 0 0 4px;
+}
+#panel .lastFlights small:nth-child(2) {
+  text-align: right;
+}
+#panel .trace {
+  padding: 6px 12px 12px;
+  color: #d0e2dc;
+  border-left: 2px solid #dc9d64;
+  margin-block: 16px;
+  font-size: 14px;
+  background: #efb5660a;
+}
+#panel .trace small {
+  color: #f6cc90;
+}
+.postcards,
+.purpose {
+  display: grid;
+  gap: 10px;
+  margin-block: 12px;
+}
+.purpose {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+.postcard,
+.composeNote {
+  position: relative;
+  padding: 14px 16px 10px;
+  background: linear-gradient(107deg, #fff2cf, #f3dab2 88%, #fae4b5);
+  border-radius: 5px 12px 5px 9px;
+  box-shadow: 0 4px 12px #00101430;
+}
+.postcard:after,
+.composeNote:after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border: 1px solid #d3ab73;
+  border-left: 5px solid #bb7242;
+  border-radius: inherit;
+}
+#panel .byline,
+.postcard time,
+.postTools output,
+#panel .postcard small {
+  display: inline-flex;
+  align-items: center;
+  color: #253b3d;
+}
+#panel .byline {
+  font-size: 16px;
+  margin-right: 12px;
+  overflow-wrap: anywhere;
+}
+.byline i {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  box-shadow: inset 0 0 0 1.5px #17304050;
+  background: var(--ink);
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.postcard time,
+.postTools output,
+.radioCall time,
+#panel .postcard small {
+  font:
+    12px Term,
+    monospace;
+  color: #715232;
+}
+#panel .postcard p {
+  color: #213943;
+  margin: 7px 0;
+  padding: 0 0 1px;
+  user-select: text;
+  -webkit-user-select: text;
+  line-height: 1.6;
+  font-size: 16px;
+  background: repeating-linear-gradient(transparent 0 calc(1.6em - 1px), #45575826 calc(1.6em - 1px) 1.6em);
+}
+.postcard footer,
+.postTools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 6px;
+}
+.postcard small,
+.postTools output {
+  margin-right: auto !important;
+}
+#panel .postcard button {
+  color: #365153;
+  font-size: 13px;
+  border-color: transparent;
+  padding: 8px;
+  min-height: 36px;
+  background: #5c4a2620;
+}
+#panel .postcard button:is(:hover, :focus-visible) {
+  border-color: #286760;
+}
+#panel .composeNote input {
+  display: block;
+  inline-size: 100%;
+  color: #14363c;
+  background: #fff5dc;
+  border-color: #92673a;
+  margin: 12px 0;
+}
+#panel .composeNote input::placeholder {
+  color: #615847;
+}
+#panel .composeNote button.primary {
+  background: #194e4d;
+  color: #fff8e5;
+}
+.radioCall {
+  padding: 12px 14px;
+  margin: 12px 0;
+  background: #0c2129c9;
+  border: 1px solid #7bc6b758;
+  border-radius: 14px;
+}
+#panel .radioCall .byline {
+  color: var(--paper);
+}
+.radioCall time {
+  color: var(--aqua);
+  float: right;
+  margin-top: 2px;
+}
+#panel .radioCall p {
+  margin: 7px 0 12px;
+}
+@media (max-width: 460px) {
+  .lastFlights {
+    padding: 7px;
+  }
+  .lastFlights time,
+  .lastFlights bdi {
+    font-size: 12px;
+    padding: 5px;
+  }
+}

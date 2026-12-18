@@ -188,6 +188,84 @@ export function destroy(root) {
   })
   root.removeFromParent()
 }
+// Transform a set of colored, untextured pieces into one indexed mesh.
+// Buildings use normalized bytes. Keep full precision on the curved visor.
+export function coloredGeometry(pieces, precise = false) {
+  const normal = new T.Matrix3(),
+    v = new T.Vector3()
+  let vc = 0,
+    ic = 0
+  for (const [, geometry] of pieces) {
+    vc += geometry.attributes.position.count
+    ic += geometry.index?.count || geometry.attributes.position.count
+  }
+  const vertices = new Float32Array(vc * 3),
+    normals = new (precise ? Float32Array : Int8Array)(vc * 3),
+    colors = new (precise ? Float32Array : Uint8Array)(vc * 3)
+  const faces = vc > 65535 ? new Uint32Array(ic) : new Uint16Array(ic)
+  let k = 0,
+    l = 0
+  for (const [child, g, m] of pieces) {
+    const { position: p, normal: n } = g.attributes
+    const offset = k / 3,
+      c = child.material.color
+    normal.getNormalMatrix(m)
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(m).toArray(vertices, k)
+      v.fromBufferAttribute(n, i).applyNormalMatrix(normal)
+      if (precise) {
+        v.toArray(normals, k)
+        c.toArray(colors, k)
+      } else {
+        normals[k] = v.x * 127
+        normals[k + 1] = v.y * 127
+        normals[k + 2] = v.z * 127
+        colors[k] = Math.round(c.r * 255)
+        colors[k + 1] = Math.round(c.g * 255)
+        colors[k + 2] = Math.round(c.b * 255)
+      }
+      k += 3
+    }
+    if (g.index) for (const j of g.index.array) faces[l++] = j + offset
+    else for (let j = 0; j < p.count; j++) faces[l++] = j + offset
+  }
+  const geo = new T.BufferGeometry()
+  geo.setAttribute('position', new T.BufferAttribute(vertices, 3))
+  geo.setAttribute('normal', new T.BufferAttribute(normals, 3, !precise))
+  geo.setAttribute('color', new T.BufferAttribute(colors, 3, !precise))
+  geo.setIndex(new T.BufferAttribute(faces, 1))
+  geo.computeBoundingSphere()
+  return geo
+}
+
+const fabric = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.05 })
+const trim = new T.MeshBasicMaterial({ vertexColors: true })
+
+// Each joint keeps its own space. Combining across a joint would freeze
+// the walk, including the helmet's gaze and the fingers on a held prop.
+function tailor(root, signal) {
+  const joints = []
+  root.traverse((o) => {
+    if (o.isGroup) joints.push(o)
+  })
+  for (const joint of joints) {
+    const lit = [],
+      glow = []
+    for (const part of joint.children) {
+      if (!part.isMesh || part === signal) continue
+      part.updateMatrix()
+      const pieces = part.material.isMeshBasicMaterial ? glow : lit
+      pieces.push([part, part.geometry, part.matrix])
+    }
+    for (const set of [lit, glow]) {
+      if (set.length < 2) continue
+      const shape = coloredGeometry(set, true)
+      const piece = mesh(joint, shape, set === lit ? fabric : trim, 0, 0, 0)
+      piece.userData.release = () => shape.dispose()
+      for (const [part] of set) part.removeFromParent()
+    }
+  }
+}
 export function pilot(p, tint = 0, zleen = false) {
   const c = new T.Color(colors[tint]).getHex()
   const root = group(p),
@@ -218,6 +296,26 @@ export function pilot(p, tint = 0, zleen = false) {
     cyl(body, steel, 0, 0.46, 0, 0.301, 0.16)
     // Layered hard-shell helmet, gasket and double reflections on the smoked visor.
     orb(head, ivory, 0, 0.11, 0, 0.478, 0.46, 0.456)
+    // A lacquered stripe follows the crown of the helmet down the back.
+    // Its offset makes small head turns visible from the chase camera.
+    const crown = geo('helmet-stripe', () => new T.CylinderGeometry(1, 1, 1, 33, 1, true, -1.08, 3.37))
+    for (const off of [0, -0.077, 0.077]) {
+      const factor = Math.sqrt(1 - (off / 0.478) ** 2)
+      mesh(
+        head,
+        crown,
+        off ? ink : c,
+        off,
+        0.11,
+        0,
+        0.469 * factor,
+        off ? 0.016 : 0.112,
+        0.465 * factor,
+      ).rotation.z = PI / 2
+    }
+    cyl(head, bone, 0, 0.103, 0.448, 0.118, 0.042, 0.118, 12).rotation.x = PI / 2
+    cyl(head, ink, 0, 0.103, 0.472, 0.096, 0.021, 0.096, 12).rotation.x = PI / 2
+    box(head, ion, 0, 0.105, 0.485, 0.109, 0.022, 0.013)
     orb(head, ink, 0, 0.105, -0.17, 0.46, 0.39, 0.381)
     orb(head, 0x1b4152, 0, 0.106, -0.191, 0.435, 0.358, 0.382)
     orb(head, 0x307182, 0, 0.192, -0.24, 0.409, 0.241, 0.332)
@@ -265,12 +363,41 @@ export function pilot(p, tint = 0, zleen = false) {
     cyl(body, c, 0, 0.206, 0.515, 0.085, 0.031, 0.085, 8).rotation.x = PI / 2
     for (let i = 0; i < 3; i++)
       box(body, i === 0 ? ion : light, (i - 1) * 0.094, 0.017, 0.51, 0.071, 0.024, 0.018)
-    rod(body, steel, [0.225, 0.319, 0.381], [0.275, 0.83, 0.418], 0.018)
-    orb(body, light, 0.275, 0.83, 0.418, 0.032)
+    const antenna = group(body, 0.234, 0.332, 0.416)
+    cyl(antenna, ink, 0, 0.077, 0, 0.029, 0.173)
+    rod(antenna, steel, [0, 0.072, 0], [0.041, 0.522, 0.02], 0.016)
+    const signal = orb(antenna, light, 0.041, 0.522, 0.02, 0.038)
+    const radio = group(antenna, 0.041, 0.522, 0.02)
+    radio.name = 'Crew beacon'
+    radio.visible = false
+    orb(radio, ion, 0, 0, 0, 0.057)
+    ring(radio, ion, 0, 0, 0, 0.082, 0.012, true)
+    ring(radio, ion, 0, 0.047, 0, 0.093, 0.01, true)
     ring(body, c, 0, 0.464, 0, 0.317, 0.092, true)
-    box(body, c, -0.292, 0.278, 0.305, 0.156, 0.423, 0.057).rotation.z = -0.28
+    const scarf = group(body, -0.248, 0.449, 0.346)
+    box(scarf, c, 0, -0.212, 0, 0.159, 0.431, 0.053)
+    box(scarf, ivory, 0, -0.366, 0, 0.164, 0.041, 0.058)
+    box(scarf, c, 0, -0.436, 0, 0.156, 0.055, 0.054).rotation.z = 0.17
+    box(elbows[0], ink, -0.104, -0.119, -0.044, 0.066, 0.126, 0.134)
+    box(elbows[0], ion, -0.142, -0.119, -0.044, 0.019, 0.081, 0.084)
+    tailor(root, signal)
+    return { root, body, head, legs, arms, knees, elbows, hands, antenna, scarf, signal, radio }
   }
-  return { root, body, head, legs, arms, knees, elbows, hands }
+  tailor(root)
+  return {
+    root,
+    body,
+    head,
+    legs,
+    arms,
+    knees,
+    elbows,
+    hands,
+    antenna: null,
+    signal: null,
+    scarf: null,
+    radio: null,
+  }
 }
 export function pose(r, time, walk = 0, phase = 0) {
   const { legs, arms, head, body, knees, elbows } = r

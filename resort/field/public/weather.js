@@ -80,8 +80,8 @@ export function atmosphere(room, t, due, active, start, avatars) {
 }
 
 function staticField({ root, actor, local, quiet }) {
-  const board = group(root, -8.526, 2.528, -5.01)
-  board.rotation.y = PI / 2
+  const board = group(root, -7.47, 2.48, -4.69)
+  board.rotation.y = 1.28
   const glow = halo(board, 0, 0, 0.03, amber, 3, 1.65, 0.43)
   const stripes = many(5, (i) => box(board, i % 2 ? amber : mint, 0, i * 0.197 - 0.4, 0, 2.23, 0.053, 0.03))
   const field = group(root)

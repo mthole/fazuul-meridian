@@ -135,6 +135,40 @@ test('local control, private game and status on separate ports, authenticated We
   assert.equal(one.users[0].handle, 'Wader')
   assert.equal(one.users[0].alias, 'Wader')
   const id = one.users[0].id
+  // A signed page travels only to the room and the private operator.
+  const waitFor = async (match) => {
+    const signal = AbortSignal.timeout(4000)
+    while (!first.history.some(match)) await once(first.ws, 'message', { signal })
+    return first.history.findLast(match)
+  }
+  const pos = await waitFor((m) => m.t === 'position')
+  first.ws.send(
+    JSON.stringify({
+      t: 'book',
+      op: 'sign',
+      room: 1,
+      token: pos.token,
+      text: 'Wind over the arch',
+      previous: '',
+    }),
+  )
+  await waitFor((m) => m.t === 'signed')
+  const record = (await (await fetch(desk + '/control')).json()).posts[0]
+  assert.equal(record.name, 'Wader')
+  assert.equal(record.text, 'Wind over the arch')
+  assert.deepEqual(Object.keys(record).sort(), ['id', 'name', 'room', 'text', 'when'])
+  assert.equal(
+    (await post(play, '/control', { action: 'erase-post', id: record.id }, { cookie })).status,
+    404,
+  )
+  assert(!JSON.stringify(await (await fetch(play + '/api/status')).json()).includes(record.text))
+  assert.equal(
+    (await post(desk, '/control', { action: 'erase-post', id: record.id }, { origin: play })).status,
+    403,
+  )
+  await admin({ action: 'erase-post', id: record.id })
+  assert.deepEqual((await (await fetch(desk + '/control')).json()).posts, [])
+  assert.equal((await post(desk, '/control', { action: 'erase-post', id: record.id })).status, 404)
   const retire = once(first.ws, 'close')
   const second = await enter()
   assert.equal((await retire)[0], 4001)

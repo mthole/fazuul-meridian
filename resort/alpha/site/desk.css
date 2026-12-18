@@ -247,3 +247,16 @@
     gap: 8px;
   }
 }
+
+.desk summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#posts {
+  max-height: 52vh;
+  overflow: auto;
+}
+#posts .entry {
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}

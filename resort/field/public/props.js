@@ -2,7 +2,7 @@ import { implement, study } from './tactile.js'
 import { impact, chute, robotCatch } from './reactions.js'
 import { reenact } from './echoes.js'
 import * as T from './three.js'
-import { group, orb, cyl, gem, ring, PI, tau, brass, light, rod } from './forms.js'
+import { box, group, orb, cyl, gem, ring, PI, tau, brass, light, rod } from './forms.js'
 import { passageMark } from './threshold.js'
 import { vision } from './visions.js'
 import { lossEffect, recitalEffect } from './resonance.js'
@@ -139,6 +139,21 @@ export function stageProps(root, m, quiet) {
   const tool = implement(root, m, primary, pair[1], quiet)
   const touch =
     (v === 'inspect' || v === 'read') && !m.veiled && primary ? study(primary, m.k, v === 'read') : null
+  const writer = v === 'sign' && group(root)
+  if (writer) {
+    writer.name = 'Field stylus'
+    rod(writer, brass, [0, -0.173, 0], [0, 0.306, 0], 0.022, 0.044)
+    cyl(writer, light, 0, 0.271, 0, 0.049, 0.076)
+    orb(writer, '#a3ffe7', 0, -0.197, 0, 0.033)
+  }
+  const slate = v === 'sign' && group(root)
+  if (slate) {
+    box(slate, brass, 0, 0, 0, 0.56, 0.049, 0.326)
+    box(slate, 0x214854, 0, 0.027, 0, 0.517, 0.009, 0.29)
+    for (let i = 0; i < 5; i++)
+      box(slate, '#96f6d6', i * 0.064 - 0.171, 0.039, 0, 0.077, 0.009, 0.014).rotation.y =
+        i % 2 ? 0.479 : -0.479
+  }
   const scatter = m.scatter?.slice(1).map((k) => item(root, k, false)) ?? []
   const hiddenGrab = m.response === 'grab' && m.out == null
   const result =
@@ -214,6 +229,19 @@ export function stageProps(root, m, quiet) {
     if (m.response === 'warm' && primary) {
       show(primary, mid, 0.64 * k * s, propSpin, 0.32)
       mark(primary.cap?.getWorldPosition(vec()) ?? mid, 0.73 * hit)
+      return
+    }
+    if (writer) {
+      writer.position.copy(R)
+      writer.quaternion.copy(first ? eye.quaternion : actor.root.quaternion)
+      writer.rotateZ(-0.34)
+      writer.scale.setScalar(k * s)
+      slate.position.copy(L).lerp(R, 0.48)
+      slate.position.y = L.y + 0.04 * s
+      slate.quaternion.copy(first ? eye.quaternion : actor.root.quaternion)
+      slate.scale.setScalar(k * s)
+      for (let i = 2; i < 7; i++) slate.children[i].visible = p > 0.2 + 0.115 * (i - 2)
+      mark(writer.localToWorld(new T.Vector3(0, -0.197, 0)), 0.24 * k)
       return
     }
     if (combined) {

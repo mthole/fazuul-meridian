@@ -289,7 +289,8 @@ export function roomSound(m, origin, target, listener, eye, points) {
 
 let nextRain = 0,
   nextBell = 0
-export function environment(room, avatars, me, eye) {
+let nextChirp = 0
+export function environment(room, avatars, me, eye, shower = 0, flock = []) {
   if (!on || !level || document.hidden) return
   const own = avatars.get(me)
   if (!own) return
@@ -318,7 +319,7 @@ export function environment(room, avatars, me, eye) {
         foot,
         carpet: room.id === 314,
         soft: zone === 'jungle' || zone === 'storm',
-        wet: !sheltered && (wet || zone === 'storm' || room.id === 251),
+        wet: !sheltered && (wet || zone === 'storm' || room.id === 251 || shower > 0.32),
         metal: ['lab', 'coils', 'spark'].includes(zone),
       },
       { pan: a === own ? (foot ? 0.12 : -0.12) : pos.pan, gain, cutoff: mist(room.id, a === own, pos.gain) },
@@ -326,6 +327,17 @@ export function environment(room, avatars, me, eye) {
   }
   const t = ctx.currentTime,
     cue = room.cue
+  if (!cue && room.zone === 'jungle' && t > nextChirp)
+    for (const ray of flock) {
+      if (!ray.sound || ray.dist > 15) continue
+      const pos = distance(ray, listener, eye)
+      mix.play(
+        { what: 'ray', fright: ray.sound === 'flush', high: ray.blue },
+        { pan: pos.pan, gain: pos.gain * 0.53 },
+      )
+      nextChirp = t + 2.35
+      break
+    }
   const balance = () => {
     const a = (cue.heading * Math.PI) / 4,
       e = eye.matrixWorld.elements
@@ -337,10 +349,13 @@ export function environment(room, avatars, me, eye) {
   }
   const storm = room.zone === 'storm',
     distant = cue?.type === 'rain'
-  if (!sheltered && (storm || distant || room.id === 251) && t > nextRain) {
+  if (!sheltered && (storm || distant || room.id === 251 || shower > 0.08) && t > nextRain) {
     mix.play(
       { what: 'rain' },
-      { gain: storm ? 0.58 : 0.29, pan: distant ? balance() : 0.21 * Math.sin(t * 2.44) },
+      {
+        gain: storm ? 0.58 : shower > 0 ? shower * 0.48 : 0.29,
+        pan: distant ? balance() : 0.21 * Math.sin(t * 2.44),
+      },
     )
     nextRain = t + (distant ? 1.67 : 0.776)
   }

@@ -1,3 +1,4 @@
+import { standsFor } from './waybook.js'
 import { stationFor, solidSite, obstructions, limits } from './fixtures.js'
 import { floors, constrainLift } from './lift.js'
 import { lead, boundary, arcAt, alongCurve } from './paths.js'
@@ -127,6 +128,15 @@ function keepClear(p, x, z, r) {
 function furniture(p, room, prior) {
   if (!room) return
   if (floors.includes(room.id)) return constrainLift(p, room, prior)
+  for (const q of standsFor(room.id)) {
+    const c = Math.cos(q.yaw),
+      s = Math.sin(q.yaw)
+    const local = { x: (p.x - q.x) * c - (p.z - q.z) * s, z: (p.z - q.z) * c + (p.x - q.x) * s }
+    const along = Math.min(q.w / 2 - 0.22, Math.max(0.22 - q.w / 2, local.x))
+    keepClear(local, along, 0, q.d / 2 + 0.355)
+    p.x = q.x + local.x * c + local.z * s
+    p.z = q.z + local.z * c - local.x * s
+  }
   if (solidSite(room)) {
     const a = stationFor(room)
     keepClear(p, a.x, a.z, a.r + 0.19)
@@ -309,6 +319,7 @@ export function side(d, n = 8.95) {
 export function nearest(p, room) {
   const things = room.items.map((k, i) => ({ at: rest(room, i), type: 'take', k, i }))
   if (room.site) things.push({ type: 'site', at: stationFor(room) })
+  for (const at of standsFor(room.id)) things.push({ type: 'register', at })
   for (const d of Object.keys(room.exits)) {
     const c = cardinal[d],
       road = room.roads?.[d]

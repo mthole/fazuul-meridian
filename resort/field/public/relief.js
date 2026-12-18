@@ -1,3 +1,4 @@
+import { lightField } from './sunlight.js'
 import { visibility, landscapeCache } from './stream.js'
 import * as T from './three.js'
 import { add, seeded, group, tau } from './forms.js'
@@ -35,6 +36,7 @@ export function landMaterial() {
   const grain = dust()
   const m = new T.MeshLambertMaterial({ vertexColors: true })
   m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, lightField)
     shader.uniforms.sand = { value: grain }
     shader.vertexShader =
       'attribute vec3 street; varying vec3 vStreet; varying vec2 metre;\n' +
@@ -45,7 +47,7 @@ export function landMaterial() {
   metre=position.xz;`,
       )
     shader.fragmentShader =
-      'uniform sampler2D sand; varying vec3 vStreet; varying vec2 metre;\n' +
+      'uniform sampler2D sand,fronds; uniform float drift,canopy,damp; varying vec3 vStreet; varying vec2 metre;\n' +
       shader.fragmentShader.replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -69,10 +71,18 @@ export function landMaterial() {
    }else{
     vec2 leaf=metre+sin(metre.yx*1.071+metre.xy*.79)*.56;
    float sun=texture2D(sand,leaf/43.).r+texture2D(sand,metre/19.).r;
-   float canopy=.72+.34*smoothstep(1.18,1.42,sun);
+   float brokenLight=.72+.34*smoothstep(1.18,1.42,sun);
    float tread=smoothstep(.14,.67,vStreet.z+.42*streaks);
    vec3 duff=mix(vec3(.82,.91,.92),vec3(1.13,1.043,.956),tread);
-   diffuseColor.rgb*=duff*canopy*(.965+streaks*(.67+vStreet.z));
+   diffuseColor.rgb*=duff*brokenLight*(.965+streaks*(.67+vStreet.z));
+   vec2 flicker=.135*sin(drift*.53+metre.yx*.83)+.106*sin(metre*2.67+drift*.38);
+   float windowLight=texture2D(fronds,(metre+flicker)/40.).r;
+   vec3 pool=mix(vec3(.82,.891,.962),vec3(1.72,1.49,1.13),windowLight);
+   diffuseColor.rgb*=mix(vec3(1.),pool,canopy);
+   float wash=smoothstep(1.14,1.46,sun+grain*.08);
+   float edgeGlint=pow(1.-clamp(dot(normalize(vViewPosition),normalize(vNormal)),0.,1.),2.);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.54,.68,.81),damp);
+   diffuseColor.rgb+=damp*edgeGlint*vec3(.123,.207,.243)*wash;
    }`,
       )
   }

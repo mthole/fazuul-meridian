@@ -4,6 +4,7 @@ import { sparkWing } from './sparks.js'
 import { cityScene } from './bazaar.js'
 import * as T from './three.js'
 import { add } from './forms.js'
+const still = matchMedia('(prefers-reduced-motion: reduce)')
 function rain(moving, rand, live, light = false) {
   const count = light ? 181 : 753,
     points = new Float32Array(count * 6)
@@ -31,6 +32,8 @@ function rain(moving, rand, live, light = false) {
   lines.frustumCulled = false
   let prev = 0
   live.push((t, x, z, local) => {
+    lines.visible = !still.matches
+    if (!lines.visible) return
     lines.material.opacity = local ? (light ? 0.26 : 0.407) : 0.118
     const dt = Math.min(0.11, t - prev)
     prev = t

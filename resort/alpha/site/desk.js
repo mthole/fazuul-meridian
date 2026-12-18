@@ -34,6 +34,11 @@ let info,
   busy = false,
   poll = 0
 const actions = {
+  'erase-post': [
+    'Remove message',
+    'This erases the signed entry for everyone on the island.',
+    'Remove message',
+  ],
   invite: [
     'Create invite',
     'Choose how many new pilots can use this link. Returning pilots sign in without a code.',
@@ -138,6 +143,11 @@ function displayList(container, rows, empty) {
         button(row.suspended ? 'reinstate' : 'suspend', row.id, row.suspended ? 'Restore' : 'Suspend', title),
       )
       line.append(data, ops)
+    } else if (container === $('posts')) {
+      const where = row.room === 1 ? 'Spaceport' : 'Jungle · ' + row.room
+      const title = row.name + ' · ' + where + ' · ' + date(row.when)
+      data.append(el('small', title), el('span', row.text))
+      line.append(data, button('erase-post', row.id, 'Remove', title))
     } else {
       const title = row.recovery ? 'Recovery for ' + row.recovery : 'Invite ' + row.id
       data.append(
@@ -216,6 +226,8 @@ async function refresh() {
     )
     displayList($('crew'), s.users, 'No pilots yet. Create an invite to get started.')
     displayList($('passes'), s.passes, 'No unused invites or recovery links.')
+    $('postCount').textContent = '· ' + (s.posts || []).length
+    displayList($('posts'), s.posts || [], 'No messages on this island yet.')
   } catch {
     if (ticket !== poll) return
     info = null

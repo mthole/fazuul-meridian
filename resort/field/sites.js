@@ -1,3 +1,4 @@
+import { touched } from './commons.js'
 import { moment, privateMoment, changes, circuits, sequence } from './events.js'
 import { station } from './signals.js'
 import { cabView, liftCommand, liftPanel, updateLift } from './elevator.js'
@@ -399,6 +400,7 @@ function operate(g, p, verb, arg) {
       if (out === undefined) return tell('The part rolls straight back.')
       consume(i)
       b.splice(i, 0, out)
+      touched(g, p)
       moment(g, id, id === 331 ? 'granfalloon' : 'converter')
 
       return note(r.title, 'A ' + label(k) + ' went in and a ' + label(out) + ' came out.')
@@ -407,6 +409,7 @@ function operate(g, p, verb, arg) {
       if (w.ship === id) return tell('The chamber is here. Try BOARD.')
       if (k !== 4) return tell('The ' + label(k) + ' pops back out. The call slot has six straight edges.')
       consume(i)
+      touched(g, p)
       vessel(g, id)
       return
     }
@@ -428,6 +431,7 @@ function operate(g, p, verb, arg) {
       if (!a.osmo) return tell('The hemisphere is asleep.')
       const want = a.osmo.want
       delete a.osmo
+      touched(g, p)
       everyone(g, [287, 299])
       moment(g, id, k === want ? 'hatch' : 'groan')
       if (k !== want) return say('A low groan. The hemisphere pushes the offering back and falls asleep.')
@@ -447,6 +451,7 @@ function operate(g, p, verb, arg) {
         hand(g, p, prev)
       } else consume(i)
       moment(g, labRooms, 'clamp', { swap: w.ring !== null })
+      touched(g, p)
       w.ring = k
       w.lab = false
       w.globes = 0
@@ -465,6 +470,7 @@ function operate(g, p, verb, arg) {
         )
       }
       consume(i)
+      touched(g, p)
       w.coil++
       moment(g, coilRooms, 'winding', { count: w.coil })
       w.coilTurns = 0
@@ -479,6 +485,7 @@ function operate(g, p, verb, arg) {
         return tell(iShow < 0 ? 'The slit smells of old tickets.' : 'A screening is in progress.')
       }
       consume(i)
+      touched(g, p)
       w.show = { i: iShow, step: 0, at: now + 3800 }
       moment(g, [332, 333], 'projector')
       everyone(g, [332, 333])
@@ -522,6 +529,7 @@ function operate(g, p, verb, arg) {
   }
   if (id === 108 && verb === 'drink') {
     if (now < (w.springAt || 0)) return tell('The last bubbles are still rising.')
+    touched(g, p)
     w.springAt = now + 60000
     moment(g, 108, 'flow', { on: true })
     g.touch(id)
@@ -573,6 +581,7 @@ function operate(g, p, verb, arg) {
       if (q.answer !== arg)
         return say((d.timers[62] ? 'A guest' : d.name) + ' yells ' + arg + ' · ' + wordMask(q))
       if (!hand(g, p, 59)) return tell('Clear a space for your prize and yell again.')
+      touched(g, p)
       moment(g, id, 'wordwin', { word: q.answer })
       delete a.word
 
@@ -605,6 +614,7 @@ function operate(g, p, verb, arg) {
         return say('A glancing blow. The ball spins on.')
       }
       if (!hand(g, p, 55)) return tell('You need space for a prize.')
+      touched(g, p)
       moment(g, id, 'victory', { trail: a.ball.history.slice(-3) })
       delete a.ball
 
@@ -640,6 +650,7 @@ function operate(g, p, verb, arg) {
   if (id === 303 && ['listen', 'hear'].includes(verb))
     return { voice: voiceFor(discover(g, p, 'Hall of Voices', voices)) }
   if (id === 306 && verb === 'spin') {
+    touched(g, p)
     const previous = w.wheel || 1
     w.wheel = randomInt(1, 37)
     moment(g, id, 'roulette', { previous, number: w.wheel })
@@ -669,6 +680,7 @@ function operate(g, p, verb, arg) {
   }
   if (id >= 310 && id <= 312 && verb === 'dance') {
     const i = id - 310
+    touched(g, p)
     w.stage[i] = (w.stage[i] + 1) % 4
     w.sparks = w.stage.every((n, j) => n === 3 && seats(g, 310 + j).length > 0)
     refresh([310, 311, 312])
@@ -687,6 +699,7 @@ function operate(g, p, verb, arg) {
   if (id === 322 && verb === 'press') {
     if (w.ring === null) return tell('The hopper must be seated first.')
     const color = arg.replace(/ button$/, '')
+    touched(g, p)
     const ok = color === sequence[w.globes]
     w.lab = false
     w.globes = ok ? w.globes + 1 : 0
@@ -737,6 +750,7 @@ function operate(g, p, verb, arg) {
     const k = w.orb ? 61 : 21
     if (!hand(g, p, k)) return tell('Make a little space first.')
     moment(g, w.orb ? [193, 349] : 349, 'lid', { charged: w.orb })
+    touched(g, p)
     w.boxAt = now + 30000
     w.orb = false
     everyone(g, [193, 349])

@@ -1,79 +1,50 @@
 import * as T from './three.js'
-import { group, mesh, rod, tau } from './forms.js'
+import { coloredGeometry, group, mesh, rod, tau } from './forms.js'
 
 // Bake immobile districts in spatial batches, leaving interactive objects,
 // labels, moving parts and the player free to update independently.
 const stone = new T.MeshLambertMaterial({ vertexColors: true })
 const lamps = new T.MeshBasicMaterial({ vertexColors: true })
 const cache = new Map()
-function simple(shape) {
+function simple(shape, radius) {
   const kind = shape.type
   if (kind === 'SphereGeometry') {
+    if (radius < 0.45) {
+      if (!cache.has('pearl')) cache.set('pearl', new T.SphereGeometry(1, 8, 6))
+      return cache.get('pearl')
+    }
     if (!cache.has(kind)) cache.set(kind, new T.SphereGeometry(1, 11, 7))
     return cache.get(kind)
   }
   if (kind === 'TorusGeometry') {
     const { tube } = shape.parameters
-    const key = 'T' + tube
-    if (!cache.has(key)) cache.set(key, new T.TorusGeometry(1, tube, 5, 24))
+    const small = radius < 1.25
+    const key = (small ? 't' : 'T') + tube
+    if (!cache.has(key)) cache.set(key, new T.TorusGeometry(1, tube, small ? 4 : 5, small ? 16 : 24))
     return cache.get(key)
   }
   return shape
 }
-export function masonry(root, span = 40) {
+export function masonry(root, span = 40, details = false) {
   const inv = new T.Matrix4(),
-    work = new T.Matrix4(),
-    normal = new T.Matrix3(),
-    v = new T.Vector3()
+    work = new T.Matrix4()
   root.updateWorldMatrix(true, true)
   inv.copy(root.matrixWorld).invert()
   const lots = new Map()
   root.traverse((child) => {
-    if (!child.isMesh || child.material.map || child.isInstancedMesh) return
+    if (!child.isMesh || child.material.map || child.isInstancedMesh || child.userData.moving) return
     const luminous = child.material.isMeshBasicMaterial
     work.multiplyMatrices(inv, child.matrixWorld)
     const id = [Math.round(work.elements[12] / span), Math.round(work.elements[14] / span), luminous].join(
       ',',
     )
-    if (!lots.has(id)) lots.set(id, { luminous, pieces: [], vc: 0, ic: 0 })
+    if (!lots.has(id)) lots.set(id, { luminous, pieces: [] })
     const bin = lots.get(id)
-    const geo = simple(child.geometry)
-    bin.vc += geo.attributes.position.count
-    bin.ic += geo.index?.count || geo.attributes.position.count
+    const geo = simple(child.geometry, details ? work.getMaxScaleOnAxis() : Infinity)
     bin.pieces.push([child, geo, work.clone()])
   })
-  for (const { luminous, pieces, vc, ic } of lots.values()) {
-    const vertices = new Float32Array(vc * 3),
-      normals = new Int8Array(vc * 3),
-      colors = new Uint8Array(vc * 3)
-    const faces = vc > 65535 ? new Uint32Array(ic) : new Uint16Array(ic)
-    let k = 0,
-      l = 0
-    for (const [child, g, m] of pieces) {
-      const { position: p, normal: n } = g.attributes
-      const offset = k / 3,
-        c = child.material.color
-      normal.getNormalMatrix(m)
-      for (let i = 0; i < p.count; i++) {
-        v.fromBufferAttribute(p, i).applyMatrix4(m).toArray(vertices, k)
-        v.fromBufferAttribute(n, i).applyNormalMatrix(normal)
-        normals[k] = v.x * 127
-        normals[k + 1] = v.y * 127
-        normals[k + 2] = v.z * 127
-        colors[k] = Math.round(c.r * 255)
-        colors[k + 1] = Math.round(c.g * 255)
-        colors[k + 2] = Math.round(c.b * 255)
-        k += 3
-      }
-      if (g.index) for (const j of g.index.array) faces[l++] = j + offset
-      else for (let j = 0; j < p.count; j++) faces[l++] = j + offset
-    }
-    const geo = new T.BufferGeometry()
-    geo.setAttribute('position', new T.BufferAttribute(vertices, 3))
-    geo.setAttribute('normal', new T.BufferAttribute(normals, 3, true))
-    geo.setAttribute('color', new T.BufferAttribute(colors, 3, true))
-    geo.setIndex(new T.BufferAttribute(faces, 1))
-    geo.computeBoundingSphere()
+  for (const { luminous, pieces } of lots.values()) {
+    const geo = coloredGeometry(pieces)
     const o = new T.Mesh(geo, luminous ? lamps : stone)
     o.castShadow = o.receiveShadow = !luminous
     o.userData.fixed = true
@@ -90,6 +61,20 @@ export function masonry(root, span = 40) {
   clean(root)
   return root
 }
+// Local brasswork, lanterns and signs leave the cache with their room.
+export function fittings(root, indoor = false) {
+  masonry(root, 48, true)
+  for (const m of root.children) {
+    if (!m.userData.fixed) continue
+    m.userData.release = () => m.geometry.dispose()
+    if (indoor) {
+      m.userData.indoor = true
+      m.castShadow = false
+    }
+  }
+  return root
+}
+
 // Thick curved ribs with a rectangular section. X is the span and Z the depth.
 // A single silhouette avoids dozens of joints on carved arches and hulls.
 export function rib(p, c, x, y, z, rx, ry, w, depth, a = 0, b = Math.PI, n = 22) {

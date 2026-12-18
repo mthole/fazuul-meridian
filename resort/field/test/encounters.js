@@ -119,6 +119,12 @@ export async function session(prepare, run) {
             window.stands=()=>sceneArt.parts.floats.map(o=>({index:o.i,k:o.k,show:o.q.visible}))
             window.litGlobes=()=>roomData.device.globes.length
             window.resources=()=>({...engine.info.memory})
+            window.displayAt=(page)=>{
+              const stand=sceneArt.dispatch?.stands.find(a=>a.page===page)
+              if(!stand)return
+              const point=stand.g.localToWorld(new (eye.position.constructor)(0,stand.top*.66,.26)).project(eye)
+              return {x:(1+point.x)*innerWidth/2,y:(1-point.y)*innerHeight/2}
+            }
             window.cast=()=>[...players.values()].filter(a=>!a.p.afar).map(a=>({zleen:a.zleen,ghost:a.ghost,visible:a.root.visible}))
             window.onStage=(name)=>{
               // Children can be constructed several seconds before their

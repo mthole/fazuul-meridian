@@ -1,3 +1,4 @@
+import { broadcast, callCrew, expireCalls, fadeTraces, readBook, traceView, writeBook } from './commons.js'
 import { moment, privateMoment } from './events.js'
 import { signal } from './signals.js'
 import { cabView, crossSill, leaveLanding, arriveInCar, resumeLift } from './elevator.js'
@@ -345,7 +346,7 @@ export class Game {
     return result
   }
   online() {
-    for (const u of this.people.values()) u.send({ t: 'online', count: this.people.size })
+    broadcast(this)
   }
   note(p, title, text, thought, staged) {
     if (!p.d.notes.some((x) => x.title === title && x.text === text)) {
@@ -437,9 +438,11 @@ export class Game {
       robot: this.world.gwirg.at === id,
       patrol: patrol(this, id),
       device: siteView(this, id),
+      trace: traceView(this, id),
     }
   }
   flush() {
+    if (expireCalls(this)) this.online()
     if (this.dirty.size) {
       const states = new Map()
       const get = (id) => {
@@ -449,7 +452,11 @@ export class Game {
       for (const id of new Set([...this.people.values()].map((p) => p.d.room))) {
         const listeners = this.inRoom(id),
           changed = this.dirty.has(id)
-        if (changed) for (const p of listeners) p.send(get(id))
+        if (changed)
+          for (const p of listeners) {
+            const book = readBook(this, p)
+            p.send(book ? { ...get(id), book } : get(id))
+          }
         const ids = this.surroundings(id)
         const refresh = changed || ids.some((n) => this.dirty.has(n))
         if (!refresh) continue
@@ -671,6 +678,7 @@ export class Game {
         else if (s.beat % 4 === 0) this.fx(p, 'hum', { site: true })
       }
       if (now - this.lastFrame >= 1800) {
+        fadeTraces(this)
         for (const u of this.people.values()) this.frames.add(u.d.room)
         this.lastFrame = now
       }
@@ -693,6 +701,8 @@ export class Game {
       this.touch(p.d.room)
       return this.flush()
     }
+    if (m.t === 'book') return writeBook(this, p, m)
+    if (m.t === 'crew') return callCrew(this, p, m)
     if (m.t === 'profile') {
       const s = sanitize(m.name, 16)
       if (
@@ -707,6 +717,7 @@ export class Game {
       if (other && other !== p) return this.tell(p, 'That callsign is taken.', 'error')
       Object.assign(p.d, { name: s, color: m.color, consent: m.consent === true })
       this.touch(p.d.room)
+      if (p.call || p.answer) this.online()
       this.fx(p, 'salute', { local: true })
       this.tell(p, 'Passenger record saved.')
     } else if (m.t === 'cmd') {

@@ -25,6 +25,8 @@
     "underfoot": "node test/underfoot.js",
     "walk": "node test/walk.js",
     "coop": "node test/coop.js",
+    "community": "node test/community.js",
+    "habitat": "node test/habitat.js",
     "interface": "node test/interface.js",
     "audio": "node test/audio.js",
     "visions": "node test/visions.js",

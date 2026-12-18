@@ -297,6 +297,39 @@ export function foley(ctx, bus) {
           }
         } else if (m.vision) echo()
         break
+      case 'radio':
+        air(0, 1371, 1104, 0.23, 0.032, 0.019, 2.7)
+        tone(0.013, 688, 706, 0.157, 0.047, 0.011, 'triangle')
+        tone(0.108, 1051, 1062, 0.263, 0.041, 0.012, 'triangle')
+        break
+      case 'ray': {
+        const h = m.high ? 1.13 : 0.91
+        if (m.fright) {
+          // A snap of the fins and two thin descending alarm calls.
+          for (const t of [0, 0.162, 0.269]) air(t, 720, 2216, 0.29, 0.088, 0.037, 0.7)
+          for (const t of [0.03, 0.143]) tone(t, 1868 * h, 682 * h, 0.178, 0.036, 0.014, 'triangle')
+        } else {
+          // Pitch slides up and curls back, like a curious question.
+          air(0, 1547, 2683, 0.51, 0.031, 0.066, 4)
+          for (const [at, from, to, hold] of [
+            [0, 775, 1312, 0.186],
+            [0.139, 1298, 896, 0.243],
+            [0.391, 976, 1768, 0.341],
+          ]) {
+            tone(at, from * h, to * h, hold, 0.054, 0.049)
+            tone(at + 0.008, from * h * 1.502, to * h * 1.51, hold * 0.87, 0.014, 0.077)
+          }
+        }
+        break
+      }
+      case 'sign':
+        for (let i = 0; i < 5; i++) {
+          const t = 0.339 + i * 0.207
+          air(t, 1386 + i * 117, 3640 - i * 186, 0.101, 0.073, 0.007, 0.84)
+          tone(t, 1173 + i * 36, 1582, 0.071, 0.011, 0.012, 'triangle')
+        }
+        bell(1.45, 1046.5, 0.047, 0.47)
+        break
       case 'read':
       case 'study':
       case 'inspect':

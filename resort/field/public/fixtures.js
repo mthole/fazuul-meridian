@@ -143,3 +143,13 @@ export function footprint(id) {
 }
 const bounds = Array.from({ length: 353 }, (_, i) => footprint(i))
 export const limits = (id) => bounds[id] ?? [11.36, 11.36]
+export const deckHeight = (id) =>
+  id === 341 || id === 342
+    ? 10.4
+    : id === 332 || id === 315
+      ? 12.6
+      : [339, 335, 340, 319, 347].includes(id)
+        ? 5.85
+        : [320, 322, 337, 338].includes(id)
+          ? 6.68
+          : 8.37

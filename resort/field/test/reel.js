@@ -9,12 +9,17 @@ import { once } from 'node:events'
 import { DatabaseSync } from 'node:sqlite'
 import { mkdtempSync, writeFileSync, existsSync, unlinkSync } from 'node:fs'
 import { Game } from '../engine.js'
+import { expedition, shoot } from './expedition.js'
 import assert from 'node:assert/strict'
 const output = process.argv[2]
 const contact = process.env.PROOF
-const fps = contact ? 4 : 30
+// Walking caps its simulation step. A sparse contact sheet still needs
+// at least twelve movement updates per second to reach the next room.
+const fps = contact ? (process.env.ISLAND_PREVIEW === '1' ? 12 : 4) : 30
 const highlights = process.env.HIGHLIGHTS
 const liftPreview = process.env.LIFT_PREVIEW === '1'
+const living = process.env.ISLAND_PREVIEW === '1'
+const synced = liftPreview || living
 const liftTrip = {
   id: 293,
   title: 'Lift',
@@ -170,7 +175,7 @@ const tours = highlights
         ],
       },
     ]
-const shots = liftPreview ? [liftTrip] : tours
+const shots = living ? expedition : liftPreview ? [liftTrip] : tours
 if (!contact) assert(output && !existsSync(output), 'Give a new movie filename')
 const dir = mkdtempSync(join(tmpdir(), 'fa-film-'))
 const file = join(dir, 'world.sqlite')
@@ -182,7 +187,7 @@ for (const [i, shot] of shots.entries()) {
     g.enter(p, shot.id)
     const [x, z, angle] = pos
     Object.assign(p.d, {
-      bag: other ? [] : shot.bag,
+      bag: other ? [] : shot.bag || [],
       name: other ? 'Mira' : 'Juniper',
       x,
       z,
@@ -197,12 +202,18 @@ for (const [i, shot] of shots.entries()) {
   if (shot.friend) shot.other = seed(shot.friend, true)
   g.world.floor[shot.id] = []
 }
+if (living) {
+  g.world.winners = ['Polaris', 'Kestrel', 'Opal', 'Whistler', 'Evo'].map((name, i) => ({
+    name,
+    when: Date.now() - (i + 1) * 7200000,
+  }))
+}
 g.save()
 let timecode = Date.now()
-if (liftPreview) g.now = () => timecode
+if (synced) g.now = () => timecode
 else db.close()
 const server = spawn(process.execPath, ['server.js'], {
-  env: { ...process.env, DB: liftPreview ? ':memory:' : file, PORT: '0' },
+  env: { ...process.env, DB: synced ? ':memory:' : file, PORT: '0' },
   stdio: ['ignore', 'pipe', 'inherit'],
 })
 let browser, encoder
@@ -263,7 +274,7 @@ try {
     })
     // The car and both pilots share the same game clock as each captured
     // frame. The live server has no replay mode, test guests or clock API.
-    if (liftPreview)
+    if (synced)
       await p.routeWebSocket('**/*', (socket) => {
         let actor
         socket.onMessage((raw) => {
@@ -275,16 +286,20 @@ try {
     await p.route('**/main.js', async (r) => {
       const response = await r.fetch()
       const js = (await response.text()).replace(/requestAnimationFrame\(frame\)/g, '')
-      await r.fulfill({ response, body: js + '\nwindow.sceneTest={S,cmd,ui,frame}' })
+      await r.fulfill({ response, body: js + '\nwindow.sceneTest={S,cmd,ui,frame,keys}' })
     })
     await p.route('**/sound.js', async (r) => {
       const response = await r.fetch()
-      if (liftPreview) {
+      if (synced) {
         const js = (await response.text()).replace(
           'mix = foley(ctx, effects)',
           "mix={play:(m,opts={})=>{if(m.what!=='ready')window.notes.push([window.playhead,m,opts])},clear(){}}",
         )
-        return r.fulfill({ response, body: js })
+        // Offline foley follows the film clock even on a slow GPU.
+        return r.fulfill({
+          response,
+          body: living ? js.replace('const t = ctx.currentTime,', 'const t = window.playhead,') : js,
+        })
       }
       const code = (await response.text()).replace(
         /export function score\([^)]*\)\s*\{/,
@@ -330,7 +345,9 @@ try {
             const friend = (window.friend = new WebSocket('ws://' + location.host))
             friend.onopen = () => friend.send(JSON.stringify({ t: 'join', key: other }))
             friend.onmessage = (e) => {
-              if (JSON.parse(e.data).t === 'hello') resolve()
+              const m = JSON.parse(e.data)
+              if (m.t === 'position') window.otherToken = m.token
+              if (m.t === 'hello') resolve()
             }
           }),
         take.other,
@@ -341,6 +358,11 @@ try {
       async (opts) => {
         const { S, ui, frame } = sceneTest
         S.zoom = opts.lift ? 7.3 : 6.105
+        if (opts.living) {
+          if (opts.zoom) S.zoom = opts.zoom[0]
+          if (opts.pitch) S.pitch = opts.pitch[0]
+          S.sunrise = 0.45 * S.room.center.x + 0.19 * S.room.center.z + (opts.front ? 184 : 58)
+        }
         if (opts.first) document.querySelector('#view').click()
         if (opts.panel) ui.open('site')
         const peaks = []
@@ -361,7 +383,16 @@ try {
         await document.fonts.ready
         for (let j = 0; j < 26; j++) frame(3000 + j * 58)
       },
-      { first: !!take.first, panel: !!take.panel, ruckus: take.title === 'Ruckus', lift: liftPreview },
+      {
+        living,
+        zoom: take.zoom,
+        pitch: take.pitch,
+        front: take.front,
+        first: !!take.first,
+        panel: !!take.panel,
+        ruckus: take.title === 'Ruckus',
+        lift: liftPreview,
+      },
     )
     await p.evaluate(async () => (await import('/sound.js')).startSound())
     await p.waitForFunction(() => document.querySelector('#audio').classList.contains('on'), null, {
@@ -374,24 +405,32 @@ try {
     for (let n = 0; n < last; n++) {
       const actions = take.actions.filter(([pos]) => Math.round(pos * fps) === n).map(([, q]) => q)
       const ms = Math.round((n * 1000) / fps)
-      if (liftPreview) {
+      if (synced) {
         timecode += ms - prev
         await p.evaluate((s) => (window.playhead = s), cursor / fps)
         g.tick()
       }
       await p.clock.runFor(ms - prev)
       prev = ms
-      await p.evaluate(
-        ([index, actions]) => {
-          window.playhead = index
-          for (const q of actions) {
-            if (q[0] === '[' || q[0] === '#') document.querySelector(q).click()
-            else if (q[0] === '@') friend.send(JSON.stringify({ t: 'cmd', text: q.slice(1) }))
-            else sceneTest.cmd(q)
-          }
-        },
-        [cursor / fps, actions],
-      )
+      if (living)
+        await p.evaluate(shoot, [
+          { seconds: take.seconds, zoom: take.zoom, pitch: take.pitch, front: take.front },
+          cursor / fps,
+          ms / 1000,
+          actions,
+        ])
+      else
+        await p.evaluate(
+          ([index, actions]) => {
+            window.playhead = index
+            for (const q of actions) {
+              if (q[0] === '[' || q[0] === '#') document.querySelector(q).click()
+              else if (q[0] === '@') friend.send(JSON.stringify({ t: 'cmd', text: q.slice(1) }))
+              else sceneTest.cmd(q)
+            }
+          },
+          [cursor / fps, actions],
+        )
       if (actions.length) await new Promise((r) => setTimeout(r, 48))
       await p.evaluate((ms) => sceneTest.frame(4508 + ms), ms)
       const shot = await p.screenshot({ type: 'jpeg', quality: contact ? 86 : 94, timeout: 12000 })
@@ -402,7 +441,18 @@ try {
     }
     const cues = await p.evaluate(() => window.notes)
     console.log(take.title, cues.map(([s, m]) => s.toFixed(2) + ' ' + m.what).join(' · '))
-    assert(cues.length, take.title + ' was silent')
+    if (!living || take.actions.length) assert(cues.length, take.title + ' was silent')
+    if (living) {
+      if (take.title === 'Sun gate to the pearl')
+        assert.equal(await p.evaluate(() => sceneTest.S.room.id), 296)
+      if (take.front) assert(cues.some(([, m]) => m.what === 'rain'))
+      if (take.title === 'A visitor') assert(cues.some(([, m]) => m.what === 'ray'))
+      if (take.actions.some(([, op]) => op.startsWith('@note ')))
+        assert(cues.some(([, m]) => m.what === 'sign'))
+      if (take.title === 'Rendezvous')
+        assert.equal(await p.evaluate(() => sceneTest.S.calls[0]?.crew.length), 1)
+      assert(!cues.some(([, m]) => m.what === 'miss'), take.title)
+    }
     if (liftPreview) {
       for (const what of ['liftCall', 'liftStep', 'liftOpen', 'liftWarn', 'liftShut', 'ride', 'walk'])
         assert(
@@ -455,7 +505,7 @@ try {
       )
       writeFileSync(join(dir, 'sounds.raw'), Buffer.from(bytes, 'base64'))
       const music = join(dir, 'arrival.mp3')
-      writeFileSync(music, gameAudio().get('/arrival.mp3'), { flag: 'wx' })
+      writeFileSync(music, gameAudio().get(living ? '/atrium.mp3' : '/arrival.mp3'), { flag: 'wx' })
       try {
         const mix =
           '[1:a]volume=1.62[fx];[2:a]volume=.18,afade=t=in:d=0.85,afade=t=out:st=' +
@@ -507,10 +557,11 @@ try {
       }
     }
     await p.close()
+    if (living) for (const actor of [...g.people.values()]) g.leave(actor)
   }
 } finally {
   if (encoder?.exitCode === null) encoder.kill()
   await browser?.close()
   server.kill()
-  if (liftPreview) db.close()
+  if (synced) db.close()
 }

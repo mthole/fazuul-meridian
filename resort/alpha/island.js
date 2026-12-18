@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import { posts, removePost } from '../field/commons.js'
 import { Game } from '../field/engine.js'
 import { rooms } from '../field/catalog.js'
 import { Accounts, atomic, check, DAY } from './accounts.js'
@@ -99,6 +100,7 @@ export class Island {
     return {
       users,
       passes: this.accounts.list(),
+      posts: posts(this.game),
       paused: this.accounts.paused,
       updated: now,
       started: this.started,
@@ -112,6 +114,10 @@ export class Island {
   }
   control(action, data) {
     const a = this.accounts
+    if (action === 'erase-post') {
+      check(typeof data.id === 'string' && removePost(this.game, data.id), 'That entry has changed.', 404)
+      return
+    }
     if (action === 'invite') return a.issue(data.seats, data.days)
     if (action === 'revoke') {
       a.revoke(data.id)

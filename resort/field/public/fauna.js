@@ -73,7 +73,7 @@ export function butterflies(scene) {
   flutter.frustumCulled = false
   const temp = new T.Object3D(),
     color = new T.Color()
-  return (t, room, x, z) => {
+  return (t, room, x, z, players, rain = 0) => {
     flutter.visible = room.center.level === 'surface' && room.zone === 'jungle'
     if (!flutter.visible) return
     if (still.matches) t = 1.537
@@ -101,9 +101,23 @@ export function butterflies(scene) {
         if (!p.tint || dist > 24 || p.y < -3.5) continue
         for (let m = 0; m < p.n; m++) {
           const u = t * (0.83 + 0.103 * m) + p.spin + m * 1.63
-          const px = p.x + 1.67 * Math.cos(u),
+          let px = p.x + 1.67 * Math.cos(u),
             pz = p.z + 1.134 * Math.sin(u * 2.0)
-          const lift = 0.406 + (0.5 + 0.5 * Math.sin(0.662 * u)) ** 2 * 1.66
+          let rise = 0
+          if (!still.matches && dist < 17)
+            for (const a of players.values()) {
+              if (a.ghost || a.obscured) continue
+              const r = a.root.position
+              const dx = px - r.x,
+                dz = pz - r.z,
+                near = Math.hypot(dx, dz)
+              if (near >= 3.38) continue
+              const panic = (1 - near / 3.38) ** 2 * (0.53 + 1.33 * a.run)
+              rise = Math.max(rise, 1.64 * panic)
+              px += panic * dx
+              pz += panic * dz
+            }
+          const lift = rise + 0.406 + (0.5 + 0.5 * Math.sin(0.662 * u)) ** 2 * 1.66
           temp.position.set(px, Math.max(p.y - 0.43, ground(px, pz)) + lift + 0.112 * Math.sin(u * 5), pz)
           temp.rotation.set(
             0.143 * Math.cos(u * 3),
@@ -111,7 +125,7 @@ export function butterflies(scene) {
             Math.sin(u) * 0.52,
             'YXZ',
           )
-          temp.scale.setScalar(p.scale * Math.min(1, (24 - dist) / 7))
+          temp.scale.setScalar(p.scale * (1 - rain * 0.96) * Math.min(1, (24 - dist) / 7))
           temp.updateMatrix()
           flutter.setMatrixAt(n, temp.matrix)
           flutter.setColorAt(n++, color.set(p.tint))
@@ -123,7 +137,6 @@ export function butterflies(scene) {
   }
 }
 export function atmosphere(p, moving, r, rand, live) {
-  const where = regionAt(r.center.x, r.center.z)
   const cold = r.id === 64
   if (!cold && r.zone !== 'jungle') return
   if (cold) {
@@ -162,25 +175,5 @@ export function atmosphere(p, moving, r, rand, live) {
       })
     }
     return
-  }
-  if ((where === 'crown' || where === 'glass' || where === 'wall') && r.id !== 24 && r.id !== 7) {
-    // Thin shafts through the darker canopy. Vary cross sections so
-    // there is no fixed marker pointing toward a hidden route.
-    const count = 1 + Math.floor(rand() * 3)
-    for (let i = 0; i < count; i++) {
-      const a = rand() * tau,
-        d = 6 + rand() * 4.8
-      const x = Math.sin(a) * d,
-        z = Math.cos(a) * d,
-        w = rand() * 1.11 + 0.47
-      const ground = island.altitude(r.center, x, z) - island.altitude(r.center)
-      const c = where === 'wall' ? '#ffecad' : '#87d7ff'
-      const ray = halo(moving, x + 0.7, ground + 5.89, z, c, w, 18, 0.117)
-      pool(p, x, ground + 0.09, z, c, 4.81, 3.47, 0.181)
-      live.push((t, x, z) => {
-        ray.visible = Math.abs(x) < 34 && Math.abs(z) < 34
-        ray.scale.x = w * (1 + (still.matches ? 0 : Math.sin(t * 0.436 + i) * 0.17))
-      })
-    }
   }
 }

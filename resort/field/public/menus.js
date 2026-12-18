@@ -1,3 +1,4 @@
+import { registers, evidence } from './ledger.js'
 import { song, replayVoice } from './sound.js'
 import { spokenWords } from './speech.js'
 import { tracks } from './soundtrack.js'
@@ -140,7 +141,16 @@ export function menus({
     shownFloor = '',
     shownRoom,
     tab = 'notes'
+  const register = registers(S, { btn, esc, row, para, lab })
+  const bookLink = () =>
+    btn(
+      'book',
+      S.room.id === 1
+        ? 'Guestbook'
+        : 'Trail marks' + (S.room.book.entries.length ? ' · ' + S.room.book.entries.length : ''),
+    )
   const trail = []
+  let radioTimer
   let playing, heard, nextLetters
   const readingSize = new ResizeObserver((entries) => {
     for (const { target } of entries) scrollHint(target)
@@ -325,14 +335,32 @@ export function menus({
       body = '',
       sub = 'Meridian · Field edition',
       wide = false
+    clearInterval(radioTimer)
     switch (page) {
+      case 'writing':
+      case 'removal':
+      case 'hiding':
+      case 'book':
+        ;({ h, sub, body } = register.book(page, payload))
+        break
+      case 'departures':
+        ;({ h, sub, body } = register.board())
+        break
+      case 'crew':
+        ;({ h, sub, body } = register.crew(steps(1)))
+        radioTimer = setInterval(() => register.clock(panel), 1000)
+        break
       case 'room': {
         sub = wilderness(room.id) ? 'Under the canopy' : 'Station ' + idText(room.id) + ' · ' + room.region
         h = room.title
         body = para(room.text)
+        if (room.id === 1)
+          body += row(btn('departures', 'Departures'), bookLink(), btn('crew', register.callLabel()))
         if (!room.site) body += details(room)
         if (room.id === 334) body += row(btn('recall', 'Emergency return', '', 'primary'))
         if (room.site || room.robot) body += row(tileSite(), room.robot ? btn('robot', 'Approach gwirg') : '')
+        if (room.book && room.id !== 1) body += row(bookLink())
+        body += evidence(room)
         if (!room.site && room.device.detail) body += para(room.device.detail)
         if (room.items.length) body += title('On the ground') + tiles(room.items, 'floor')
         if (Object.keys(room.exits).length)
@@ -561,6 +589,7 @@ export function menus({
           btn('whisper', 'Whisper', u.id),
           btn('cmd', 'Wave', 'wave at ' + u.id),
         )
+        body += '<div id="localCrew">' + register.crewByPilot(u.id) + '</div>'
         if (bag.includes(58))
           body += row(btn('cmd', 'Think of ' + u.name, 'think #' + (bag.indexOf(58) + 1) + ' at ' + u.id))
         if (bag.length) body += title('Give one object') + tiles(bag, 'present')
@@ -669,6 +698,8 @@ export function menus({
           body += row(btn('input', 'Call the panel', 'chat'), btn('recall', 'Emergency return'))
           body += markerNotes(pack.notes)
         }
+        if (room.book) body += row(bookLink())
+        body += evidence(room)
         if (!passive) body += details(room, room.id === 351, discovered?.text)
         if (room.id === 318) body += row(btn('input', 'Speak through panel', 'chat'))
 
@@ -738,6 +769,7 @@ export function menus({
         sub = 'Your profile · ' + pack.crackers + (pack.crackers === 1 ? ' cracker' : ' crackers')
         selectedColor = a.color
         body =
+          row(btn('crew', register.callLabel(), '', 'radioLink')) +
           '<form data-form="profile">' +
           lab('Callsign') +
           '<div class="row"><input type="text" name="alias" value="' +
@@ -1006,7 +1038,7 @@ export function menus({
           '</details>' +
           '<details><summary>Talk and play together</summary>' +
           para(
-            'Choose a callsign under the online count. ' +
+            'Tap the online count to find a crew. Leave notes in the guestbook at the port or on copper plates in the jungle. ' +
               (touch ? 'Tap the speech bubble to talk.' : 'Click Talk or press T to speak nearby.') +
               ' Yell reaches farther. Tap the hand to wave or dance. Choose a traveler to whisper or share a part. Drag a part onto someone to toss it.',
           ) +
@@ -1145,6 +1177,8 @@ export function menus({
         if (!refresh && !touch) panel.querySelector('input').focus({ preventScroll: true })
       }
     }
+    if (page === 'crew') register.clock(panel)
+    if (page === 'writing' && !touch) panel.querySelector('[name=text]').focus({ preventScroll: true })
     if (page === 'input' && !(['guess', 'coordinates', 'teleport'].includes(payload) && touch))
       panel.querySelector('input').focus({ preventScroll: true })
   }
@@ -1227,6 +1261,10 @@ export function menus({
       return
     }
     if (op === 'cancel') return back()
+    const bookOp = { eraseNote: 'erase', hideNotes: 'hide', showNotes: 'show' }[op]
+    if (bookOp) return send({ t: 'book', token: S.token, room: S.room.id, op: bookOp, id: a })
+    const radio = { makeCall: 'start', standDown: 'leave', answerCall: 'join' }[op]
+    if (radio) return send({ t: 'crew', token: S.token, op: radio, id: a, plan: a })
     if (op === 'tab') {
       tab = a
       open('notebook', null, true)
@@ -1310,6 +1348,8 @@ export function menus({
       b.hidden = !b.textContent.toLowerCase().includes(text.toLowerCase())
   }
   panel.oninput = (e) => {
+    if (e.target.form?.dataset.form === 'note')
+      e.target.form.querySelector('output').textContent = e.target.value.length + ' / ' + e.target.maxLength
     if (e.target.form?.classList.contains('dial')) {
       sample('key')
       return dial(e.target.form)
@@ -1321,6 +1361,18 @@ export function menus({
     const form = e.target,
       f = form.dataset.form,
       v = form.elements.text?.value?.trim()
+    if (f === 'note') {
+      if (v)
+        send({
+          t: 'book',
+          op: 'sign',
+          room: S.room.id,
+          token: S.token,
+          text: v,
+          previous: form.dataset.previous,
+        })
+      return
+    }
     if (f === 'profile') {
       send({
         t: 'profile',
@@ -1366,6 +1418,7 @@ export function menus({
     steps,
     dismiss() {
       if (!dlg.open) {
+        clearInterval(radioTimer)
         playing?.()
         heard = null
         readingSize.disconnect()
@@ -1377,6 +1430,14 @@ export function menus({
         dlg.removeAttribute('aria-describedby')
         delete dlg.dataset.side
         delete dlg.dataset.page
+      }
+    },
+    signed(m) {
+      if (!dlg.open || S.room.id !== m.room) return
+      const page = { sign: 'writing', erase: 'removal', hide: 'hiding' }[m.op]
+      if (page && view === page) {
+        back()
+        dlg.scrollTop = 0
       }
     },
     outcome(type, event) {
@@ -1451,6 +1512,11 @@ export function menus({
         return
       }
       if (shownRoom !== S.room.id) return dlg.close()
+      if (type === 'online') {
+        if (view === 'crew') open(view, arg, true)
+        if (view === 'player' && $('#localCrew')) $('#localCrew').innerHTML = register.crewByPilot(arg)
+        if (view === 'profile') $('.radioLink').textContent = register.callLabel()
+      }
       if (type === 'room') {
         if (view === 'floor' && shownFloor !== S.room.items.join()) {
           dlg.close()
@@ -1461,7 +1527,7 @@ export function menus({
           if (view === 'feed' && S.room.device.stage) return open('site', null, true)
           if (view === 'item' || view === 'useHere') return open(view, arg, true)
         }
-        if (['site', 'room', 'robot', 'floor'].includes(view)) open(view, arg, true)
+        if (['site', 'room', 'robot', 'floor', 'book', 'departures'].includes(view)) open(view, arg, true)
       }
       if (type === 'visitors') {
         if (view === 'profile') $('#companions').innerHTML = nearby()

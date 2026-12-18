@@ -30,6 +30,18 @@ Visions stay open until you dismiss them. Scroll to read a longer passage. A sta
 
 In the cinema, the projectionist and audience share one clock. The audience gets the film dialogue and captions. Arrive late or turn audio back on and the show carries on from that moment. Tap the screen for the text. A machine in a neighboring room may call through the wall. Private readings stay with the pilot holding the device.
 
+## Meeting other pilots
+
+Face **West / City** on the Spaceport Tarmac. The striped kiosk on the left holds the **Guestbook**. Leave a welcome, a question or a plan for your next visit. The **Departures** board on the right cycles through the last ten flights home. Tap it to read the full list and times. An empty board means nobody on this island has escaped yet.
+
+Tap the online count, then **Find a crew**. Choose **Go exploring**, **Work on a puzzle** or **Attempt a flight**. Other pilots can answer on the radio or tap your suit and choose **I’ll join**. Meet at the tarmac. A call lasts ten minutes and ends if its pilot disconnects or cloaks. Radio calls show the plan and crew names. They leave your position, pack and map private.
+
+In the jungle, look for a copper plate with a quill beside a ruin. Tap **Trail marks** to read or etch a note. The old inscriptions still have their own controls. The port keeps 24 notes, and each of the 15 plates keeps five. Each pilot gets one entry per place. You can edit or erase yours, hide a writer across the island or show hidden writers again. Keep personal information and puzzle solutions off the public pages.
+
+Some experiments leave traces for up to twelve hours. Look for a crescent of disturbed dust, torn tickets or a few bright drops. Inspect the area to read the evidence. It gives away neither a name nor a solution.
+
+Pause near the freenish in clear weather. A lantern ray may come to investigate. Try walking toward it. Shafts of light and pollen give way to showers that travel across the island. Under cover, the sound changes. The original storm and the sounds that point to clues keep their own rules.
+
 ## Host an invitation-only island
 
 From `resort` after the install above, run
@@ -78,12 +90,13 @@ Back up the game before updating. Stop the existing game before attaching anothe
 
 ### Host controls and data
 
+- **Guestbook and jungle inscriptions** lists current public notes. Use **Remove** to erase a revision for all readers. Check the callsign and text before confirming. A new edit has a new ID, so a stale dialog cannot erase it.
 - **Rescue** sends a pilot back to port with their pack, including at next login for an offline pilot. **Sign out** ends current sessions. **Suspend** also blocks sign-in. **Recovery link** creates one password reset valid for 30 minutes. Only send it after verifying the recipient. Using it revokes existing sessions.
 - **Pause island** disconnects players and keeps their saves. **Reset island** requires a typed confirmation. This makes a verified snapshot and clears world and character progress, retaining logins. Use it deliberately.
 - **Back up now** makes a transactionally consistent SQLite snapshot and checks its integrity. The latest 14 daily copies and all manual, pre-reset and pre-restore copies are kept under the host’s data directory. These are local copies. Keep a private, encrypted off-device backup for disk failure. Backups contain private account data and hashes.
 - The default data directory is `resort/alpha/.runtime/alpha`. Set `FAZUUL_HOME` to a private absolute path to move it. `PORT` and `HOST_PORT` default to 4280 and 4281. Both bind only to 127.0.0.1. You can set `FAZUUL_REPOSITORY` to the HTTPS GitHub URL of your release. Use the same settings after each restart.
 - To restore, stop the server, then run `cd alpha` from `resort` and `node restore.js BACKUP_FILENAME.sqlite --confirm` with a filename from your own backups directory. The tool checks the copy, saves the current world, invalidates sessions and unused invites in the restored data, and restores the old world and account records. Passwords and suspensions also roll back. Check access before reopening.
-- Pilot IDs, password verifiers (scrypt), hashed sessions, recent play times, progress and in-game state are stored locally. The application does not keep a chat log. Cloudflare handles remote connections. Give players a way to contact you if they need assistance.
+- Pilot IDs, password verifiers (scrypt), hashed sessions, recent play times, progress and in-game state are stored locally. Signed notes and the ten most recent departures are saved with the island. Older snapshots may contain erased notes. The application keeps no chat log or history of crew calls. Cloudflare handles remote connections. Give players a way to contact you if they need assistance.
 
 ## Jungle layouts
 
@@ -102,6 +115,8 @@ cd alpha
 npm run check
 cd ../field
 npm run mouse
+npm run community
+npm run habitat
 npm run trails
 npm run jungle
 npm run crossings
@@ -118,6 +133,8 @@ npm run audio
 ```
 
 The browser tests use Playwright with a local installation of Chrome. Set `WEBKIT=1` and install Playwright's matching WebKit build for the mobile engine checks. Tests use disposable databases. No production login is needed.
+
+Run `ISLAND_PREVIEW=1 node test/reel.js island.mp4` from `resort/field` to capture the one-minute island tour with Chrome and FFmpeg. Choose a fresh output filename. The recording uses a disposable world, example departures and an accelerated rain front.
 
 The JavaScript client renders the world in Three.js. The Node server runs the rules and sends WebSocket updates. The editable tables under `data/` include spoilers. The maps and messages were transcribed from a user-supplied MajorBBS archive, with earlier reference tables from the published GALFAZ work. The game does not run legacy binaries. The optional historical importer `source-material/read-map.mjs` documents the table format and requires the specific original archive and its extracted files. They are unnecessary to play or modify this release.
 

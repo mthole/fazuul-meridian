@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict'
+import { session } from './encounters.js'
+
+const act = (p, op) => p.act('#panel [data-op="' + op + '"]')
+const showing = (p, page) => p.waitForSelector('dialog[data-page="' + page + '"][open]')
+async function visibleSign(p, page) {
+  const at = await p.evaluate((page) => displayAt(page), page)
+  assert.ok(at && at.x > 0 && at.x < p.viewportSize().width && at.y > 0 && at.y < p.viewportSize().height)
+  await p.mouse.click(at.x, at.y)
+  await showing(p, page)
+}
+async function fits(p) {
+  const ok = await p.evaluate(() => {
+    const d = document.querySelector('dialog')
+    const box = d.getBoundingClientRect()
+    return (
+      d.open &&
+      d.scrollWidth <= d.clientWidth + 1 &&
+      box.left >= -1 &&
+      box.right <= innerWidth + 1 &&
+      finiteModels()
+    )
+  })
+  assert(ok)
+}
+
+await session(
+  (g, add) => {
+    g.world.winners = [
+      { name: 'Polaris', when: Date.now() - 3780000 },
+      { name: 'Aurora', when: Date.now() - 18690000 },
+    ]
+    const a = add('Mira', 1, [], 3.75, 0, 1)
+    const b = add('Aster', 1, [], 0.21, 3.15, 3)
+    for (const p of g.people.values()) p.d.angle = -Math.PI / 2
+    const c = add('Nova', 214, [], 0.36, 3.26, 2)
+    const d = add('Kite', 137, [130], 0, 3.55, 2)
+    return [a, b, c, d]
+  },
+  async ({ open }) => {
+    const a = await open(0, 1300, 804)
+    await a.wake()
+    await a.snap('-arrivals')
+    await visibleSign(a, 'departures')
+    await a.waitForSelector('.lastFlights bdi:text("Polaris")')
+    await fits(a)
+    await a.snap('-departures')
+    await a.act('#close')
+    const b = await open(1, 390, 844, true)
+    await b.wake()
+    await a.waitForFunction(() => cast().length === 2)
+    await visibleSign(a, 'book')
+    await act(a, 'writing')
+    await a.fill('[data-form=note] input', 'Follow the chimes at dusk. I left a part by the southern arch.')
+    await a.act('[data-form=note] button.primary')
+    await a.waitForSelector('.postcard')
+    assert.equal(await a.locator('.postcard .byline').innerText(), 'Mira')
+    await a.snap('-guestbook')
+    await a.act('#close')
+    await b.act('#look')
+    await act(b, 'book')
+    await b.waitForSelector('.postcard')
+    await fits(b)
+    assert(b.events.some((e) => e.t === 'fx' && e.what === 'sign'))
+    await b.snap('-phone-book')
+    await act(b, 'writing')
+    await b.fill('[data-form=note] input', '<img src=x onerror="bad()"> & fresh air')
+    await fits(b)
+    // A room refresh must never overwrite someone's draft.
+    await b.evaluate(() => refreshRoom())
+    await b.waitForTimeout(270)
+    assert.equal(await b.inputValue('[data-form=note] input'), '<img src=x onerror="bad()"> & fresh air')
+    await b.act('[data-form=note] button.primary')
+    await b.waitForSelector('.postcard:nth-child(2)')
+    await fits(b)
+    await visibleSign(a, 'book')
+    assert.equal(await a.locator('.postcard img').count(), 0)
+    await act(a, 'hiding')
+    await act(a, 'hideNotes')
+    await a.waitForSelector('[data-op=showNotes]')
+    assert.equal(await a.locator('.postcard').count(), 1)
+    await act(a, 'showNotes')
+    await a.waitForSelector('.postcard:nth-child(2)')
+    await act(b, 'removal')
+    await act(b, 'eraseNote')
+    await a.waitForFunction(() => document.querySelectorAll('.postcard').length === 1)
+    await act(a, 'crew')
+    await a.act('[data-op=makeCall][data-arg=explore]')
+    await a.waitForSelector('.radioCall')
+    await b.act('#close')
+    await b.waitForSelector('#online.calling')
+    await b.waitForSelector('#tags .tag.recruiting', { state: 'attached' })
+    await b.act('#online')
+    await act(b, 'crew')
+    await b.waitForSelector('.radioCall')
+    await fits(b)
+    await b.snap('-phone-radio')
+    await b.act('#close')
+    await b.act('#look')
+    await act(b, 'player')
+    await b.waitForSelector('#localCrew [data-op=answerCall]')
+    await fits(b)
+    await act(b, 'answerCall')
+    await b.waitForSelector('#localCrew [data-op=crew]')
+    await b.snap('-nearby')
+    await a.waitForSelector('.radioCall p bdi:text("Aster")')
+    await a.snap('-crew')
+    await act(a, 'standDown')
+    await b.waitForSelector('#localCrew [data-op=crew]', { state: 'detached' })
+    await b.waitForSelector('#tags .tag.recruiting', { state: 'detached' })
+    await b.close()
+    await a.close()
+    const c = await open(2, 1270, 794)
+    await c.wake()
+    await visibleSign(c, 'book')
+    await act(c, 'writing')
+    await c.fill('[data-form=note] input', 'The rain came through here twice. Still no sign of my hat.')
+    await c.press('[data-form=note] input', 'Enter')
+    await c.waitForSelector('.postcard')
+    await c.snap('-plate')
+    await c.act('#close')
+    await c.reload()
+    await c.waitForSelector('#cover', { state: 'hidden' })
+    await c.waitForFunction(() => finiteModels())
+    await c.snap('-ruin')
+    await c.act('#look')
+    await act(c, 'book')
+    await c.waitForSelector('.postcard p:text("rain")')
+    await c.close()
+    const d = await open(3, 1300, 804)
+    await d.wake()
+    await d.command('feed 1')
+    await d.waitForFunction(() => onStage('Traces · dust'))
+    await d.waitForTimeout(1780)
+    await d.snap('-traces')
+    await d.reload()
+    await d.waitForSelector('#cover', { state: 'hidden' })
+    await d.waitForFunction(() => onStage('Traces · dust'))
+    await d.act('#look')
+    await d.waitForSelector('.trace:text("gold dust")')
+    await fits(d)
+    await d.close()
+  },
+)
+console.log(
+  'Two pilots, tap targets, signed pages, draft safety, crew calls, etched ruins and anonymous traces passed.',
+)

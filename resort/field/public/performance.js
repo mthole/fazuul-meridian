@@ -2,6 +2,7 @@ import { instrument } from './mechanisms.js'
 import { recital } from './speech.js'
 import * as T from './three.js'
 import { group, destroy, pose } from './forms.js'
+import { delighted } from './attention.js'
 import { animate, duration, envelope, handwork } from './acting.js'
 import { stageProps } from './props.js'
 import { stationFor } from './fixtures.js'
@@ -149,6 +150,7 @@ export function performanceStage(world, players, eye, motion, score) {
         p: 0,
         update: stageProps(root, m, motion.matches),
       }
+      if (m.what === 'combine' && m.out != null && !m.bad) delighted(player, room.id, t)
       tracks.set(key, task)
     }
     pending.length = waiting
@@ -198,6 +200,7 @@ export function performanceStage(world, players, eye, motion, score) {
     const main = tracks.get(id),
       other = receivers.get(id)
     const task = main ?? other
+    a.performing = !!task && task.p < 1
     let desired = heading
     if (task && task.m.what !== 'recall' && task.p < 1) {
       const { m, p, site, floor } = task

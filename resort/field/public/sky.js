@@ -182,7 +182,7 @@ export function heavens(scene) {
     ),
   )
   const city = skyline(scene)
-  return (t, camera, night, level, room, ease) => {
+  return (t, camera, night, level, room, ease, shower = 0, still = false) => {
     const cue = room.cue
     if (cue?.type === 'rain') {
       const a = (cue.heading * PI) / 4
@@ -190,7 +190,7 @@ export function heavens(scene) {
     } else target.set(0, 0)
     uniforms.cloudDir.value.lerp(target, ease)
     uniforms.gale.value +=
-      ((room.zone === 'storm' ? 1 : room.id === 251 ? 0.83 : 0) - uniforms.gale.value) * ease
+      ((room.zone === 'storm' ? 1 : room.id === 251 ? 0.83 : shower * 0.88) - uniforms.gale.value) * ease
     city(t, level, camera.position, room)
     uniforms.time.value = t
     uniforms.dark.value = night
@@ -210,6 +210,7 @@ export function heavens(scene) {
       )
       b.rotation.y = a
     })
+    motes.visible = !still && room.zone !== 'jungle' && room.zone !== 'storm'
     motes.rotation.y = t * 0.032
     motes.position.y = camera.position.y - 4 + Math.sin(t * 0.65) * 0.42
   }
