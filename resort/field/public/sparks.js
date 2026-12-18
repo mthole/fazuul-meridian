@@ -244,7 +244,7 @@ export function sparkWing(p, moving, r, rand, live) {
   const walls = group(p.parent)
   shell(walls, r)
   batch(walls, false)
-  walls.traverse((o) => (o.userData.indoor = true))
+  walls.traverse((o) => (o.castShadow = false))
   if (k === 304) {
     const curtain = group(moving, -8.33, 0, 0)
     for (let i = -8; i <= 8; i++)

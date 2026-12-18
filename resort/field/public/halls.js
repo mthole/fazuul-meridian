@@ -1,3 +1,4 @@
+import { receiveSun } from './shadows.js'
 import * as T from './three.js'
 import {
   box,
@@ -197,7 +198,7 @@ function pavement(p, r, tones, kind, rand) {
     emissiveMap: surface.map,
     emissive: 0x545454,
   })
-  tile.receiveShadow = true
+  receiveSun(tile)
   surface.dispose()
   box(p, tones[0], 0, -0.39, 0, 26, 0.74, 26)
 }
@@ -382,10 +383,7 @@ export function interior(root, r, rand) {
     }
   }
   batch(shell, false)
-  shell.traverse((o) => {
-    o.userData.indoor = true
-    o.castShadow = false
-  })
+  shell.traverse((o) => (o.castShadow = false))
   batch(p)
   return {
     root,

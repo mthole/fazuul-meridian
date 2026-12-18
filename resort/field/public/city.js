@@ -1,3 +1,4 @@
+import { softenSun } from './shadows.js'
 import { halo } from './atelier.js'
 import { island } from './island.js'
 import * as T from './three.js'
@@ -104,6 +105,7 @@ export function skyline(scene) {
     if (!highCoats.has(mesh.material)) {
       const mat = mesh.material.clone()
       mat.onBeforeCompile = (shader) => {
+        softenSun(shader)
         shader.uniforms.skyHaze = haze
         shader.fragmentShader =
           'uniform float skyHaze;\n' +

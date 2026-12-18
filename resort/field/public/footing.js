@@ -1,3 +1,4 @@
+import { receiveSun } from './shadows.js'
 import * as T from './three.js'
 import { island } from './island.js'
 import { minX, minZ, pitch, ramp, regionAt, sea } from './terrain.js'
@@ -133,7 +134,7 @@ export function footprints(world) {
   const mesh = new T.Mesh(geometry, material)
   mesh.frustumCulled = false
   mesh.visible = false
-  mesh.receiveShadow = true
+  receiveSun(mesh)
   world.add(mesh)
   function press(m, index, path) {
     const { x, z, heading, foot } = m

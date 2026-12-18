@@ -16,7 +16,7 @@ export function landscapeCache(root, make) {
       lastZ = z
       const wants = new Set()
       jobs = []
-      plan((key, dist, range, shade, inner, args) => {
+      plan((key, dist, range, inner, args) => {
         // 32m of lead time at running speed and a second ring on the way out.
         if (dist > range + 60) return
         wants.add(key)
@@ -27,14 +27,12 @@ export function landscapeCache(root, make) {
               key,
               dist,
               range,
-              shade,
               inner,
               args,
               spare: Math.max(dist - range, inner ? inner - dist : -Infinity),
             })
         } else if (node) {
           node.visible = dist < range + 5 && dist >= inner
-          if (shade) node.castShadow = dist < shade
         }
       })
       for (const [k, m] of tiles)
@@ -49,11 +47,10 @@ export function landscapeCache(root, make) {
     }
     const start = performance.now()
     while (jobs.length) {
-      const { key, dist, range, shade, inner, args } = jobs.shift()
+      const { key, dist, range, inner, args } = jobs.shift()
       const node = make(...args)
       if (node) {
         node.visible = dist < range + 5 && dist >= inner
-        if (shade) node.castShadow = dist < shade
         root.add(node)
       }
       tiles.set(key, node)

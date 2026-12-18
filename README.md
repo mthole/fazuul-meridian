@@ -127,6 +127,7 @@ npm run trails
 npm run jungle
 npm run crossings
 npm run underfoot
+npm run shadows
 npm run lift
 npm run passage
 npm run visions

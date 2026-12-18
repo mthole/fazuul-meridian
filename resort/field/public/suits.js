@@ -61,7 +61,8 @@ function veil(a, value = 0) {
     old.push([o, original])
     if (!materials.has(original)) {
       const coat = original.clone()
-      coat.onBeforeCompile = (shader) => {
+      coat.onBeforeCompile = (shader, renderer) => {
+        original.onBeforeCompile(shader, renderer)
         shader.uniforms.phaseLimit = limit
         shader.uniforms.baseHeight = floor
         shader.vertexShader =

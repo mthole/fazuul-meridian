@@ -1,3 +1,4 @@
+import { softenSun } from './shadows.js'
 import { visibility, landscapeCache } from './stream.js'
 import * as T from './three.js'
 import { group, seeded, tau } from './forms.js'
@@ -9,6 +10,7 @@ import { noise, clamp, ramp, sea, regionAt, regions } from './terrain.js'
 const wind = { value: 0 }
 const foliage = new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true })
 foliage.onBeforeCompile = (shader) => {
+  softenSun(shader)
   // At a subpixel leaf edge MSAA may extrapolate the vertex colour
   // outside its range. Clamp before lighting so fog stays free of specks.
   shader.fragmentShader = shader.fragmentShader.replace(
@@ -685,7 +687,11 @@ export function stand(a, b, kind) {
       sprig(s, first, x, y, z)
     }
   }
-  return s.finish()
+  const mesh = s.finish()
+  // The coarse silhouettes are only for the horizon. Test the detailed
+  // trees and ground cover against the actual light frustum every frame.
+  if (mesh) mesh.castShadow = kind !== 0
+  return mesh
 }
 // Trunks and crowns have the same silhouettes in both meshes. Only pods,
 // hanging foliage and small roots change with distance.
@@ -707,9 +713,9 @@ export function forest(scene) {
           const d = Math.hypot((a + 0.5) * meters - x, (b + 0.5) * meters - z)
           if (d > canopy + 60) continue
           const tile = tileKey(a, b)
-          request(tile, d, canopy, 0, detail + 5, [a, b, 0])
-          request(tile + 1, d, detail, 42, 0, [a, b, 1])
-          request(tile + 2, d, floor, 36, 0, [a, b, 2])
+          request(tile, d, canopy, detail + 5, [a, b, 0])
+          request(tile + 1, d, detail, 0, [a, b, 1])
+          request(tile + 2, d, floor, 0, [a, b, 2])
         }
     })
     bend(t, tiles, players, x, z, reduced)

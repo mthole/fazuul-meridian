@@ -1,3 +1,4 @@
+import { receiveSun } from './shadows.js'
 import * as T from './three.js'
 import { coloredGeometry, group, mesh, rod, tau } from './forms.js'
 
@@ -46,7 +47,8 @@ export function masonry(root, span = 40, details = false) {
   for (const { luminous, pieces } of lots.values()) {
     const geo = coloredGeometry(pieces)
     const o = new T.Mesh(geo, luminous ? lamps : stone)
-    o.castShadow = o.receiveShadow = !luminous
+    o.castShadow = !luminous
+    if (o.castShadow) receiveSun(o)
     o.userData.fixed = true
     root.add(o)
     for (const [m] of pieces) m.removeFromParent()
@@ -67,10 +69,7 @@ export function fittings(root, indoor = false) {
   for (const m of root.children) {
     if (!m.userData.fixed) continue
     m.userData.release = () => m.geometry.dispose()
-    if (indoor) {
-      m.userData.indoor = true
-      m.castShadow = false
-    }
+    if (indoor) m.castShadow = false
   }
   return root
 }

@@ -20,6 +20,7 @@
     "performers": "node test/performers.js",
     "playtest": "node test/browser.js",
     "scenes": "node test/scenes.js",
+    "shadows": "node test/shadows.js",
     "transfer": "node test/transfer.js",
     "crossings": "FAZUUL_JUNGLE=original node test/crossings.js",
     "jungle": "FAZUUL_JUNGLE=original node test/jungle.js",

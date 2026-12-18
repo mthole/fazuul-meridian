@@ -1,3 +1,4 @@
+import { softenSun } from './shadows.js'
 import { lightField } from './sunlight.js'
 import { visibility, landscapeCache } from './stream.js'
 import * as T from './three.js'
@@ -36,6 +37,7 @@ export function landMaterial() {
   const grain = dust()
   const m = new T.MeshLambertMaterial({ vertexColors: true })
   m.onBeforeCompile = (shader) => {
+    softenSun(shader)
     Object.assign(shader.uniforms, lightField)
     shader.uniforms.sand = { value: grain }
     shader.vertexShader =
@@ -259,7 +261,7 @@ export function relief(scene) {
         iz = (z - minZ) / step
       for (let j = Math.max(0, Math.floor(iz) - cells); j <= iz + cells && j * size < width - 1; j++)
         for (let i = Math.max(0, Math.floor(ix) - cells); i <= ix + cells && i * size < width - 1; i++) {
-          request(i + j * width, Math.hypot(i + 0.5 - ix, j + 0.5 - iz) * step, reach, 0, 0, [i, j])
+          request(i + j * width, Math.hypot(i + 0.5 - ix, j + 0.5 - iz) * step, reach, 0, [i, j])
         }
     })
   }

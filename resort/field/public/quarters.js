@@ -1,3 +1,4 @@
+import { receiveSun } from './shadows.js'
 import * as T from './three.js'
 import {
   box,
@@ -137,7 +138,7 @@ function inlay(p, kind, diameter, y = 0.024) {
     metalness: 0.085,
   })
   art.rotation.x = -PI / 2
-  art.receiveShadow = true
+  receiveSun(art)
   m.dispose()
 }
 

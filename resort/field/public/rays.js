@@ -1,3 +1,4 @@
+import { receiveSun } from './shadows.js'
 import * as T from './three.js'
 import { add, group, orb, rod, jewel, ring, PI } from './forms.js'
 import { ground } from './island.js'
@@ -60,7 +61,8 @@ function wings(parent) {
   geo.setIndex(triangles)
   geo.boundingSphere = new T.Sphere(new T.Vector3(0, 0, 0.43), 2.27)
   const membrane = add(parent, new T.Mesh(geo, fins))
-  membrane.castShadow = membrane.receiveShadow = true
+  membrane.castShadow = true
+  receiveSun(membrane)
   let shade
   function enamel(blue) {
     if (shade === blue) return
@@ -151,6 +153,8 @@ function build(scene) {
   ring(shell, sky, 0, 0.017, -0.019, 0.242, 0.012)
   masonry(shell)
   const shadow = pool(scene, 0, 0, 0, '#321d27', 3.52, 1.75, 0.192, true)
+  // pool() shares its material. Each ray needs its own falloff.
+  shadow.material = shadow.material.clone()
   return { root, shadow, wing: wings(root) }
 }
 
@@ -190,8 +194,9 @@ export function wildlife(scene) {
       root.position.set(a.x, a.y, a.z)
       root.rotation.set(a.pitch, a.yaw, a.bank, 'YXZ')
       root.scale.setScalar(size)
-      shadow.visible = root.visible && a.dist < 20
+      shadow.visible = root.visible
       if (shadow.visible) {
+        shadow.material.opacity = 0.192 * (1 - ramp(14, 29, a.dist))
         const y = ground(a.x, a.z),
           scale = (1 - ramp(3, 6, a.y - y)) * size
         shadow.position.set(a.x, y + 0.035, a.z)

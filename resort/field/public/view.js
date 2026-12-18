@@ -1,6 +1,7 @@
 import { attention, beacon, delighted } from './attention.js'
 import { infrastructure } from './infrastructure.js'
 import { quarters } from './quarters.js'
+import { daylight } from './shadows.js'
 import { lightRig } from './illumination.js'
 import { canopy } from './sunlight.js'
 import { glider } from './glider.js'
@@ -61,13 +62,7 @@ const stormTint = new T.Color(0x626783),
   paleMist = new T.Color(0xbde2f0)
 landscape.fog = world.fog = new T.FogExp2(0xffdcad, 0.022)
 const ambient = add(world, new T.HemisphereLight(0xfff6df, 0xd2bcb2, 1.91))
-const sun = add(world, new T.DirectionalLight(0xffefcc, 2.15), 9, 16, 11)
-sun.castShadow = true
-sun.shadow.mapSize.setScalar(innerWidth < 680 ? 1024 : 1536)
-Object.assign(sun.shadow.camera, { left: -17, right: 17, bottom: -17, top: 17, near: 0.2, far: 59 })
-sun.shadow.camera.updateProjectionMatrix()
-sun.shadow.bias = -0.00039
-sun.shadow.normalBias = 0.023
+const { sun, follow: followSun } = daylight(world)
 const rim = add(world, new T.DirectionalLight(0xaeebff, 0.685), -10, 7, -9)
 let w,
   h,
@@ -224,7 +219,6 @@ let visible = new Set(),
 let lighting = 0,
   mist = 0.023,
   armLength
-world.add(sun.target)
 function clearTags() {
   if (!sceneArt) return
   sceneArt.el?.remove()
@@ -412,29 +406,19 @@ function streets(t, x, z, eyeX, eyeZ, lookX, lookZ, calls) {
       dz = r.center.z - eyeZ
     const depth = dx * lookX + dz * lookZ
     const range = Math.hypot(dx, dz)
-    const far = range > 41
     const extent =
       r.extent ??
       Math.max(17, ...Object.values(r.roads || {}).map((st) => (st.curve ? 17 : st.length / 2 + 3)))
     r.extent = extent
+    // Keep nearby rooms when turning away. A roof behind the camera can
+    // still shade the street ahead. Three culls the two views separately.
     const rendered =
       entry === sceneArt ||
       (visible.has(r.id) &&
         (range < (r.center.level === 'surface' ? visibility.small : 52) + extent || range < extent * 2) &&
-        depth > -extent - 3)
+        (depth > -extent - 3 || range < extent + 32))
     entry.root.visible = rendered && (entry === sceneArt || sceneZone !== 'storm' || range < 23)
     if (!entry.root.visible) continue
-    if (far !== entry.far) {
-      entry.far = far
-      for (const o of entry.decor?.children || [])
-        if (o.userData.fixed) o.castShadow = !far && o.receiveShadow
-      // One shadow map surrounds the player. Distant scenery is lit but
-      // doesn't have to be rasterized a second time into the shadow map.
-      entry.root.traverse((m) => {
-        if (m.isMesh && m.material?.isMeshStandardMaterial && !m.material.map)
-          m.castShadow = !far && !m.userData.indoor
-      })
-    }
     if (entry.dispatch) for (const a of entry.dispatch.stands) a.tick(t, r, reduceMotion.matches, calls)
     entry.stone.update(t, x - r.center.x, z - r.center.z, entry === sceneArt)
     if (entry.animateDoor)
@@ -883,10 +867,7 @@ export function draw(t, dt, state) {
     air.rain,
     reduceMotion.matches,
   )
-  const sx = Math.round(x * 4) / 4,
-    sz = Math.round(z * 4) / 4
-  sun.position.set(sx - 10.56, foot + 16, sz + 7.84)
-  sun.target.position.set(sx, foot, sz)
+  followSun(x, foot, z)
   light(roomData, sceneZone === 'unlit', air, ease)
   if (roomData.center.level === 'surface') {
     if (roomId === 251) terrainTint.copy(stormTint).lerp(paleMist, 0.126)

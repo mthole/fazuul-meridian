@@ -528,7 +528,6 @@ export function meridian(scene) {
       const { center: c, radius } = mesh.geometry.boundingSphere
       const distance = Math.hypot(x - c.x, z - c.z) - radius
       mesh.visible = distance < visibility.landmark
-      mesh.castShadow = mesh.receiveShadow && distance < 24
     }
   }
 }

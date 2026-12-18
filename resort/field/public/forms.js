@@ -1,3 +1,4 @@
+import { receiveSun } from './shadows.js'
 import * as T from './three.js'
 import { colors } from './layout.js'
 export const PI = Math.PI,
@@ -37,7 +38,8 @@ export const group = (p, ...xyz) => add(p, new T.Group(), ...xyz)
 export function mesh(p, shape, c, x, y, z, w = 1, h = 1, d = 1) {
   const o = add(p, new T.Mesh(shape, mat(c)), x, y, z)
   o.scale.set(w, h, d)
-  o.castShadow = o.receiveShadow = !o.material.isMeshBasicMaterial
+  o.castShadow = !o.material.isMeshBasicMaterial
+  if (o.castShadow) receiveSun(o)
   return o
 }
 export const box = (p, c, x, y, z, w, h, d) =>
@@ -165,7 +167,7 @@ export function batch(root, shadows = true) {
       lit = !base.material.isMeshBasicMaterial
     const inst = new T.InstancedMesh(base.geometry, lit ? diffuse : unlit, bin.length)
     inst.castShadow = shadows && lit
-    inst.receiveShadow = lit
+    if (lit) receiveSun(inst)
     const matrix = new T.Matrix4()
     bin.forEach((m, i) => {
       inst.setMatrixAt(i, matrix.multiplyMatrices(inv, m.matrixWorld))

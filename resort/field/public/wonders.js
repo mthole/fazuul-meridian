@@ -307,7 +307,6 @@ export function wonders(scene) {
       const { center: c, radius } = mesh.geometry.boundingSphere
       const d = Math.hypot(x - c.x, z - c.z) - radius
       mesh.visible = d < visibility.landmark
-      mesh.castShadow = mesh.receiveShadow && d < 27
     }
   }
 }
