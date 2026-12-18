@@ -23,7 +23,7 @@ export function foley(ctx, bus) {
     for (const v of events) halt(v)
   }
   let next = 0
-  function play(m, { pan = 0, end = pan, gain = 1 } = {}, time = ctx.currentTime + 0.008) {
+  function play(m, { pan = 0, end = pan, gain = 1, cutoff } = {}, time = ctx.currentTime + 0.008) {
     const v = m.what
     if (gain < 0.009) return
     const id = v === 'loss' ? undefined : m.id
@@ -41,12 +41,19 @@ export function foley(ctx, bus) {
     const level = ctx.createGain()
     level.gain.value = gain
     const out = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain()
-    if (out.pan) {
-      out.pan.setValueAtTime(clamp(pan, -1, 1), time)
+    if (out.pan) out.pan.setValueAtTime(clamp(pan, -1, 1), time)
+    if (out.pan && !m.pans?.length) {
       out.pan.setValueAtTime(clamp(pan, -1, 1), time + 0.17 * len)
       out.pan.linearRampToValueAtTime(clamp(end, -1, 1), time + 0.73 * len)
     }
-    level.connect(out).connect(bus)
+    if (cutoff) {
+      const veil = ctx.createBiquadFilter()
+      veil.type = 'lowpass'
+      veil.frequency.value = cutoff
+      veil.Q.value = 0.32
+      level.connect(veil).connect(out)
+    } else level.connect(out)
+    out.connect(bus)
     const sources = new Set()
     const event = { sources, id, what: v, level, out, until: time + len }
     function voice(src, amplitude, at, tail, attack, filter) {
@@ -212,6 +219,15 @@ export function foley(ctx, bus) {
         if (v === 'press' || v === 'switch') snap(0.558, 1.34, 0.53)
         break
       case 'feed':
+        if (failed) {
+          slide(0.23, 0.61)
+          snap(0.602, 0.916, 0.531)
+          if ([290, 330, 346, 351].includes(m.room)) {
+            tone(0.608, 185, 735, 0.211, 0.071, 0.038, 'triangle')
+            tone(0.632, 209, 116, 0.242, 0.049, 0.011)
+          } else air(0.621, 2060, 613, 0.263, 0.128)
+          break
+        }
         slide(0.18)
         snap(0.571, 0.6)
         thump(0.623)
@@ -286,6 +302,91 @@ export function foley(ctx, bus) {
       case 'inspect':
         air(0.048, 760, 2808, 0.323, 0.13, 0.119, 0.59)
         tone(0.109, 395, 721, 0.34, 0.055, 0.057)
+        if (v === 'inspect') {
+          // Texture responses are performed once, as the object tips into the light.
+          // None of these samples is an actual device action or a notebook clue.
+          switch (m.k) {
+            case 2:
+            case 12:
+            case 23:
+              air(0.31, 843, 3946, 0.64, 0.094, 0.21, 1.45)
+              for (let i = 0; i < 3; i++)
+                tone(0.33 + i * 0.17, 1816 + i * 81, 1760 + i * 81, 0.227, 0.016, 0.03)
+              break
+            case 8:
+              tone(0.28, 215, 515, 0.522, 0.052, 0.14)
+              break
+            case 11:
+              air(0.29, 234, 773, 0.38, 0.213, 0.121, 1.41)
+              tone(0.37, 94, 158, 0.328, 0.052, 0.082)
+              break
+            case 13:
+              for (const t of [0.246, 0.641])
+                tone(t, 337, t > 0.4 ? 376 : 522, 0.19, 0.051, 0.023, 'triangle')
+              break
+            case 15:
+              tone(0.206, 67, 187, 0.77, 0.061, 0.21, 'triangle')
+              air(0.24, 338, 1986, 0.59, 0.126, 0.124, 2.68)
+              thump(0.683, 0.69)
+              snap(0.718, 0.81, 0.33)
+              break
+            case 18:
+            case 52:
+              bell(0.41, 1266, 0.032, 0.71)
+              bell(0.61, 1552, 0.025, 0.51)
+              break
+            case 19:
+              air(0.23, 2115, 5329, 0.482, 0.071, 0.091)
+              break
+            case 21:
+              for (const t of [0.319, 0.736]) {
+                snap(t, 0.91, 0.682)
+                bell(t, 689, 0.049, 0.333)
+              }
+              break
+            case 32:
+            case 38:
+              tone(0.126, 167, 59, 0.74, 0.077, 0.272, 'triangle')
+              thump(0.684, 0.54)
+              break
+            case 35:
+              tone(0.348, 441, 881, 0.483, 0.056, 0.135)
+              break
+            case 49:
+              for (const t of [0.279, 0.648]) air(t, 4400, 2381, 0.141, 0.108, 0.006, 1.381)
+              break
+            case 58:
+              tone(0.329, 110, 237, 0.34, 0.071, 0.091)
+              tone(0.623, 232, 107, 0.275, 0.051, 0.068)
+              break
+            case 60:
+              tone(0.296, 265, 516, 0.24, 0.026, 0.045, 'triangle')
+              tone(0.55, 516, 265, 0.32, 0.026, 0.044, 'triangle')
+              break
+            case 61:
+              for (const t of [0.366, 0.626]) tone(t, 846, 823, 0.151, 0.041, 0.016)
+              break
+            case 63:
+              tone(0.319, 220, 441, 0.291, 0.043, 0.038, 'triangle')
+              break
+            case 64:
+              air(0.258, 231, 765, 0.634, 0.173, 0.229, 0.69)
+              break
+            case 68:
+              if (out.pan) {
+                out.pan.linearRampToValueAtTime(clamp(pan - 0.36, -1, 1), time + 0.331 * len)
+                out.pan.linearRampToValueAtTime(clamp(pan + 0.36, -1, 1), time + 0.688 * len)
+              }
+              for (const t of [0.173, 0.486]) {
+                for (let j = 0; j < 5; j++) snap(t + 0.037 * j, 1.37 - 0.131 * j, 0.163)
+                thump(t + 0.183, 0.37)
+              }
+              break
+          }
+        } else if (v === 'read' && [6, 9, 29].includes(m.k)) {
+          air(0.29, 721, 3201, 0.49, 0.072, 0.118, 2.5)
+          bell(0.556, { 6: 587.33, 9: 659.25, 29: 783.99 }[m.k], 0.037, 0.432)
+        }
         if (v !== 'inspect') {
           air(0.253, 3581, 741, 0.495, 0.109, 0.154, 0.48)
           tone(0.38, 720, 724, 0.371, 0.038)
@@ -296,6 +397,12 @@ export function foley(ctx, bus) {
         slide(0.227, 1.33)
         thump(0.425, 1.51)
         snap(0.428, 0.81, 0.71)
+        if ([34, 44, 65].includes(m.k) && m.out != null) {
+          snap(0.337, 1.42, 0.73)
+          snap(0.516, 0.79, 0.81)
+          bell(0.574, 611, 0.071)
+          break
+        }
         if (m.outcome?.clip === 'ruckus') {
           // Three distinct notes between the thud and the dry punchline.
           for (const [i, hz] of [392, 659.25, 523.25].entries()) bell(0.513 + i * 0.119, hz, 0.096, 0.32)
@@ -309,18 +416,25 @@ export function foley(ctx, bus) {
         if (!failed) bell(0.571, 1046.5)
         break
       case 'aim':
+        if (m.response === 'antenna') {
+          snap(0.196, 0.91, 0.27)
+          break
+        }
+        if ([28, 36, 46].includes(m.k) && m.out != null) {
+          tone(0.132, 271, 734, 0.241, 0.047, 0.024)
+          snap(0.386, 1.432, 0.611)
+          bell(0.474, 754, 0.051)
+        }
         tone(0.112, 126, 422, 0.425, 0.092, 0.29, 'triangle')
         air(0.301, 3133, 710, 0.417, 0.142, 0.018)
         tone(0.291, 1510, 211, 0.387, 0.068, 0.012, 'triangle')
-        if (!failed) bell(0.46, pitch, 0.059)
+        if (!failed && !m.response) bell(0.46, pitch, 0.059)
         if (m.out != null) snap(0.87, 1.13)
         break
       case 'wheel':
         air(0.053, 166, 575, 1.31, 0.217, 0.411, 0.77)
         tone(0.082, 78, 211, 1.35, 0.072, 0.32, 'triangle')
-        for (let j = 0; j < 12; j++) snap(0.124 + (Math.exp(j * 0.153) - 1) * 0.157, 1.38 - j * 0.05, 0.37)
-        thump(0.872, 1.19)
-        if (!failed) bell(0.9, pitch, 0.079)
+        // The room owns the decelerating clicks, even when the spinner is cloaked.
         break
       case 'take':
       case 'drop':
@@ -604,6 +718,12 @@ export function foley(ctx, bus) {
       case 'walk': {
         const { soft, wet, metal, foot } = m
         const f = foot ? 1.04 : 0.957
+        if (m.carpet) {
+          tone(0.023, 105 * f, 49, 0.192, 0.048, 0.023)
+          air(0.011, 408, 114, 0.233, 0.148, 0.034, 0.58)
+          air(0.19, 1181, 466, 0.171, 0.067, 0.057, 1.25)
+          break
+        }
         tone(0.018, (metal ? 190 : 133) * f, 55, 0.139, 0.097, 0.004)
         air(0.014, soft ? 821 : 479, 166, 0.156, soft ? 0.221 : 0.257, 0.008, 0.43)
         air(

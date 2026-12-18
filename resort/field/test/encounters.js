@@ -33,7 +33,7 @@ export async function session(prepare, run) {
     const url = out.toString().match(/http:\/\/[^\s]*/)[0]
     browser = await launchBrowser()
     const problems = []
-    async function open(index, width, height, touch = false) {
+    async function open(index, width, height, touch = false, inspect) {
       const p = await browser.newPage({ isMobile: touch, hasTouch: touch, viewport: { width, height } })
       p.setDefaultTimeout(11000)
       p.on('pageerror', (e) => problems.push(e.stack || e.message))
@@ -105,6 +105,17 @@ export async function session(prepare, run) {
           body:
             (await response.text()) +
             `
+            window.finiteModels=()=>{
+              for(const tree of [world,cabinet]){
+                tree.traverseVisible(o=>{
+                  if(!o.matrixWorld.elements.every(Number.isFinite)||!o.position.toArray().every(Number.isFinite)||!o.scale.toArray().every(Number.isFinite))
+                    throw Error('Non-finite transform: '+o.name+' in '+(o.parent?.name||o.parent?.type))
+                })
+              }
+              return true
+            }
+            window.glassOK=k=>!!active&&active.k===k&&selected.visible&&typeof selected.study==='function'&&cabinet.children.filter(o=>o.isGroup&&o.visible).length===1&&finiteModels()
+            window.wheelStop=()=>({angle:sceneArt.stone.root.getObjectByName('wheelDisc').rotation.z,visible:sceneArt.stone.root.getObjectByName('wheelNumber').visible})
             window.stands=()=>sceneArt.parts.floats.map(o=>({index:o.i,k:o.k,show:o.q.visible}))
             window.litGlobes=()=>roomData.device.globes.length
             window.resources=()=>({...engine.info.memory})
@@ -193,6 +204,7 @@ export async function session(prepare, run) {
         `
         await r.fulfill({ response, body: (await response.text()) + hooks })
       })
+      if (inspect) await inspect(p)
       await p.goto(url)
       await p.waitForSelector('#cover', { state: 'hidden' })
       return p

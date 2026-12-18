@@ -451,6 +451,7 @@
   inset: 2px;
   border-radius: 50%;
   background: repeating-conic-gradient(
+    from -4deg,
     #ce693f 0deg 8deg,
     #edd09a 8deg 10deg,
     #28555a 10deg 18deg,
@@ -1417,5 +1418,68 @@ body:has(dialog[open]) #boarding {
   #tags .subtitle:before {
     font-size: 10px;
     margin-bottom: 2px;
+  }
+}
+
+#panel .wheel::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  width: 15px;
+  height: 18px;
+  background: #ffda86;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.wordBoard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 9px;
+  border: 1px solid #ffd58940;
+  border-radius: 12px;
+  background: #191b2b;
+  color: #fae7b9;
+}
+#wordClock {
+  font-variant-numeric: tabular-nums;
+}
+#wordMask {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 2px;
+  font: 700 clamp(14px, 3.6vw, 21px) / 1.65 monospace;
+  text-align: center;
+  text-transform: uppercase;
+}
+#wordMask span {
+  flex: 1 1 0;
+  max-width: 1.7em;
+  background: #473659;
+  color: #c9b7d6;
+  border-radius: 4px;
+}
+#wordMask span:nth-of-type(even):not(:last-child) {
+  margin-right: 3px;
+}
+#wordMask .lit {
+  background: #f7db9b;
+  color: #392347;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #wordMask .new {
+    animation: reveal-letter 0.48s var(--wait) ease-out backwards;
+  }
+  @keyframes reveal-letter {
+    0% {
+      transform: scaleY(0.78);
+      color: transparent;
+      background: #473659;
+    }
+    35% {
+      transform: scaleY(1.04);
+      background: #fff8d3;
+      box-shadow: 0 0 14px #ffcd74b3;
+    }
   }
 }

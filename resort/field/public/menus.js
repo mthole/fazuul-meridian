@@ -3,7 +3,8 @@ import { spokenWords } from './speech.js'
 import { tracks } from './soundtrack.js'
 import { mouseOptions, bindMouseOptions } from './look.js'
 import { instrument, toolStrip, keypad, dial, formatCoordinate } from './controls.js'
-import { spots, syllables, field, sweep } from './arcade.js'
+import { spots, syllables, field, sweep, letterAt } from './arcade.js'
+import { exhibits } from './fixtures.js'
 import { walkingRoute } from './routes.js'
 import { toggleChart, surveyPlot } from './chart.js'
 import { wilderness, bearing, colors, idText, dockWalls } from './layout.js'
@@ -26,6 +27,26 @@ const row = (...children) => '<div class="row">' + children.join('') + '</div>'
 const card = (content) => '<section class="card">' + content + '</section>'
 const para = (t) => '<p>' + esc(t) + '</p>'
 const lab = (t) => '<small>' + esc(t) + '</small>'
+const letterTiles = (mask = '', fresh = []) =>
+  mask
+    .split(' ')
+    .map((c, i) => {
+      const turn = fresh.indexOf(i)
+      return (
+        '<span class="' +
+        (c === '_' ? 'blank' : turn < 0 ? 'lit' : 'lit new') +
+        '"' +
+        (turn < 0 ? '' : ' style="--wait:' + letterAt(turn) + 's"') +
+        '>' +
+        esc(c) +
+        '</span>'
+      )
+    })
+    .join(' ')
+const promptGuess = (mask) =>
+  mask && !mask.includes('_')
+    ? 'All letters are lit. Yell the complete word to claim the flungoon.'
+    : 'Tap syllables or type. Letters in the right places stay lit. Yell the whole word to win.'
 const title = (t) => '<h3>' + esc(t) + '</h3>'
 const formInput = (placeholder, submit, name = 'action', value = '') =>
   '<form class="row" data-form="' +
@@ -120,7 +141,7 @@ export function menus({
     shownRoom,
     tab = 'notes'
   const trail = []
-  let playing, heard
+  let playing, heard, nextLetters
   const readingSize = new ResizeObserver((entries) => {
     for (const { target } of entries) scrollHint(target)
   })
@@ -342,6 +363,8 @@ export function menus({
         sub = robot ? 'In motion' : personal ? 'In hand · ' + (payload + 1) + ' / 6' : 'On the ground'
         body =
           '<div id="viewer"' + tier(k) + '><small>Drag to turn</small>' + chip(k) + '</div>' + para(o.look)
+        if (personal && pack.warm?.[payload])
+          body += lab('Still warm · ' + pack.warm[payload] + (pack.warm[payload] === 1 ? ' turn' : ' turns'))
         if (k === 59)
           body += para(
             'Crack it for 2, 5 or 12 crackers. Trade them with nearby pilots for parts, clues or help. You can escape without spending any.',
@@ -595,6 +618,7 @@ export function menus({
           pack.notes.findLast((n) => n.room === room.id && n.title === room.device.record)
         const passive = room.site[1] === 'observe'
         if (passive) {
+          if (!refresh && !replace && exhibits.includes(room.id)) preview('observe')
           const movie = room.device.screening
           if (movie) body += '<div class="inscription">' + lab(movie.title) + esc(movie.text) + '</div>'
           body += details(room, true)
@@ -693,8 +717,14 @@ export function menus({
 
         if (payload === 'guess') {
           body +=
-            card('<b id="wordMask">' + esc(room.device.detail) + '</b>') +
-            para('Tap syllables or type. Letters in the right places stay lit. Yell the whole word to win.')
+            '<div class="wordBoard"><b id="wordMask" aria-live="polite">' +
+            letterTiles(room.device.mask) +
+            '</b><small id="wordClock">' +
+            esc(room.device.detail.split(' · ')[1]) +
+            '</small></div>' +
+            '<p id="guessHint">' +
+            esc(promptGuess(room.device.mask)) +
+            '</p>'
           body +=
             '<div class="pairs">' +
             syllables.map((t) => btn('syllable', t, t)).join('') +
@@ -1342,14 +1372,16 @@ export function menus({
         dlg.removeAttribute('data-memory')
         if (view === 'thought') panel.replaceChildren()
         view = null
+        nextLetters = null
         trail.length = 0
         dlg.removeAttribute('aria-describedby')
         delete dlg.dataset.side
         delete dlg.dataset.page
       }
     },
-    outcome(type) {
+    outcome(type, event) {
       if (!dlg.open) return
+      if (type === 'letters' && view === 'input' && arg === 'guess') nextLetters = event.fresh
       if (
         type === 'wordwin' &&
         S.room.id === 291 &&
@@ -1404,7 +1436,14 @@ export function menus({
       }
       if (type === 'room' && view === 'input' && arg === 'guess' && $('#wordMask')) {
         if (!S.room.device.actions.some((pair) => pair[1] === ':guess')) return open('site', null, true)
-        $('#wordMask').textContent = S.room.device.detail
+        const { mask, detail } = S.room.device
+        const node = $('#wordMask')
+        if (node.textContent !== mask) {
+          node.innerHTML = letterTiles(mask, nextLetters || [])
+          $('#guessHint').textContent = promptGuess(mask)
+        }
+        nextLetters = null
+        $('#wordClock').textContent = detail.split(' · ')[1] || ''
       }
       // Winning sends the celebration before the room snapshot of the return.
       if (view === 'win') {

@@ -78,11 +78,17 @@ function gates({ root, m, art, quiet }) {
 }
 function flow({ site, art, m }) {
   const drops = many(9, () => orb(site, sky, 0, 0, 0, 0.079))
+  const last = !m.on && orb(site, glass(sky, 0.57, true), 0, 1.59, 1.946, 0.19)
+  const lastEdge = last && ring(site, pearl, 0, 1.59, 1.946, 0.19, 0.024)
   const flare = halo(site, 0, 1.8, 2.21, m.on ? sky : mint, 1.4)
   return {
     draw(t) {
       const part = art.stone.root.getObjectByName('valve')
       if (part) part.rotation.z = (m.on ? 1 : -1) * ease(0.06, 0.53, t) * PI
+      if (last) {
+        pulse(last, 0.198 * ease(0, 0.194, t) * (1 - ease(0.192, 0.247, t)))
+        pulse(lastEdge, (0.17 + 0.29 * ease(0.164, 0.4, t)) * swell(0.086, 0.461, t))
+      }
       const k = swell(0, 1.83, t)
       flare.scale.set(k * 2.36, k * 1.31, 1)
       for (const [j, o] of drops.entries()) {
@@ -90,7 +96,7 @@ function flow({ site, art, m }) {
           a = (tau * j) / 9
         o.position.set(
           0.4 * Math.cos(a) * u,
-          0.45 + Math.sin(u * PI) * (0.35 + j * 0.07),
+          (m.on ? 0.45 : 1.55 - u * 0.88) + Math.sin(u * PI) * (m.on ? 0.35 + j * 0.07 : 0.11),
           1.97 + 0.4 * u * Math.sin(a),
         )
         pulse(o, 0.056 * swell(0, 1, u))

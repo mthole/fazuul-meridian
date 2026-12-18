@@ -58,16 +58,20 @@ await session(
     {
       const a = await pilot(0),
         b = await pilot(1)
-      await a.site()
-      await a.act('[data-arg=":guess"]')
+      await a.locator('#interact', { hasText: 'Yell a guess' }).waitFor()
+      await a.act('#interact')
       const send = async (text) => {
         await a.fill('[data-form="guess"] input', text)
         await a.act('[data-form="guess"] button.primary')
       }
       await send('baxofikaza')
       await a.locator('#wordMask', { hasText: '_ a x o f i k a z _' }).waitFor()
+      await see(b, 'letters')
+      assert.deepEqual(b.events.find((m) => m.cue === 'letters').fresh, [1, 2, 3, 4, 5, 6, 7, 8])
       await send('lavekafiru')
       await a.locator('#wordMask', { hasText: 'l a x o f i k a z u' }).waitFor()
+      assert.equal(await a.locator('#wordMask .new').count(), 2)
+      assert.match(await a.textContent('#guessHint'), /All letters are lit/)
       assert(!a.events.some((m) => m.cue === 'wordwin'))
       await shot(a, 'Matched', 460)
       for (const s of ['la', 'xo', 'fi', 'ka', 'zu']) await a.act('[data-op=syllable][data-arg="' + s + '"]')
@@ -77,13 +81,22 @@ await session(
       await see(b, 'wordwin')
       await a.waitForSelector('dialog', { state: 'hidden' })
       await shot(a, 'Prize', 1110)
-      await a.keyboard.press('1')
+      await a.locator('#interact', { hasText: 'Inspect flungoon' }).waitFor()
+      assert(
+        !(await b
+          .locator('#interact')
+          .textContent()
+          .then((text) => text.includes('Inspect flungoon'))),
+      )
+      await a.act('#interact')
       await a
         .locator('#panel')
         .getByText(/Trade them with nearby/)
         .waitFor()
       await a.act('[data-arg="crack #1"]')
       await see(a, 'payout')
+      await a.locator('#interact', { hasText: 'About Umflungoo' }).waitFor()
+      assert.equal(await a.textContent('#intro'), '')
       const n = a.events.find((m) => m.cue === 'payout').count
       assert([2, 5, 12].includes(n))
       assert(!b.events.some((m) => m.cue === 'payout'))

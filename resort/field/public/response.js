@@ -29,9 +29,7 @@ export function respond(m, self) {
   const v = m.what
   if (m.site && document.querySelector('dialog[open][data-subject=site]')) {
     const find = (s) => document.querySelector('#panel ' + s)
-    if (v === 'wheel' && !quiet.matches) {
-      play(find('.wheel span'), [{ transform: 'rotate(-720deg)' }, { transform: 'rotate(0deg)' }], 1625, 232)
-    } else if (m.tone) {
+    if (m.tone) {
       const el = find('.spectrum [data-arg$=" ' + m.tone + '"] i')
       if (el) wink(el, 70, getComputedStyle(el).getPropertyValue('--ink').trim() || glow)
     } else if (v === 'switch') {

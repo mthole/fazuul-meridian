@@ -7,6 +7,9 @@ import { lifetime } from './orchestra.js'
 import { soundEpoch, roomSound } from './sound.js'
 import { projector } from './cinema.js'
 import { sceneEffect } from './stagecraft.js'
+import { atmosphere, weather } from './weather.js'
+import { reading } from './readings.js'
+import { detail } from './details.js'
 import { machinery } from './machinery.js'
 import { field } from './arcade.js'
 import { rest, flight } from './layout.js'
@@ -67,6 +70,7 @@ export function roomStage(world, renderer, eye, motion) {
   let id,
     clock,
     session,
+    recharge,
     countdown,
     arrival,
     oldSecond,
@@ -116,8 +120,9 @@ export function roomStage(world, renderer, eye, motion) {
     if (!countdown) timer.hidden = true
     // The spout's progress is independent of the last pilot who drank.
     if (id === 108) session = flowing ? at + flowing / 1000 : 0
+    recharge = flowing || room.device.cooling ? at + (flowing || room.device.cooling) / 1000 : 0
   }
-  function play(t, room, art, actor, catalog, live) {
+  function play(t, room, art, actor, catalog, live, avatars) {
     if (!actor) return
     const quiet = motion.matches
     const start = (m, key = m.cue) => {
@@ -131,7 +136,7 @@ export function roomStage(world, renderer, eye, motion) {
       const site = frame(root, room, dy)
       const local = (x, y, z) => vec(x, y, z).add(root.position)
       const at = (x = 0, y = 1.8, z = 0) => site.localToWorld(vec(x, y, z))
-      const job = { root, m, start: t, end: t + (lifetime[m.cue] ?? 1.7) }
+      const job = { root, m, start: t, end: t + (m.span ?? lifetime[m.cue] ?? 1.7) }
       const bot = () => art.parts.floats.find((o) => o.kind === 'robot')
       const spot = (i) => {
         const a = rest(room, i)
@@ -160,16 +165,29 @@ export function roomStage(world, renderer, eye, motion) {
           room,
           courtPoint,
         }
-        const effect = sceneEffect(info) ?? machinery(info)
+        const effect =
+          m.cue === 'reading'
+            ? reading(info)
+            : (sceneEffect(info) ?? machinery(info) ?? detail(info) ?? weather(info))
         if (effect) {
           job.draw = effect.draw
           job.reset = effect.reset
         }
         if (m.local || m.cue === 'wind') point = actor.root.position.clone()
+        if (effect?.point) point = effect.point
+        if (effect?.target) target = effect.target
+        if (effect?.points) points = effect.points
         if (m.cue === 'tremor') target = point.clone().add(vec(5, 2, -5))
         if (m.cue === 'seam' || m.cue === 'groan' || m.cue === 'hatch')
           point = m.cue === 'seam' ? local(id === 299 ? 9.61 : -9.61, 2.44, 0) : at()
         if (m.cue === 'wordcall' || m.cue === 'wordwin' || m.cue === 'lostword') point = local(-6.1, 3.13, 0)
+        if (m.cue === 'letters') {
+          points = m.fresh.map((i) => local(-6.19, 3.06, (((m.size - 1) / 2 - i) * 6.4) / m.size))
+          point = points[0]
+        }
+        if (m.cue === 'winding' && id === 342)
+          point = local(m.count > 2 ? 6.46 : -6.46, 2.58, m.count % 2 ? -6.91 : 6.91)
+        if (m.cue === 'reel' || (m.cue === 'iris' && id === 333)) point = local(-9.78, 0.49, 0)
         if (m.cue === 'projector') target = id === 333 ? local(-9.65, 3, 0) : local(8.36, 3, -6.69)
         if (m.cue === 'motor' || m.cue === 'vacuum' || m.cue === 'dodge') {
           const machine = bot()?.q?.getWorldPosition(vec())
@@ -215,9 +233,22 @@ export function roomStage(world, renderer, eye, motion) {
           continue
         }
         if (meters.includes(m.cue)) for (const k of meters) clear(k)
-        if (['groan', 'hatch'].includes(m.cue)) clear('hunger')
+        if (['groan', 'hatch', 'doze'].includes(m.cue)) clear('hunger')
+        if (m.cue === 'hunger') clear('doze')
+        if (m.cue === 'winding' || m.cue === 'resonate') {
+          clear('resonator')
+          due.set('resonator', t + 3.47)
+        }
+        if (m.cue === 'iris') clear('reel')
+        if (m.cue === 'pulses') clear('singe')
+        if (m.cue === 'projector') clear('iris')
+        if (m.cue === 'hop' || m.cue === 'clearcourt') clear('glance')
+        if (m.cue === 'glance') clear('hop')
         if (m.cue === 'scatter') clear('horizon')
-        if (['wordwin', 'lostword'].includes(m.cue)) clear('wordcall')
+        if (['wordwin', 'lostword'].includes(m.cue)) {
+          clear('wordcall')
+          clear('letters')
+        }
         start(m)
       }
     pending.length = 0
@@ -227,10 +258,29 @@ export function roomStage(world, renderer, eye, motion) {
     if (id === 332 && clock && !active.has('movie')) {
       start({ cue: 'movie', room: id, elapsed: Math.max(0, t - clock.start), frame: room.device.frame })
     }
-    const every = (cue, interval, gain = 1) => {
+    const every = (cue, interval, gain = 1, data) => {
       if (t < (due.get(cue) ?? 0)) return
       due.set(cue, t + interval)
-      if (epoch >= 0) start({ cue, room: id, ambient: true, gain })
+      if (live) start({ cue, room: id, ambient: true, gain, ...data })
+    }
+    if (live) atmosphere(room, t, due, active, start, avatars)
+    if (id === 333 && clock && room.device.frame) every('reel', 2.151, 0.49)
+    else clear('reel')
+    if ([341, 342, 343, 345].includes(id) && room.device.stage)
+      every('resonator', 3.78, id === 342 ? 0.6 : 0.37, { count: room.device.stage })
+    else clear('resonator')
+    if (recharge) {
+      const readout = document.getElementById('recharge')
+      const seconds = Math.max(0, Math.ceil(recharge - t))
+      if (readout && readout.dataset.left !== String(seconds)) {
+        readout.textContent = ' · ' + seconds + 's'
+        readout.dataset.left = seconds
+      }
+      if (id === 349) {
+        const fins = art.stone.root.getObjectByName('coolingFins')
+        if (fins)
+          for (const fin of fins.children) fin.rotation.x = 0.14 + clamp((recharge - t) / 30, 0, 1) * 0.91
+      }
     }
     if (id === 238 && !room.device.stage) {
       if (!due.has('breath')) due.set('breath', Math.ceil(t / 5) * 5)
@@ -302,7 +352,7 @@ export function roomStage(world, renderer, eye, motion) {
           caption = true
         }
       } else {
-        const out = job.draw?.(dt, beat, art, actor)
+        const out = job.draw?.(dt, beat, art, actor, t)
         if (out?.light != null) light = out.light
         if (out?.words) {
           frameText(out.title, out.words, m.cue, out.point || job.point, eye)

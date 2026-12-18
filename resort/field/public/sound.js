@@ -12,6 +12,7 @@ let ctx,
   master,
   effects,
   mix,
+  chamber,
   dialogue,
   player,
   zone,
@@ -31,6 +32,7 @@ export function tune(n, group = 'music') {
     if (isMusic) {
       localStorage.meridianVolume = volume = clamp(n)
       adjust(master, volume)
+      if (!volume) chamber?.clear()
       music(zone)
     } else {
       localStorage.meridianEffects = level = clamp(n)
@@ -60,6 +62,7 @@ let epoch = 0
 function pause() {
   ++epoch
   on = false
+  chamber?.clear()
   mix?.clear()
   dialogue?.clear()
   music(zone)
@@ -168,6 +171,11 @@ function distance(point, listener, eye) {
     e = eye.matrixWorld.elements
   return { pan: (0.86 * (x * e[0] + z * e[2])) / Math.max(d, 1.96), gain: 1 / (1 + (d / 6.8) ** 2) }
 }
+// Only distant players recede into the white mist. Keep local feedback,
+// a voice or an item aimed at the listener clear.
+function mist(room, near, gain) {
+  return room === 350 && !near && gain < 0.8 ? 710 + 15100 * gain ** 3 : undefined
+}
 export function score(m, origin, target, listener, eye) {
   if (!on || !level || !listener || document.hidden) return
   const owner = m.id === listener.p.id
@@ -189,7 +197,9 @@ export function score(m, origin, target, listener, eye) {
           : 'restore'
         : null)
   const gain = close ? 1 : Math.max(a.gain, b.gain) * 0.76
-  if (cue) mix.play({ what: 'room', cue }, { pan: a.pan, end: b.pan, gain })
+  const cutoff = mist(m.room, close, a.gain)
+  if (cue) mix.play({ what: 'room', cue }, { pan: a.pan, end: b.pan, gain, cutoff })
+  if (m.response === 'warm') return
   if (m.vocal) {
     lastRecital?.stop()
     const nearEar = m.vocal.clip.startsWith('echo')
@@ -216,7 +226,7 @@ export function score(m, origin, target, listener, eye) {
     return { stop }
   }
   if (m.outcome) {
-    const stopMix = mix.play(m, { pan: a.pan, gain })
+    const stopMix = mix.play(m, { pan: a.pan, gain, cutoff })
     const voice = m.outcome.clip ? dialogue.play(m.outcome, a.pan, owner ? 1 : Math.sqrt(gain) * 0.94) : null
     return {
       beat: voice?.beat,
@@ -234,16 +244,20 @@ export function score(m, origin, target, listener, eye) {
     m.what === 'drop' ||
     m.what === 'aim'
   ) {
-    mix.play(m, { pan: take ? b.pan : a.pan, end: take ? a.pan : b.pan, gain })
-  } else if (m.site) mix.play(m, { pan: a.pan, end: b.pan, gain })
-  else mix.play(m, { pan: a.pan, gain })
+    mix.play(m, { pan: take ? b.pan : a.pan, end: take ? a.pan : b.pan, gain, cutoff })
+  } else if (m.site) mix.play(m, { pan: a.pan, end: b.pan, gain, cutoff })
+  else mix.play(m, { pan: a.pan, gain, cutoff })
 }
 
 // Room cues are not gestures. They can keep playing while a pilot works,
 // but must stop when the listener crosses the boundary.
 export const soundEpoch = () => (on && level && !document.hidden ? epoch : -1)
 export function roomSound(m, origin, target, listener, eye, points) {
-  if (soundEpoch() < 0 || !listener) return
+  if (!listener || !on || document.hidden || m.silent) return
+  const pipes = m.cue === 'choral'
+  if (pipes ? !volume : !level) return
+  // A separate bus lets music survive muting effects and vice versa.
+  const source = pipes ? (chamber ??= foley(ctx, master)) : mix
   const ear = listener.root.position
   const a = distance(origin, ear, eye),
     b = target ? distance(target, ear, eye) : a
@@ -256,7 +270,7 @@ export function roomSound(m, origin, target, listener, eye, points) {
     (home ? 1 : m.ambient ? Math.sqrt(a.gain) : 0.46 + 0.54 * Math.sqrt(a.gain)) *
     (leak ? 0.57 : 1)
   const pans = points?.map((point) => distance(point, ear, eye).pan)
-  const stop = mix.play({ ...m, what: 'room', pans, id: undefined }, { pan, end: b.pan, gain })
+  const stop = source.play({ ...m, what: 'room', pans, id: undefined }, { pan, end: b.pan, gain })
   const spoken =
     voice &&
     dialogue.play(
@@ -280,6 +294,7 @@ export function environment(room, avatars, me, eye) {
   const own = avatars.get(me)
   if (!own) return
   const listener = own.root.position
+  const sheltered = room.id === 137 || room.id === 284
   for (const a of avatars.values()) {
     if (a.obscured) continue
     if (a.rustle) {
@@ -301,11 +316,12 @@ export function environment(room, avatars, me, eye) {
       {
         what: 'walk',
         foot,
+        carpet: room.id === 314,
         soft: zone === 'jungle' || zone === 'storm',
-        wet: wet || zone === 'storm' || room.id === 251,
+        wet: !sheltered && (wet || zone === 'storm' || room.id === 251),
         metal: ['lab', 'coils', 'spark'].includes(zone),
       },
-      { pan: a === own ? (foot ? 0.12 : -0.12) : pos.pan, gain },
+      { pan: a === own ? (foot ? 0.12 : -0.12) : pos.pan, gain, cutoff: mist(room.id, a === own, pos.gain) },
     )
   }
   const t = ctx.currentTime,
@@ -321,7 +337,7 @@ export function environment(room, avatars, me, eye) {
   }
   const storm = room.zone === 'storm',
     distant = cue?.type === 'rain'
-  if ((storm || distant || room.id === 251) && t > nextRain) {
+  if (!sheltered && (storm || distant || room.id === 251) && t > nextRain) {
     mix.play(
       { what: 'rain' },
       { gain: storm ? 0.58 : 0.29, pan: distant ? balance() : 0.21 * Math.sin(t * 2.44) },

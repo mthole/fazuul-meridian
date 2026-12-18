@@ -47,7 +47,11 @@ export function signal(g, actor, what, props = {}) {
         // can be seen across the room. Never send private recordings or text.
         else if ([0, 24, 39, 41].includes(props.k)) event.outcome = { end: props.outcome.end }
       }
-      if (props.response && (event.target || props.response === 'snap')) event.response = props.response
+      if (
+        props.response &&
+        (event.target || ['snap', 'warm', 'fan', 'blur', 'antenna'].includes(props.response))
+      )
+        event.response = props.response
       if (props.consumed) event.consumed = true
       if (Number.isInteger(props.k)) event.k = props.k
       if (Number.isInteger(props.out) && (!props.privateOut || to === actor || to === peer))

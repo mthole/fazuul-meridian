@@ -1,6 +1,24 @@
+import { durations, ambientScore } from './acoustics.js'
+import { spin, letterAt } from './arcade.js'
 // Durations are in wall-clock seconds. Voices play independently of the pilot's
 // hands, and all the sounds of a room can be stopped on a single boundary.
 export const lifetime = {
+  ...durations,
+  letters: 1.68,
+  roulette: 2.68,
+  glance: 1.51,
+  clearcourt: 1.64,
+  doze: 2.6,
+  radio: 1.32,
+  reel: 2.21,
+  iris: 1.87,
+  refund: 1.12,
+  latch: 0.62,
+  winding: 3.71,
+  resonator: 3.91,
+  misfit: 1.57,
+  converter: 2.09,
+  reading: 3.63,
   pinpricks: 2,
   cloak: 1.4,
   detector: 1.2,
@@ -93,7 +111,78 @@ export function roomScore(m, { tone, air, bell, thump, snap, slide, pan }) {
     tone(at, up ? 97 : 290, up ? 294 : 77, 1.4, 0.079, 0.23, 'triangle')
     air(at, up ? 254 : 2100, up ? 1970 : 292, 1.12, 0.095, 0.26, 2.95)
   }
+  if (Object.hasOwn(durations, cue)) return ambientScore(m, { tone, air, snap, pan })
   switch (cue) {
+    case 'warm':
+      snap(0.239, 1.28, 0.32)
+      tone(0.243, 368, 243, 0.146, 0.052)
+      break
+    case 'blur':
+      for (let i = 0; i < 3; i++) tone(0.167 + 0.18 * i, 355, 221, 0.132, 0.073, 0.018, 'triangle')
+      break
+    case 'fan':
+      air(0.491, 4037, 1535, 0.61, 0.154, 0.05, 1.84)
+      for (let i = 0; i < 5; i++) tone(0.531 + 0.041 * i, 1416 + i * 129, 428 + i * 36, 0.243, 0.032, 0.044)
+      break
+    case 'antenna':
+      bell(0.38, 874, 0.069, 0.82)
+      tone(0.446, 219, 177, 0.534, 0.055, 0.038, 'triangle')
+      break
+    case 'reading': {
+      if (room === 7) {
+        for (const [i, f] of [197, 294, 393].entries()) {
+          const at = 0.247 + i * 0.714
+          pan(at, (i - 1) * 0.42)
+          air(at, 715, 2876, 0.488, 0.073, 0.062, 0.94)
+          hum(at, f, 0.512, 0.041)
+        }
+      } else if (room === 24 || room === 294) {
+        air(0.143, 390, room === 24 ? 4235 : 1677, 1.87, 0.111, 0.476, 1.49)
+        if (room === 24) bell(0.681, 1098, 0.031, 1.267)
+      } else if (room === 152) {
+        for (let i = 0; i < 3; i++) tone(0.29 + i * 0.48, 387 + i * 49, 128, 0.549, 0.025, 0.028, 'triangle')
+      } else if (room === 202 || room === 262) {
+        for (let i = 0; i < (room === 262 ? 5 : 12); i++) {
+          const t = 0.158 + i * (room === 262 ? 0.407 : 0.17)
+          snap(t, 0.441 + 0.043 * (i % 3), 0.172)
+          if (i % 2 === 0) hum(t, 121 + (i % 3) * 7, 0.436, 0.036)
+        }
+        air(0.36, 227, 112, 2.003, 0.098, 0.43, 2.87)
+      } else if (room === 319) {
+        tone(0.18, 338, 440, 0.489, 0.042, 0.12)
+        bell(0.655, 660, 0.044, 0.618)
+      } else if (room === 296) {
+        hum(0.084, 82.46, 2.82, 0.067)
+        hum(0.172, 124.33, 2.77, 0.032)
+        bell(0.981, 494, 0.029, 2)
+      } else if (room === 317) {
+        for (let i = 0; i < 10; i++) {
+          pan(0.173 * i, i < 5 ? 0.48 : -0.48)
+          snap(0.09 + 0.173 * i, 0.487 + 0.177 * (i % 3), 0.229)
+        }
+      } else if (room === 315) {
+        for (let i = 0; i < 3; i++) {
+          pan(0.158 + i * 0.724, (i - 1) * 0.64)
+          bell(0.43 + i * 0.724, [523, 698, 784][i], 0.036, 1.244)
+        }
+      } else if (room === 329 || room === 338) {
+        pan(0.165, -0.58)
+        pan(2.08, 0.58)
+        tone(0.143, 119, 387, 1.68, 0.043, 0.31, 'triangle')
+        tone(1.526, 385, 171, 0.98, 0.036, 0.093)
+      } else if ([86, 172, 295, 314, 337].includes(room)) {
+        air(0.053, 377, 1378, 1.064, 0.087, 0.251, 1.74)
+        if (room === 337)
+          for (let i = 0; i < 3; i++) tone(0.29 + 0.366 * i, 344, 719 + i * 96, 0.295, 0.048, 0.049)
+      } else {
+        // A constant cadence for all nine. No digit or answer is sung.
+        for (let i = 0; i < 4; i++) {
+          hum(0.113 + i * 0.477, [147, 196, 164.81, 147][i], 1.03, 0.044)
+          air(0.146 + i * 0.477, 456, 2744, 0.311, 0.119, 0.121, 1.263)
+        }
+      }
+      break
+    }
     case 'pinpricks':
       if (!m.parts.length) {
         taps(0.34, 0.75, 0.14, 2, 0.39)
@@ -305,6 +394,111 @@ export function roomScore(m, { tone, air, bell, thump, snap, slide, pan }) {
       if (n === 12) brass(1.66, 523, 0.048)
       break
 
+    case 'letters':
+      for (const [i, k] of m.fresh.entries()) {
+        const at = letterAt(i)
+        pan(at, m.pans?.[i])
+        bell(at, 493.88 * 2 ** (k / 12), 0.041, 0.34)
+        snap(at, 1.64, 0.113)
+      }
+      break
+    case 'roulette': {
+      const { steps, at, end } = spin(m.previous, m.number)
+      // Thin out the fastest teeth. Keep the last eight and the exact stop.
+      for (let j = steps; j > 0; j -= j > steps - 8 ? 1 : 6)
+        snap(at(j), 1.31 - (0.611 * j) / steps, j === steps ? 0.73 : 0.24)
+      thump(end, 0.45)
+      bell(end, 440 * 2 ** ((m.number % 12) / 12), 0.072, 0.756)
+      break
+    }
+    case 'glance':
+      tone(0.31, spots[trail.at(-1)], spots[trail.at(-1)] * 0.77, 0.464, 0.074, 0.013, 'triangle')
+      air(0.31, 2927, 448, 0.45, 0.15)
+      break
+    case 'clearcourt':
+      for (const [i, k] of trail.entries()) {
+        const t = i * 0.15
+        pan(t, m.pans?.[i])
+        tone(t, spots[k], 105 - i * 13, 0.716, 0.058, 0.045, 'triangle')
+      }
+      snap(1.11, 0.68, 0.41)
+      break
+    case 'doze':
+      tone(0.069, 112, 57, 1.52, 0.073, 0.23, 'triangle')
+      sigh(0.36, 0.117)
+      break
+    case 'radio':
+      for (const at of [0.016, 0.876]) {
+        air(at, 2518, 1378, 0.184, 0.086, 0.019, 0.84)
+        snap(at, 1.13, 0.267)
+      }
+      tone(0.12, 920, 788, 0.17, 0.033)
+      hum(0.18, 128, 0.76, 0.028)
+      break
+    case 'reel':
+      for (let i = 0; i < 12; i++) {
+        const at = i * 0.179
+        air(at, 689, 337, 0.107, 0.113, 0.003, 1.44)
+        tone(at, 267, 113, 0.07, 0.046, 0.002, 'triangle')
+      }
+      hum(0.029, 88, 2.12, 0.026)
+      break
+    case 'iris':
+      for (let i = 0; i < 8; i++)
+        snap(0.083 + i * 0.056 + i * i * 0.013, room === 333 ? 0.794 : 0.43, 0.19 - i * 0.012)
+      tone(0.04, 213, 47, 1.36, 0.058, 0.14, 'triangle')
+      snap(1.21, 0.61, 0.54)
+      break
+    case 'refund':
+      snap(0.637, 1.44, 0.49)
+      snap(0.748, 0.73, 0.33)
+      break
+    case 'latch':
+      snap(0.09, 0.73, 0.52)
+      tone(0.12, 724, 655, 0.19, 0.031)
+      break
+    case 'winding':
+      for (let j = 1; j <= n; j++) {
+        const f = 98 * j
+        tone(
+          0.39 + (n - j) * 0.059,
+          f + (j === n ? 26 : 0),
+          f,
+          3.03,
+          (j === n ? 0.08 : 0.048) / Math.sqrt(j),
+          0.51,
+          'triangle',
+        )
+      }
+      slide(0.291, 0.71)
+      bell(0.703, 392 * n, 0.047)
+      break
+    case 'resonator':
+      for (let i = 1; i <= n; i++) hum(0.037 * i, 98 * i, 3.66, 0.041 / Math.sqrt(i))
+      break
+    case 'misfit':
+      snap(0.54, 0.71, 0.44)
+      snap(0.685, 1.27, 0.46)
+      break
+    case 'converter':
+      if (room === 137) {
+        air(0.092, 243, 2186, 0.67, 0.273, 0.38, 1.46)
+        tone(0.121, 71, 299, 0.61, 0.081, 0.157)
+        bell(0.861, 1092, 0.067)
+      } else if (room === 251) {
+        air(0.121, 312, 1327, 1.12, 0.296, 0.478, 0.812)
+        for (let i = 0; i < 7; i++) tone(0.47 + i * 0.078, 1245 - i * 68, 312, 0.097, 0.043, 0.009)
+        thump(0.871, 0.627)
+      } else if (room === 284) {
+        for (const [i, hz] of [116, 149, 182].entries())
+          tone(0.49 + i * 0.148, hz, hz * 2.79, 0.302, 0.107, 0.041)
+        air(0.429, 142, 348, 0.687, 0.182, 0.27)
+      } else {
+        slide(0.334, 0.648)
+        taps(0.461, 0.83, 0.186, 3, 0.68)
+        thump(0.89, 0.48)
+      }
+      break
     case 'wordcall':
       air(0.04, 294, 1630, 0.46, 0.213, 0.17, 0.35)
       break
@@ -369,6 +563,7 @@ export function roomScore(m, { tone, air, bell, thump, snap, slide, pan }) {
       tone(0.19, on ? 92 : 57, on ? 57 : 92, 1.26, 0.102, 0.25, 'triangle')
       thump(1.12, 0.94)
       snap(1.19, 0.49, 0.62)
+      if (!on) snap(1.328, 0.87, 0.56)
       break
     case 'tick':
       snap(0, 0.69, 0.19)

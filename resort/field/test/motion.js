@@ -99,6 +99,22 @@ try {
       function check(value, m) {
         if (!value) throw Error(id + ' · ' + m)
       }
+      // A room sound or shimmer can start while the hand moves, including
+      // with audio muted. Allow exactly its own room's cue, at most once.
+      // Any other extra root still fails the one-gesture check below.
+      const ambient = { 137: 'undertow', 284: 'sheltered', 299: 'ozone', 331: 'idle', 351: 'shell' }
+      function foreground() {
+        let found = false
+        return v.world.children.filter((root) => {
+          if (!ambient[id] || root.name !== 'moment-' + ambient[id]) return true
+          check(!found, 'duplicate ' + root.name)
+          root.traverseVisible((o) =>
+            check(o.matrixWorld.elements.every(Number.isFinite), 'invalid ' + root.name),
+          )
+          found = true
+          return false
+        })
+      }
       function enter(room, first = false, zleen = false) {
         id = room
         v.rebuild(rooms[id], catalog, noop)
@@ -106,7 +122,7 @@ try {
         v.district([])
         state = { pos: me, id: 'me', yaw: 0, pitch: 0.037, zoom: 6.7, first }
         frame(4.5)
-        baseline = v.world.children.length
+        baseline = foreground().length
       }
       function act(m, age = 0.459) {
         const event = { t: 'fx', room: id, id: 'me', ...m }
@@ -114,7 +130,7 @@ try {
         frame(0.021)
         const len = m.outcome?.end ?? duration(m.what, m)
         frame(age * len)
-        const effects = v.world.children.slice(baseline)
+        const effects = foreground().slice(baseline)
         check(effects.length === 1, 'missing or duplicate effect ' + m.what)
         const body = v.players.get('me')
         if (body.hands.length) check(body.hands.length === 2, 'lost glove')
@@ -157,7 +173,7 @@ try {
             'simultaneous floor copies',
           )
         frame((1 - age) * len + 0.012)
-        check(v.world.children.length === baseline, 'uncleared ' + m.what)
+        check(foreground().length === baseline, 'uncleared ' + m.what)
         check(!document.body.classList.contains('vision'), 'thought covered the next clue')
         check(!document.querySelector('.subtitle'), 'orphaned caption')
         check(

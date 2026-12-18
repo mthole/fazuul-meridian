@@ -117,6 +117,7 @@ function roulette(p, moving, r, live) {
     wheel = group(f, 0, 2.62, 0)
   wheel.rotation.x = -0.301
   const disc = group(wheel)
+  disc.name = 'wheelDisc'
   painting(
     disc,
     0,
@@ -161,9 +162,9 @@ function roulette(p, moving, r, live) {
   orb(ball, chrome, 0, 1.414, 0.167, 0.174)
   orb(ball, light, -0.054, 1.478, 0.307, 0.062)
   disc.rotation.z = ((n - 1) * tau) / 36
-  lettering(drum, String(n), 0, 0, 0.49, 0.616, 1, '#131f29', light, false)
+  lettering(wheel, String(n), 0, 0, 0.49, 0.616, 1, '#131f29', light, false).name = 'wheelNumber'
   jewel(drum, light, 0, 2.19, 0.112, 0.135, 0.309, 0.117)
-  marker(disc, 'wheel', 'wheel', null, [0, 0, 0.56])
+  marker(wheel, 'wheel', null, null, [0, 0, 0.56])
   pool(g, 0, 0.115, 0.58, rose, 6, 5, 0.42)
 }
 

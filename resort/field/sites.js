@@ -2,6 +2,7 @@ import { moment, privateMoment, changes, circuits, sequence } from './events.js'
 import { station } from './signals.js'
 import { cabView, liftCommand, liftPanel, updateLift } from './elevator.js'
 import { floors } from './public/lift.js'
+import { exhibits } from './public/fixtures.js'
 import { dockWalls } from './public/layout.js'
 import { recordTitle, recorded, inspectProp, sceneText, film, channelFor } from './descriptions.js'
 import { spots, syllables, wins, score, trail } from './public/arcade.js'
@@ -48,6 +49,10 @@ export function describe(g, id) {
   return sceneText(g, id, lit(g.world, g.now()))
 }
 const clock = (until, now) => Math.max(0, Math.ceil((until - now) / 1000))
+const timeLeft = (until, now) => {
+  const s = clock(until, now)
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
+}
 const wordMask = (a) => [...a.answer].map((l, i) => (a.open[i] ? l : '_')).join(' ')
 const ballTag = (a) => trail(a.history)
 const lit = (w, now) => [w.green > 1 && w.greenAt > now, w.sparks, w.lab, w.coils]
@@ -164,7 +169,7 @@ export function siteView(g, id) {
     case 291:
       stage = a.word ? 1 : 0
       detail = a.word
-        ? wordMask(a.word) + ' · ' + clock(a.word.end, now) + 's'
+        ? wordMask(a.word) + ' · ' + timeLeft(a.word.end, now)
         : 'Win a flungoon. Crack it open for crackers to trade with other pilots.'
       actions = a.word ? [['Yell a guess', ':guess']] : [['Drop mongoo to start', 'word']]
       break
@@ -262,6 +267,7 @@ export function siteView(g, id) {
       break
     case 349:
       stage = now < w.boxAt ? 1 : 0
+      detail = stage ? 'The box is cooling.' : 'The latch is ready.'
       actions = [
         ['Open box', 'open box'],
         ['Use slot', ':feed'],
@@ -304,6 +310,7 @@ export function siteView(g, id) {
     wind: /^FAZ11[2-9]$/.test(rooms[id].message) || undefined,
     appetite: id === 299 ? a.osmo?.want : undefined,
     flowing: id === 108 && w.springAt > now ? w.springAt - now : undefined,
+    cooling: id === 349 && w.boxAt > now ? w.boxAt - now : undefined,
     slot: id === 320 ? w.ring : undefined,
     active: id === 321 ? w.lab : [341, 342, 343, 345].includes(id) ? w.coils : undefined,
     number: id === 306 ? w.wheel : undefined,
@@ -392,7 +399,7 @@ function operate(g, p, verb, arg) {
       if (out === undefined) return tell('The part rolls straight back.')
       consume(i)
       b.splice(i, 0, out)
-      if (id === 331) moment(g, id, 'granfalloon')
+      moment(g, id, id === 331 ? 'granfalloon' : 'converter')
 
       return note(r.title, 'A ' + label(k) + ' went in and a ' + label(out) + ' came out.')
     }
@@ -430,7 +437,10 @@ function operate(g, p, verb, arg) {
       return say(d.name + ' satisfied the Osmotic. A little zleen wriggles free.')
     }
     if (id === 320) {
-      if (![128, 129, 130].includes(k)) return tell('Only a smooth ring would fit.')
+      if (![128, 129, 130].includes(k)) {
+        privateMoment(p, 'misfit')
+        return tell('Only a smooth ring would fit.')
+      }
       if (w.ring !== null) {
         const prev = w.ring
         consume(i)
@@ -456,6 +466,7 @@ function operate(g, p, verb, arg) {
       }
       consume(i)
       w.coil++
+      moment(g, coilRooms, 'winding', { count: w.coil })
       w.coilTurns = 0
       refresh(coilRooms)
 
@@ -463,8 +474,10 @@ function operate(g, p, verb, arg) {
     }
     if (id === 333) {
       const iShow = [18, 31, 52].indexOf(k)
-      if (iShow < 0) return tell('The slit smells of old tickets.')
-      if (w.show) return tell('A screening is in progress.')
+      if (iShow < 0 || w.show) {
+        privateMoment(p, 'refund')
+        return tell(iShow < 0 ? 'The slit smells of old tickets.' : 'A screening is in progress.')
+      }
       consume(i)
       w.show = { i: iShow, step: 0, at: now + 3800 }
       moment(g, [332, 333], 'projector')
@@ -475,15 +488,21 @@ function operate(g, p, verb, arg) {
   }
   if (verb === 'look' || verb === 'read') {
     const line = inspectProp(r, arg, g)
-    if (line && (!recorded[id] || r.site?.[1].split(' ')[1] !== arg)) return tell(line)
+    if (line && (!recorded[id] || r.site?.[1].split(' ')[1] !== arg)) {
+      if (exhibits.includes(id)) privateMoment(p, 'reading')
+      return tell(line)
+    }
     if (
       recorded[id] &&
       (verb === 'read' || arg === r.site?.[1].split(' ')[1] || [7, 202, 294, 262].includes(id))
-    )
+    ) {
+      if (id !== 68) privateMoment(p, 'reading')
       return note(...recorded[id])
+    }
     if (id === 332 && w.show?.step) return tell(film(w).text, 'discovery')
   }
   if (r.stone !== undefined && ['read', 'look'].includes(verb)) {
+    privateMoment(p, 'reading')
     return note('Marker ' + (r.stone + 1) + ' / 9', inscription(r))
   }
   if ([290, 330, 346].includes(id) && verb === 'board')
@@ -542,7 +561,14 @@ function operate(g, p, verb, arg) {
     if (verb === 'guess' && a.word) {
       const q = a.word
       if (!/^[a-z]+$/.test(arg)) return tell('Try one word, letters only.')
-      for (let i = 0; i < q.answer.length; i++) if (q.answer[i] === arg[i]) q.open[i] = true
+      const fresh = []
+      for (let i = 0; i < q.answer.length; i++)
+        if (!q.open[i] && q.answer[i] === arg[i]) {
+          q.open[i] = true
+          fresh.push(i)
+        }
+      // The stage only needs positions. Raw guesses stay in the room log.
+      if (fresh.length && q.answer !== arg) moment(g, id, 'letters', { fresh, size: q.answer.length })
       g.touch(id)
       if (q.answer !== arg)
         return say((d.timers[62] ? 'A guest' : d.name) + ' yells ' + arg + ' · ' + wordMask(q))
@@ -574,7 +600,10 @@ function operate(g, p, verb, arg) {
         g.touch(id)
         return say('Two red bells. The trap ends the round.')
       }
-      if (verdict !== 'win') return say('A glancing blow. The ball spins on.')
+      if (verdict !== 'win') {
+        moment(g, id, 'glance', { trail: a.ball.history.slice(-1) })
+        return say('A glancing blow. The ball spins on.')
+      }
       if (!hand(g, p, 55)) return tell('You need space for a prize.')
       moment(g, id, 'victory', { trail: a.ball.history.slice(-3) })
       delete a.ball
@@ -611,7 +640,9 @@ function operate(g, p, verb, arg) {
   if (id === 303 && ['listen', 'hear'].includes(verb))
     return { voice: voiceFor(discover(g, p, 'Hall of Voices', voices)) }
   if (id === 306 && verb === 'spin') {
+    const previous = w.wheel || 1
     w.wheel = randomInt(1, 37)
+    moment(g, id, 'roulette', { previous, number: w.wheel })
     g.touch(id)
     return say('The wheel stops on ' + w.wheel + '.')
   }
@@ -807,6 +838,7 @@ export function updateSites(g, now) {
   if (a.osmo) {
     if (now >= a.osmo.end) {
       delete a.osmo
+      moment(g, 299, 'doze')
       everyone(g, [287, 299])
       g.say(299, 'The hemisphere falls asleep.')
     } else if (now >= a.osmo.next) {
@@ -818,6 +850,7 @@ export function updateSites(g, now) {
   const ball = a.ball
   if (ball && now >= ball.next) {
     if (++ball.count > 42) {
+      moment(g, 298, 'clearcourt', { trail: ball.history.slice() })
       delete a.ball
       g.say(298, 'The scoreboard clears.')
     } else {
@@ -843,8 +876,10 @@ export function updateSites(g, now) {
   }
   const s = w.show
   if (s && now >= s.at) {
-    if (s.step >= 4) w.show = null
-    else {
+    if (s.step >= 4) {
+      w.show = null
+      moment(g, [332, 333], 'iris')
+    } else {
       s.step++
       s.at = now + 20000
       const f = film(w)
@@ -865,6 +900,7 @@ export function updateSites(g, now) {
     if (w[timer] && now >= w[timer]) {
       w[timer] = 0
       if (id === 108) moment(g, id, 'flow', { on: false })
+      else moment(g, id, 'latch')
       g.touch(id)
     }
   // Repaint a visible countdown at one-second resolution.

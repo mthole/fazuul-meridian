@@ -46,6 +46,45 @@ function scene(t) {
   return { g, w, add, reset, advance }
 }
 
+test('Static plays once on a new landing, never on resync or reconnect', (t) => {
+  const { g, add } = scene(t)
+  const other = add(1),
+    fresh = add(1)
+  assert.deepEqual(fresh.effects(), [{ t: 'moment', room: 1, cue: 'arrivalStatic', local: true }])
+  assert.equal(other.effects().length, 1)
+  g.receive(fresh, { t: 'resync' })
+  assert.equal(fresh.effects().length, 1)
+  other.clear()
+  const log = []
+  const back = g.join((m) => log.push(m), fresh.key, fresh.id)
+  g.leave(fresh)
+  assert(!other.cue('disconnect'))
+  assert(!log.some((e) => e.cue === 'arrivalStatic'))
+  assert(!log.find((e) => e.t === 'hello').fresh)
+  g.leave(back)
+  assert.deepEqual(other.effects(), [{ t: 'moment', room: 1, cue: 'disconnect', local: true, who: back.id }])
+  assert(
+    other.log.findIndex((e) => e.cue === 'disconnect') <
+      other.log.findIndex((e) => e.t === 'frame' && !e.visitors.some((u) => u.id === back.id)),
+  )
+})
+test('Only locally visible pilots dissolve on disconnect', (t) => {
+  const { g, add, reset } = scene(t)
+  const near = add(12),
+    detector = add(12, [42]),
+    away = add(13, [42]),
+    ghost = add(12, [62])
+  ghost.d.timers[62] = 90000
+  reset()
+  g.leave(ghost)
+  g.leave(ghost)
+  assert.deepEqual(detector.effects(), [
+    { t: 'moment', cue: 'disconnect', local: true, room: 12, who: ghost.id },
+  ])
+  for (const p of [near, away, ghost]) assert.deepEqual(p.effects(), [])
+  assert(!near.log.some((e) => e.text?.includes('fades from view')))
+})
+
 test('A drink opens one shared valve. Repeats and resync do not replay the flow or the private vision', (t) => {
   const { g, w, add, reset, advance } = scene(t)
   const a = add(108),
@@ -530,4 +569,232 @@ test('Hopper, console, coils, failed transfer and release agree across rooms. A 
   assert.equal(far.effects().length, 0)
   assert.equal(far.fx('switch'), undefined)
   assert(!JSON.stringify([far.log, panel.log, scale.log]).includes('92377'))
+})
+
+test('A guess lights only fresh matches. The display never encodes the hidden letters.', (t) => {
+  const { g, w, add, advance, reset } = scene(t)
+  const a = add(291),
+    b = add(291),
+    c = add(290)
+  w.games.word = { answer: 'laxofikazu', open: Array(10).fill(false), end: g.now() + 600000 }
+  reset()
+  a.say('yell fikavebaze')
+  assert.deepEqual(b.cue('letters'), { t: 'moment', cue: 'letters', room: 291, size: 10, fresh: [7, 8] })
+  assert.equal(c.cue('letters'), undefined)
+  assert(!JSON.stringify(b.log).includes('laxofikazu'))
+  a.say('yell fikavebaze')
+  g.receive(b, { t: 'resync' })
+  assert.equal(b.effects('letters').length, 1)
+  advance(810)
+  a.say('yell baxofikaza')
+  b.say('yell lavekafiru')
+  assert.deepEqual(b.cue('letters').fresh, [0, 9])
+  assert.equal(w.games.word.open.every(Boolean), true)
+  assert(!b.cue('wordwin'))
+  a.say('yell laxofikazu')
+  assert.equal(b.cue('wordwin').word, 'laxofikazu')
+  assert.equal(a.d.bag[0], 59)
+})
+test('Every roulette tooth lands on time, including when two identical numbers follow', async (t) => {
+  const { spin } = await import('../public/arcade.js')
+  const { w, add } = scene(t)
+  const a = add(306),
+    b = add(306)
+  a.say('spin')
+  assert.equal(b.cue('roulette').number, w.wheel)
+  assert.equal(b.cue('roulette').previous, 1)
+  for (let from = 1; from <= 36; from++)
+    for (let n = 1; n <= 36; n++) {
+      const { angle, steps, at, end } = spin(from, n)
+      assert.equal(at(steps), end)
+      assert(Math.abs((angle(end) * 18) / Math.PI - n + 1) < 1e-8)
+      for (let i = 0; i <= steps; i++) {
+        const actual = (angle(at(i)) * 18) / Math.PI
+        assert(Math.abs(actual - (n - 1 - steps + i)) < 1e-8)
+        assert(Math.abs(Math.sin(((actual - i - from + 1) * Math.PI) / 36)) < 1e-8)
+      }
+    }
+})
+test('A miss preserves the next bounce. The final hop, latch and sleeping shell each resolve once', (t) => {
+  const { g, w, add, advance, reset } = scene(t)
+  const a = add(298, [0]),
+    b = add(298),
+    d = add(299),
+    c = add(349)
+  a.say('ball')
+  const ball = w.games.ball
+  ball.count = 42
+  const before = structuredClone(ball)
+  a.say('slap ball')
+  assert.deepEqual(ball, before)
+  assert.deepEqual(b.cue('glance').trail, ball.history)
+  c.say('open box')
+  assert.equal(g.description(349).device.cooling, 30000)
+  d.say('osmotic')
+  w.games.osmo.end = g.now() + 4600
+  reset()
+  advance(7100)
+  assert.deepEqual(b.cue('clearcourt').trail, before.history)
+  assert(!w.games.ball)
+  assert.equal(d.effects('doze').length, 1)
+  assert.equal(c.effects('latch').length, 0)
+  advance(23000)
+  assert.equal(g.description(349).device.cooling, undefined)
+  for (const p of [b, c, d]) g.receive(p, { t: 'resync' })
+  advance(1000)
+  assert.equal(c.effects('latch').length, 1)
+  assert.equal(b.effects('clearcourt').length, 1)
+  assert.equal(d.effects('doze').length, 1)
+})
+test('The wrong ticket returns at the booth without restarting a film', (t) => {
+  const { g, w, add, advance } = scene(t)
+  const a = add(333, [1, 18, 31]),
+    b = add(332),
+    c = add(333)
+  a.say('feed #1')
+  assert.deepEqual(a.d.bag, [1, 18, 31])
+  a.say('feed #2')
+  const until = w.show.at
+  a.say('feed #2')
+  assert.equal(w.show.at, until)
+  assert.equal(a.effects('refund').length, 2)
+  assert.deepEqual(a.d.bag, [1, 31])
+  assert(!c.cue('refund'))
+  assert(!b.cue('refund'))
+  for (let i = 0; i < 5; i++) advance(w.show.at - g.now() + 1)
+  assert(!w.show)
+  for (const p of [a, b, c]) {
+    g.receive(p, { t: 'resync' })
+    assert.equal(p.effects('iris').length, 1)
+  }
+})
+test('Converters preserve the intended slot. Responses never expose a veiled item', (t) => {
+  const { g, add, w, reset } = scene(t)
+  const a = add(137),
+    b = add(137)
+  for (const [room, k, out] of [
+    [137, 130, 128],
+    [251, 38, 129],
+    [284, 129, 130],
+    [331, 2, 18],
+    [331, 12, 31],
+    [331, 23, 52],
+    [349, 25, 24],
+    [349, 24, 18],
+    [349, 18, 25],
+  ]) {
+    a.go(room)
+    b.go(room)
+    reset()
+    a.d.bag = [54, k, 0]
+    a.say('feed #2')
+    assert.deepEqual(a.d.bag, [54, out, 0])
+    assert.equal(a.fx('feed').out, out)
+    assert.equal(b.fx('feed').out, undefined)
+    assert.equal(b.fx('feed').veiled, true)
+    assert.deepEqual(
+      b.effects().map((m) => m.cue),
+      [room === 331 ? 'granfalloon' : 'converter'],
+    )
+    a.say('feed #3')
+    assert.equal(a.fx('feed').bad, true)
+    assert.equal(b.effects().length, 1)
+  }
+  a.go(320)
+  b.go(320)
+  a.say('feed #3')
+  assert(a.cue('misfit') && !b.cue('misfit'))
+  assert.equal(w.ring, null)
+  a.go(343)
+  b.go(342)
+  a.d.bag = [1, 10, 16, 40]
+  for (let i = 1; i <= 4; i++) a.say('feed #1')
+  assert.deepEqual(
+    b.effects('winding').map((e) => e.count),
+    [1, 2, 3, 4],
+  )
+  assert.equal(w.coils, false)
+  assert.equal(g.description(342).device.stage, 4)
+})
+test('A failed focus, a successful copy, a warm re-press and the antenna leave different traces', (t) => {
+  const { add, w } = scene(t)
+  const a = add(285),
+    b = add(285)
+  w.floor[285] = []
+  for (const k of [28, 36, 46]) {
+    a.d.bag = [k, 1, 63]
+    a.say('aim #1 at #3')
+    assert.equal(b.fx('aim').response, 'blur')
+    assert(!('out' in b.fx('aim')))
+    a.say('aim #1 at #2')
+    assert.equal(b.fx('aim').out, 1)
+    a.say('aim #1 at #2')
+    assert.equal(b.fx('aim').response, 'warm')
+    assert(a.log.findLast((m) => m.t === 'pack').warm[0] > 0)
+    assert(!('warm' in b.fx('aim')))
+  }
+  assert.deepEqual(w.floor[285], [1, 1, 1])
+  for (const k of [34, 44, 65]) {
+    a.d.bag = [k]
+    a.say('kick #1')
+    assert.equal(b.fx('kick').out, a.d.bag[0])
+  }
+  a.d.bag = [19, 116]
+  a.say('aim #1 at wall')
+  assert.equal(b.fx('aim').response, 'fan')
+  a.say('aim #2 up')
+  assert.equal(b.fx('aim').response, 'antenna')
+  a.d.bag.push(54)
+  a.say('aim #1 at wall')
+  assert(b.fx('aim').veiled && !b.fx('aim').response)
+})
+test('The panel carries the original message only in text. A whisper never trips the receiver', (t) => {
+  const { add, reset } = scene(t)
+  const a = add(318, [35]),
+    b = add(352, [], 'Passenger'),
+    c = add(321),
+    d = add(345),
+    e = add(290)
+  reset()
+  a.say('whisper test to Passenger')
+  assert(!b.cue('radio'))
+  a.say('say testing relay')
+  for (const p of [b, c, d]) {
+    assert.deepEqual(p.cue('radio'), { t: 'moment', room: p.d.room, cue: 'radio' })
+    assert(p.log.some((m) => m.text === 'testing relay'))
+  }
+  b.say('say reply')
+  assert.equal(a.effects('radio').length, 1)
+  assert(!e.cue('radio'))
+})
+
+test('All eighteen records carry one local reading. Only the study gesture reaches a witness', (t) => {
+  const { g, add, reset } = scene(t)
+  const a = add(7),
+    b = add(7)
+  const ids = [
+    7,
+    24,
+    86,
+    152,
+    172,
+    202,
+    262,
+    294,
+    319,
+    ...rooms.filter((r) => r.stone !== undefined).map((r) => r.id),
+  ]
+  assert.equal(ids.length, 18)
+  for (const id of ids) {
+    a.go(id)
+    b.go(id)
+    reset()
+    a.say(rooms[id].site[1])
+    g.receive(a, { t: 'resync' })
+    assert.deepEqual(a.effects('reading'), [{ t: 'moment', cue: 'reading', room: id, local: true }])
+    assert(!b.cue('reading'))
+    assert(b.fx('study').site)
+    assert(a.d.notes.some((n) => n.room === id))
+    assert(!b.d.notes.some((n) => n.room === id))
+  }
 })

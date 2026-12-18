@@ -144,7 +144,10 @@ function useDevice(g, p, verb, i, target, props) {
     note = (t) => g.note(p, label(k), t)
   if (verb === 'use') return tell('Try a physical action. Press, aim, kick, read or think about it.')
   if (!items[k]?.verbs.includes(verb)) return fail('Nothing happens. ' + (items[k]?.look || ''))
-  if (d.timers[k] && k !== 62) return fail('Still warm. Give it ' + d.timers[k] + ' more turns.')
+  if (d.timers[k] && k !== 62) {
+    props.response = 'warm'
+    return fail('Still warm. Give it ' + d.timers[k] + ' more turns.')
+  }
   if (verb === 'read') {
     if (k === 63) {
       privateMoment(p, id >= 277 && id <= 284 ? 'silhouettes' : 'station')
@@ -193,7 +196,10 @@ function useDevice(g, p, verb, i, target, props) {
       const j = g.slot(d.bag, target)
       if (j < 0) return fail('Aim at a second object in your pack.')
       out = d.bag[j]
-      if (out >= duplicators.get(k)) return fail('The focusing lens cannot hold that much detail.')
+      if (out >= duplicators.get(k)) {
+        props.response = 'blur'
+        return fail('The focusing lens cannot hold that much detail.')
+      }
     }
     if (f.length >= 6) return fail('No room for another object on the ground.')
     d.timers[k] = 3
@@ -212,8 +218,10 @@ function useDevice(g, p, verb, i, target, props) {
     return tell('The hinge swings inside out. You now hold ' + label(n) + '.')
   }
   if (k === 19 || k === 20) {
-    if (![299, 304].includes(id) || !['wall', 'east', 'west', 'e', 'w', ''].includes(target))
+    if (![299, 304].includes(id) || !['wall', 'east', 'west', 'e', 'w', ''].includes(target)) {
+      props.response = 'fan'
       return tell('A cool beam skims the surface and scatters.')
+    }
     if (w.wall !== (k === 19)) moment(g, [299, 304], 'seam', { on: k === 19 })
     w.wall = k === 19
     g.touch(299)
@@ -241,7 +249,10 @@ function useDevice(g, p, verb, i, target, props) {
     return tell('Its jaws snap at the sound of a passing motor. Try catching the gwirg when it passes.')
   }
   if (k === 116) {
-    if (id !== 301 || target !== 'up') return tell('The antenna longs for darkness overhead.')
+    if (id !== 301 || target !== 'up') {
+      props.response = 'antenna'
+      return tell('The antenna longs for darkness overhead.')
+    }
     const opened = w.shaft <= g.now()
     w.shaft = g.now() + 90000
     if (opened) moment(g, [301, 316], 'shaft', { on: true })

@@ -131,22 +131,33 @@ export function shimmer(a, time) {
 }
 export function wardrobe(players) {
   const fading = new Map()
-  function depart(id) {
+  function depart(id, disconnected = false) {
     const a = players.get(id)
     if (!a || a.p?.afar) return
     a.vanishing = performance.now() / 1000
+    a.disconnected = disconnected
   }
   function remove(a, key) {
-    if (a.vanishing != null) {
+    if (a.vanishing != null && performance.now() / 1000 - a.vanishing < 0.876) {
+      if (a.disconnected) a.root.name = 'departing-suit'
+      destroyFading(key)
       visibilityChange(a, true, a.vanishing)
       fading.set(key, a)
     } else destroy(a.root)
   }
+  function destroyFading(k) {
+    const old = fading.get(k)
+    if (old) destroy(old.root)
+    fading.delete(k)
+  }
   function draw(t, room) {
     for (const [k, a] of fading) {
-      if (t - a.vanishing > 0.876 || players.has(k) || room !== a.place) {
-        fading.delete(k)
-        destroy(a.root)
+      // A fast reconnect gets a new socket id. Never show that pilot twice.
+      const back =
+        a.disconnected &&
+        [...players.values()].some((v) => !v.p.afar && v.p.name === a.p.name && v.color === a.color)
+      if (t - a.vanishing > 0.876 || players.has(k) || back || room !== a.place) {
+        destroyFading(k)
       } else {
         shimmer(a, t)
         a.root.scale.setScalar(1 - ease(0.56, 0.876, t - a.vanishing))

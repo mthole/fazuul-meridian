@@ -61,6 +61,9 @@ try {
     ]
     const { recital } = await import('/speech.js')
     const extra = {
+      step: { what: 'walk' },
+      padded: { what: 'walk', carpet: true },
+      misted: { what: 'walk' },
       steam: { what: 'loss', cause: 'steam' },
       beam: { what: 'loss', cause: 'beam' },
       wongum: { what: 'loss', cause: 'wongum' },
@@ -74,10 +77,20 @@ try {
       port: { what: 'stand', vision: 'port' },
       dismissed: { what: 'stand', vision: 'port' },
     }
+    for (const k of [2, 8, 11, 12, 13, 15, 18, 19, 21, 23, 32, 35, 38, 49, 52, 58, 60, 61, 63, 64, 68])
+      extra['inspect/' + k] = { what: 'inspect', k }
+    for (const k of [6, 9, 29]) extra['read/' + k] = { what: 'read', k }
+    extra.ratchet = { what: 'kick', k: 44, out: 17 }
+    extra.noTicket = { what: 'feed', room: 351, bad: true, k: 4 }
+    extra.copy = { what: 'aim', k: 28, out: 13 }
     const { lifetime, lineFor } = await import('/orchestra.js')
     // Render all environmental cues, plus the short answers that follow
     // the actor's own timeline (so don't need a room lifetime).
     const responses = [
+      'warm',
+      'blur',
+      'fan',
+      'antenna',
       'snap',
       'dodge',
       'catch',
@@ -90,9 +103,16 @@ try {
       'restore',
     ]
     const variations = {
+      choral2: { cue: 'choral', phrase: 1 },
+      choral3: { cue: 'choral', phrase: 2 },
+      choral4: { cue: 'choral', phrase: 3 },
+      near: { cue: 'rumble', near: true },
       empty: { cue: 'pinpricks', parts: [] },
       return: { cue: 'lid', room: 193 },
       echo: { cue: 'hunger', room: 304 },
+      squeeze: { cue: 'converter', room: 137 },
+      rain: { cue: 'converter', room: 251 },
+      bubble: { cue: 'converter', room: 284 },
       cold: { cue: 'pulse', warm: false },
       fade: { cue: 'chorus', count: 2, rising: false },
       retract: { cue: 'globes', count: 0, previous: 5 },
@@ -102,6 +122,8 @@ try {
       darkness: { cue: 'pulses', count: 0 },
       late: { cue: 'movie', frame: 843, elapsed: 18.1 },
     }
+    for (const room of [7, 24, 86, 152, 172, 202, 262, 294, 295, 296, 314, 315, 317, 319, 329, 337, 338])
+      variations['study' + room] = { cue: 'reading', room }
     for (const frame of [836, 837, 838, 840, 841, 842, 843, 845, 846, 847, 848])
       variations[frame] = { cue: 'movie', frame }
     for (const cue of [
@@ -128,6 +150,8 @@ try {
         on: true,
         rising: true,
         count: cue === 'payout' ? 12 : 3,
+        fresh: [0, 2, 5, 9],
+        number: 27,
         previous: 2,
         trail: [5, 4, 1],
         want: 14,
@@ -169,7 +193,10 @@ try {
       if (kind === 'busy') {
         for (let i = 0; i < 36; i++) mix.play({ id: i + 1, what: 'press' }, { gain: 0.1 })
       } else {
-        const stop = mix.play(cue, kind === 'sweep' ? { pan: -0.85, end: 0.85 } : {})
+        const stop = mix.play(
+          cue,
+          kind === 'sweep' ? { pan: -0.85, end: 0.85 } : kind === 'misted' ? { cutoff: 1200 } : {},
+        )
         if (kind === 'dismissed') stop()
         if (kind === 'mute') mix.clear()
       }
@@ -179,6 +206,7 @@ try {
         r = buf.getChannelData(1)
       let peak = 0,
         total = 0,
+        treble = 0,
         first = Infinity,
         last = 0,
         at = 0,
@@ -196,10 +224,22 @@ try {
           at = i / rate
         }
         total += val * val
+        if (i) treble += (l[i] - l[i - 1]) ** 2 + (r[i] - r[i - 1]) ** 2
         if (i < rate * 0.35) L += l[i] ** 2 - r[i] ** 2
         if (i > rate * 0.95) R += r[i] ** 2 - l[i] ** 2
       }
-      metrics[kind] = { vision, peak, rms: Math.sqrt(total / l.length), at, first, last, L, R, queued }
+      metrics[kind] = {
+        vision,
+        peak,
+        treble,
+        rms: Math.sqrt(total / l.length),
+        at,
+        first,
+        last,
+        L,
+        R,
+        queued,
+      }
     }
     return metrics
   })
@@ -215,6 +255,12 @@ try {
       assert(m.queued === 1, what + ' scheduled ' + m.queued + ' voices')
     }
   }
+  assert(results.padded.rms < results.step.rms * 0.81, 'Carpet failed to muffle footfalls')
+  assert(
+    results.misted.treble < results.step.treble * 0.58,
+    'Mist did not attenuate distant high frequencies',
+  )
+  assert(results['room/canopy'].L > 0, 'Missing call from the first bearing')
   assert(results['room/late'].first > 0.3 && results['room/late'].last < 2, 'Replayed an earlier movie cue')
   assert(results['room/ready'].last > 1.2)
   assert(results['room/pinpricks'].last > results['room/empty'].last)

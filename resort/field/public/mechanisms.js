@@ -1,6 +1,6 @@
 import * as T from './three.js'
 import { ease, envelope } from './acting.js'
-import { group, tau } from './forms.js'
+import { group } from './forms.js'
 
 // Define contact points in the coordinates of the actual model, whether
 // it stands on a hillside, faces a wall, or lives on a different level.
@@ -54,8 +54,6 @@ export function instrument(root, m) {
         part.scale.set(size.x * (1 + go * 0.06), size.y * (1 + go * 0.06), size.z)
       } else if (mode === 'raise' || mode === 'lower') {
         part.position.y += (mode === 'raise' ? -0.598 : 0.598) * (1 - ease(0.31, 0.49, p))
-      } else if (mode === 'wheel') {
-        if (!quiet) part.rotation.z -= tau * 2 * (1 - Math.min(1, Math.max(0, (p - 0.109) / 0.763))) ** 2
       } else if (mode === 'open') {
         if (!quiet) part.rotation.y -= envelope(p, 0.405, 0.731) * (m.bad ? 0.107 : 1.18)
       } else if (mode === 'pulse') {

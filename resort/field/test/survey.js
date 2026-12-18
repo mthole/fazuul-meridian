@@ -60,7 +60,10 @@ try {
   await p.goto(url)
   await p.evaluate(
     async ({ all, areas }) => {
-      for (const el of [...document.body.children]) if (el.id !== 'scene' && el.id !== 'tags') el.remove()
+      // Keep the real game's status nodes connected for the renderer.
+      // Hide the HUD without deleting the targets of incoming events.
+      for (const el of document.body.children)
+        if (el.id !== 'scene' && el.id !== 'tags') el.style.setProperty('display', 'none', 'important')
       const v = await import('/view.js')
       const { cardinal } = await import('/layout.js')
       const catalog = await fetch('/items.json').then((r) => r.json())

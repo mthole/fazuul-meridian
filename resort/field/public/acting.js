@@ -117,6 +117,7 @@ export function revealAt(m) {
   return m.what === 'drink' ? 1.04 : m.what === 'stand' ? 0.52 : 0
 }
 export function duration(what, action) {
+  if (action?.response === 'warm') return 0.81
   if (what === 'drop' && action?.trigger) return 1.83
   if (what === 'recital') return action.vocal.end
   if (what === 'loss') return 2.08
@@ -125,7 +126,8 @@ export function duration(what, action) {
 }
 // Gesture timing is shared with the prop trajectories and the foley score.
 export function animate(r, event, p, quiet = false) {
-  const { what: v, bad } = event
+  const { bad } = event
+  const v = event.response === 'warm' ? 'inspect' : event.what
   const { body, head, legs, knees } = r
   const t = p * tau,
     k = envelope(p) * (quiet ? 0.38 : 1),
@@ -273,7 +275,11 @@ export function animate(r, event, p, quiet = false) {
       break
     case 'read':
     case 'inspect':
-      both(0.255, 0.284, -0.565)
+      both(
+        0.255,
+        0.284 - (v === 'inspect' && [32, 38].includes(event.k) ? 0.22 * ease(0.18, 0.71, p) : 0),
+        -0.565,
+      )
       nod(0.31 + 0.06 * Math.sin(t))
       head.rotation.y += k * Math.sin(t) * 0.25
       break

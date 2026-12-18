@@ -54,7 +54,7 @@ export function landmarks(p, moving, r, rand) {
   if (k < 285) {
     shrine(p, moving, r, rand, live)
     atmosphere(p, moving, r, rand, live)
-    if (r.zone === 'storm' || r.id === 251) rain(moving, rand, live, r.id === 251)
+    if ((r.zone === 'storm' && k !== 137 && k !== 284) || r.id === 251) rain(moving, rand, live, r.id === 251)
   }
   if (k >= 285 && k <= 303) cityScene(p, moving, r, rand, live)
   if (k >= 304 && k <= 312) sparkWing(p, moving, r, rand, live)

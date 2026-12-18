@@ -1,4 +1,4 @@
-import { moment } from './events.js'
+import { moment, privateMoment } from './events.js'
 import { signal } from './signals.js'
 import { cabView, crossSill, leaveLanding, arriveInCar, resumeLift } from './elevator.js'
 import { stationFor } from './public/fixtures.js'
@@ -263,12 +263,17 @@ export class Game {
     if (!d.timers[62]) this.say(d.room, d.name + ' arrives in a shimmer of static.', p)
     this.tell(p, fresh ? 'Transit failed. Outbound flights suspended.' : 'Welcome back, ' + d.name + '.')
     this.flush()
+    if (fresh && d.room === 1) privateMoment(p, 'arrivalStatic')
     this.save()
     return p
   }
   leave(p) {
     if (!this.people.has(p.id)) return
     this.save()
+    // Send the last gesture before the roster removes its model, to the
+    // same witnesses as the departure line. A resumed socket skips leave.
+    for (const u of this.inRoom(p.d.room))
+      if (u !== p && this.visible(u, p)) privateMoment(u, 'disconnect', { who: p.id })
     this.people.delete(p.id)
     this.describeAction(p, 'fades from view.')
     this.touch(p.d.room)
@@ -403,6 +408,7 @@ export class Game {
         ),
       })),
       recipes: a.learned.map((k) => [k, objects[k].components]),
+      warm: a.bag.map((k) => (k === 62 ? 0 : a.timers[k] || 0)),
       invisible: !!a.timers[62],
       humming: !!p.song,
       riding: this.world.lift?.riders.includes(p.key) ?? false,
@@ -799,6 +805,8 @@ export class Game {
       near.add(352)
     }
     if (id === 352) near.add(318)
+    // Only the live receivers hear the carrier. Never put the text in a cue.
+    if (id === 318 || id === 352) moment(this, id === 352 ? 318 : [321, 345, 352], 'radio')
     near.delete(id)
     for (const n of near) this.say(n, text, null, 'distant', from + ' · ' + rooms[id].title)
     if (statues[id] && randomInt(16) === 0) this.answerStone(id)

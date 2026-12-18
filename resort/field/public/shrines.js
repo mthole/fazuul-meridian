@@ -325,6 +325,7 @@ function stalks(g, q, live, rand) {
   // reach the base of the dark globes as they lift and fall.
   for (let j = -1; j <= 1; j++) {
     const base = group(q, j * 0.843, 0.756, 0)
+    base.name = 'stalk' + (j + 1)
     ring(g, brass, j * 0.843, 0.843, 0, 0.189, 0.056, true)
     let tip = base
     const flex = []
@@ -502,6 +503,13 @@ function roots(g, q, r, live, rand) {
       i % 2 ? 0.131 : 0.084,
     )
   }
+  if (gone) {
+    const leaf = group(q, 0.23, 0.337, 0.28)
+    leaf.name = 'fallenLeaf'
+    gem(leaf, 0xacc669, 0, 0.045, 0, 0.229, 0.069, 0.417)
+    rod(leaf, 0xcad693, [0, 0.102, -0.404], [0.033, 0.121, 0.521], 0.019)
+    leaf.rotation.y = 0.71
+  }
   const branch = group(g, -1.21, 0.989, 0.533)
   branch.rotation.z = 0.299
   cyl(branch, 0x724836, 0, -0.246, 0, 0.433, 1.864, 0.359, 8)
@@ -522,10 +530,76 @@ function roots(g, q, r, live, rand) {
 
 // A deep, moving volume seen through a sphere. Its angular currents
 // and speed distinguish the three fields even without colour.
+// All three fields have a gold corona. Give them separate profiles even
+// when the pilot is far enough away to miss the pattern inside the sphere.
+// The ribbons wrap in world space so they pass in front of and behind it.
+function corona(q, type, height, size) {
+  const edges = group(q, 0, height, 0)
+  edges.name = 'corona'
+  const swirl = type === 0,
+    veil = type === 1
+  const shades = [
+    ['#ff9438', '#ffe38b', '#ff7293'],
+    ['#50aaff', '#81fff2', '#ae9aff'],
+    ['#ff7fcd', '#53ffdc', '#ffc95c'],
+  ][type]
+  const meshSize = swirl ? 64 : 44
+  const bands = shades.map((color, i) => {
+    const geo = new T.PlaneGeometry(1, 1, meshSize, 4)
+    // Each vertex also carries an alpha. A bright thread runs along
+    // the hem and both ends taper out before another one sweeps past.
+    const pos = geo.attributes.position
+    const rgba = new T.BufferAttribute(new Float32Array(pos.count * 4), 4)
+    const tint = new T.Color(color)
+    for (let j = 0; j < pos.count; j++) {
+      const u = (j % (meshSize + 1)) / meshSize
+      const row = Math.floor(j / (meshSize + 1))
+      const a = Math.sin(PI * u) ** 0.71 * [0, 0.16, 0.41, 0.93, 0][row]
+      rgba.setXYZW(j, tint.r, tint.g, tint.b, a)
+    }
+    geo.setAttribute('color', rgba)
+    geo.boundingSphere = new T.Sphere(new T.Vector3(), 3)
+    const mat = new T.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+    })
+    mat.forceSinglePass = true
+    const ribbon = mesh(edges, geo, mat, 0, 0, 0)
+    ribbon.userData.solo = true
+    if (swirl) ribbon.rotation.set(0.31 + i * 0.113, 0.46, -0.236 + i * 0.017)
+    return pos
+  })
+  return (t) => {
+    for (const [i, p] of bands.entries()) {
+      for (let j = 0; j <= meshSize; j++) {
+        const u = j / meshSize
+        const theta = (i * tau) / 3 + u * (swirl ? 4.65 : 2.63) + t * (swirl ? 1.66 : veil ? 0.46 : 1.14)
+        const wave = Math.sin(u * 9 + t * 1.12 + i * 3)
+        const swell = Math.sin(PI * u)
+        const r = size + (swirl ? 0.12 + 0.86 * u : veil ? 0.078 + 0.077 * wave : 0.196 + 0.19 * wave)
+        const y = swirl ? 0.109 * wave : veil ? 0.451 * wave + 0.15 : 2.16 * u - 0.93 + 0.231 * wave
+        const x = Math.cos(theta),
+          z = Math.sin(theta)
+        for (let row = 0; row < 5; row++) {
+          const v = (row - 2) * 0.5
+          const d = r + v * (swirl ? 0.116 : 0.115 * wave) * swell
+          const h = y + v * (swirl ? 0.074 : veil ? 0.82 : 0.194) * swell
+          p.setXYZ(row * (meshSize + 1) + j, d * x, h, d * z)
+        }
+      }
+      p.needsUpdate = true
+    }
+  }
+}
+
 function vortex(g, q, id, live) {
   const type = id === 137 ? 0 : id === 251 ? 1 : 2
   const size = type === 0 ? 1.375 : 1.251
   const height = size + (type === 2 ? 0.429 : 0.592)
+  const fold = corona(q, type, height, size)
+  const still = matchMedia('(prefers-reduced-motion:reduce)')
   const shell = new T.ShaderMaterial({
     fog: true,
     uniforms: T.UniformsUtils.merge([T.UniformsLib.fog, { clock: { value: 0 }, kind: { value: type } }]),
@@ -546,10 +620,11 @@ function vortex(g, q, id, live) {
      uniform float clock,kind;
      void main(){
        vec3 dir=normalize(eye),n=normalize(normalW);
-       float z=max(0.,dot(dir,n));
-       vec3 u=normalize(cross(vec3(0.,1.,0.),dir));
+       float z=clamp(dot(dir,n),0.,1.);
+       vec3 up=abs(dir.y)>.995?vec3(1.,0.,0.):vec3(0.,1.,0.);
+       vec3 u=normalize(cross(up,dir));
        vec2 xy=vec2(dot(n,u),dot(n,cross(dir,u)));
-       float r=length(xy),a=atan(xy.y,xy.x);
+       float r=length(xy),a=atan(xy.y,xy.x+.00001);
        float t=clock*(kind<.5?1.7:kind<1.5?.67:1.1);
        float rim=pow(1.-z,.66);
        float depth=log(.033+r);
@@ -564,6 +639,16 @@ function vortex(g, q, id, live) {
          float brightness=.039/(.068+abs(band))*(.51+.49*sin(f*2.+a+k*.3));
          c+=brightness*(.55+.49*cos(vec3(.7,2.8,4.92)+f*1.67+wave*.5+kind*3.18));
        }
+       if(kind<.5){
+         float arms=sin(3.*a+4.6*depth+t*1.44+.29*sin(5.*a+t));
+         c=c*vec3(1.42,.83,.66)+vec3(.86,.21,.052)*pow(arms*.5+.5,6.);
+       }else if(kind<1.5){
+         float rain=sin(xy.x*9.+t*2.+sin(xy.y*4.+t));
+         c=c*vec3(.47,.96,1.48)+vec3(.061,.38,.65)*pow(rain*.5+.5,4.);
+       }else{
+         float curtain=cos(xy.x*10.+1.37*sin(4.*xy.y+t)+3.*depth-1.69*t);
+         c=c*vec3(1.04,.67,1.21)+vec3(.17,.89,.76)*pow(.5+.5*curtain,9.);
+       }
        c*=smoothstep(.018,.44,r);
        c+=vec3(.84,.34,.09)*rim*rim;
        c+=vec3(1.,.81,.34)*smoothstep(.92,1.,r)*.84;
@@ -576,7 +661,7 @@ function vortex(g, q, id, live) {
   const globe = mesh(q, new T.SphereGeometry(size, 48, 28), shell, 0, height, 0)
   globe.userData.solo = true
   port(q, 0, height, 0)
-  const haze = halo(q, 0, height, 0, '#ffd064', 6.4, 6.4, 0.86)
+  const haze = halo(q, 0, height, 0, '#ffd064', 6.4, 6.4, 0.61)
   pool(g, 0, 0.037, 0, '#ffc04b', 5.38, 5.38, 0.83)
   const swarm = group(q, 0, height, 0)
   for (let i = 0; i < (type === 2 ? 88 : 54); i++) {
@@ -587,6 +672,8 @@ function vortex(g, q, id, live) {
   }
   batch(swarm, false)
   live.push((t) => {
+    if (still.matches) t *= 0.153
+    fold(t)
     shell.uniforms.clock.value = t
     swarm.rotation.set(t * 0.42, t * (type === 2 ? 1.87 : 0.53), -0.4 * t)
     haze.scale.setScalar(6.62 + Math.sin(t * 2.341) * 0.422)

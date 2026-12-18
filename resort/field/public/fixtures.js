@@ -96,6 +96,13 @@ export const tables = [
   [-6.03, 4.87],
   [4.95, 5.73],
 ]
+export const exhibits = [295, 296, 314, 315, 317, 329, 337, 338]
+export const starPoints = [
+  [-5.88, 4.11, -10.2],
+  [0.3, 6.52, -10.2],
+  [5.11, 3.49, -10.2],
+]
+export const starColors = ['#ff685b', '#4493ff', '#d1adff']
 export const cases = [
   [4.94, -3.96],
   [-5.14, -5.72],

@@ -257,6 +257,21 @@ function cabinets(p, moving, live) {
       jewel(s, light, 0, 0.69, 0, 0.104, 0.121, 0.104)
     }
     batch(q, false)
+    // A thin reflected crescent moves on the glass with the specimen.
+    const pane = group(moving, x, 1.81, z)
+    const reflection = ring(pane, glass(c, 0.38, true), 0, 0, 1.093, 0.52, 0.023)
+    const edge = halo(pane, 0, 0, 1.12, c, 0.34, 1.26, 0.33)
+    live.push((t, px, pz, local) => {
+      pane.visible = local
+      if (!local) return
+      const bearing = Math.atan2(px - x, pz - z)
+      pane.rotation.y = (Math.round(bearing / (PI / 2)) * PI) / 2
+      const shift = Math.sin(bearing - pane.rotation.y)
+      reflection.position.x = -0.658 * shift
+      reflection.position.y = q.position.y - 1.81
+      reflection.scale.set(0.44 - 0.25 * Math.abs(shift), 0.46 + 0.127 * Math.cos(t + i), 0.51)
+      edge.position.set(0.612 - 0.42 * Math.abs(shift), reflection.position.y, 1.122)
+    })
     halo(g, 0, 1.83, 0, c, 3.43, 3.37, 0.36)
     live.push((t) => {
       q.rotation.y = 0.411 * t + i
@@ -370,10 +385,32 @@ function umflungoo(p, moving, r, live) {
   }
   lettering(g, '1 Mongoo', 0, 2.451, -1.019, 2.27, 4.76)
   lettering(g, 'Yell the word', 0, 1.912, -1.04, 2.24, 6.13, '#961e32', '#fff9e8')
-  if (r.device.stage) {
+  if (r.device.mask) {
     const west = group(p, -6.27, 3.06, 0)
     west.rotation.y = PI / 2
-    lettering(west, r.device.mask || 'Umflungoo', 0, 0, 0, 6.61, 4.15, '#fffcd8', '#583674')
+    const letters = r.device.mask.split(' ')
+    // One texture per board. Keep a fixed cell width so the new-light
+    // sweep stays aligned at every word length, including a lone blank.
+    painting(west, 0, 0, 0, 6.8, 1.64, 1020, 246, (a, w, h) => {
+      a.fillStyle = '#221832'
+      a.fillRect(0, 0, w, h)
+      const d = 960 / letters.length
+      a.textAlign = 'center'
+      a.textBaseline = 'middle'
+      a.font = 'bold ' + Math.min(114, d * 1.16) + 'px monospace'
+      letters.forEach((c, i) => {
+        const x = 30 + i * d,
+          lit = c !== '_'
+        a.fillStyle = lit ? '#f7db9b' : '#473659'
+        a.fillRect(x + 5, 23, d - 10, h - 46)
+        a.fillStyle = lit ? '#392347' : '#aa99bc'
+        a.fillText(c.toUpperCase(), x + d / 2, h / 2, d - 18)
+        if (i % 2 === 1) {
+          a.fillStyle = '#cb9657'
+          a.fillRect(x - d + 10, h - 15, d * 2 - 20, 6)
+        }
+      })
+    })
   }
 }
 function ozone(p, moving, r, live) {

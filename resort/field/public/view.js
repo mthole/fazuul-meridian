@@ -1,4 +1,5 @@
 import { wardrobe, changeSuit, visibilityChange, costume, liftSuit, shimmer } from './suits.js'
+import { study } from './tactile.js'
 import { roomStage } from './moments.js'
 import { passages } from './passage.js'
 import { floors, liftButtons, inside, local, lookIn } from './lift.js'
@@ -683,7 +684,10 @@ export function pick(x, y, room, allowTravel = false) {
 export const lowerDevice = experiences.lowerDevice
 export function flash(m) {
   if (m.t === 'moment') {
-    if (m.cue === 'vanish' && m.room === roomId) return suits.depart(m.who)
+    if (m.cue === 'vanish' || m.cue === 'disconnect') {
+      if (m.room === roomId) suits.depart(m.who, m.cue === 'disconnect')
+      return
+    }
     return experiences.queue(m)
   }
   if (m.voice && roomId === 303) experiences.listen()
@@ -904,7 +908,7 @@ export function draw(t, dt, state) {
     else project(a.el, px, a.root.position.y + 2.622 + theater.lift(a.p.id), pz)
   }
   const reserved = theater.finish(id)
-  const factor = experiences.play(t, roomData, sceneArt, players.get(id), localCatalog, live) ?? 1
+  const factor = experiences.play(t, roomData, sceneArt, players.get(id), localCatalog, live, players) ?? 1
   ambient.intensity *= factor
   sun.intensity *= factor
   if (document.body.classList.contains('vision') !== !!reserved)
@@ -933,14 +937,20 @@ let active,
   angle = 0,
   tilt = 0.074,
   touched = false
-function show(k) {
+function show(k, turntable = false) {
   if (!renderer) {
     renderer = new T.WebGLRenderer({ alpha: true, antialias: true })
     renderer.setClearColor(0x000000, 0)
   }
   if (selected) selected.visible = false
-  if (!models.has(k)) models.set(k, artifact(cabinet, k))
-  selected = models.get(k)
+  // Keep the static thumbnails free from the turntable's transient light and pose.
+  const key = turntable ? 'display' + k : k
+  if (!models.has(key)) {
+    const part = artifact(cabinet, k)
+    if (turntable) part.study = study(part, k)
+    models.set(key, part)
+  }
+  selected = models.get(key)
   selected.visible = true
 }
 export function thumbnail(k) {
@@ -961,8 +971,13 @@ export function inspect(k, el) {
     drag = null
     return
   }
-  show(k)
-  active = { k, el, i: panel?.dataset.page === 'floor' ? Number(panel.dataset.target) : undefined }
+  show(k, true)
+  active = {
+    k,
+    el,
+    elapsed: 0,
+    i: panel?.dataset.page === 'floor' ? Number(panel.dataset.target) : undefined,
+  }
   if (!reduceMotion.matches && panel?.dataset.page !== 'robot') el.classList.add('presenting')
   angle = 0.58
   tilt = 0.041
@@ -991,7 +1006,7 @@ function spinView(dt) {
     active = null
     return
   }
-  show(k)
+  show(k, true)
   const width = el.clientWidth,
     height = el.clientHeight
   if (renderer.domElement.width !== width * 2 || renderer.domElement.height !== height * 2) {
@@ -1001,5 +1016,12 @@ function spinView(dt) {
   }
   if (!touched && !reduceMotion.matches) angle += dt * 0.516
   selected.rotation.set(tilt, angle, -0.139)
+  selected.position.set(0, 0, 0)
+  selected.scale.setScalar(1)
+  if (!el.classList.contains('presenting')) active.elapsed += dt
+  selected.study?.(
+    reduceMotion.matches ? 0.59 : Math.min(1, 0.25 + active.elapsed / 2.21),
+    reduceMotion.matches || touched,
+  )
   renderer.render(cabinet, camera)
 }

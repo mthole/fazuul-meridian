@@ -159,7 +159,18 @@ const ticks = (n = 24) => Array.from({ length: n }, (_, i) => '<i style="--i:' +
 export function instrument(room, pack, { esc, btn, row, commands }) {
   const { id, device: d } = room
   const { stage, actions, lights } = d
-  const display = '<div class="readout" role="status">' + esc(d.detail) + '</div>'
+  const remaining = d.flowing ?? d.cooling
+  const timer = remaining
+    ? '<span id="recharge"> · ' +
+      Math.max(
+        0,
+        Math.ceil(
+          remaining / 1000 - (performance.now() / 1000 - (room.received ?? performance.now() / 1000)),
+        ),
+      ) +
+      's</span>'
+    : ''
+  const display = '<div class="readout" role="status">' + esc(d.detail) + timer + '</div>'
   const board = (content) => '<section class="instrument">' + content + '</section>'
   const panel = (content, bottom = '') => board(content + display + bottom)
   switch (id) {
@@ -229,7 +240,9 @@ export function instrument(room, pack, { esc, btn, row, commands }) {
       return panel(bulbs(3, stage), spectrum('think'))
     case 306:
       return panel(
-        '<button type="button" class="wheel" data-op="repeat" data-arg="spin" aria-label="Spin the wheel"><span></span><b>' +
+        '<button type="button" class="wheel" data-op="repeat" data-arg="spin" aria-label="Spin the wheel"><span style="transform:rotate(' +
+          -10 * ((d.number || 1) - 1) +
+          'deg)"></span><b>' +
           (d.number || 'Spin') +
           '</b></button>',
       )

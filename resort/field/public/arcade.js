@@ -31,3 +31,16 @@ export function score(history) {
   if (traps.some(matches)) return 'trap'
   return 'live'
 }
+
+// A single deceleration curve drives both the pointer and its teeth.
+// Sector one sits at twelve o'clock. Every spin crosses two full turns.
+export function spin(previous, number) {
+  const steps = 72 + ((number - previous + 36) % 36)
+  const start = 0.232,
+    length = 1.625
+  const at = (step) => start + length * (1 - Math.sqrt(1 - step / steps))
+  const angle = (t) =>
+    ((number - 1 - steps * (1 - Math.min(1, Math.max(0, (t - start) / length))) ** 2) * Math.PI) / 18
+  return { steps, at, angle, end: start + length }
+}
+export const letterAt = (i) => 0.117 + i * 0.073

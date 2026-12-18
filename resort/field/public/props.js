@@ -1,3 +1,4 @@
+import { implement, study } from './tactile.js'
 import { impact, chute, robotCatch } from './reactions.js'
 import { reenact } from './echoes.js'
 import * as T from './three.js'
@@ -130,7 +131,14 @@ export function stageProps(root, m, quiet) {
   const primary =
     Number.isInteger(m.k) || m.veiled ? item(root, m.k, m.veiled) : v === 'give' ? cracker(root) : null
   const combined = ['combine', 'split', 'shuffle'].includes(v)
-  const pair = combined || m.pair ? parts.map((k) => item(root, k, m.veiled)) : []
+  const pair = combined
+    ? parts.map((k) => item(root, k, m.veiled))
+    : m.pair
+      ? [null, item(root, parts[1], m.veiled)]
+      : []
+  const tool = implement(root, m, primary, pair[1], quiet)
+  const touch =
+    (v === 'inspect' || v === 'read') && !m.veiled && primary ? study(primary, m.k, v === 'read') : null
   const scatter = m.scatter?.slice(1).map((k) => item(root, k, false)) ?? []
   const hiddenGrab = m.response === 'grab' && m.out == null
   const result =
@@ -203,7 +211,12 @@ export function stageProps(root, m, quiet) {
       path(a, b, y, t, 0.048 * fxSize, 0.27)
       return pos
     }
-    if (v === 'combine' || v === 'split' || v === 'shuffle') {
+    if (m.response === 'warm' && primary) {
+      show(primary, mid, 0.64 * k * s, propSpin, 0.32)
+      mark(primary.cap?.getWorldPosition(vec()) ?? mid, 0.73 * hit)
+      return
+    }
+    if (combined) {
       const make = v === 'combine',
         reverse = v === 'split'
       const phase = reverse ? 1 - p : p
@@ -299,7 +312,10 @@ export function stageProps(root, m, quiet) {
           palms[0](eye, lerp(L, support, k), k > 0.05)
         }
       } else if (v === 'press' && primary?.wire) primary.wire.rotation.y = 0.69 + press * 1.07
-      if (primary) at.copy(primary.position)
+      if (primary) {
+        touch?.(p, quiet)
+        at.copy(primary.position)
+      }
       if (v === 'press' || v === 'crack') {
         mark(fingertip, 1.6 * hit)
         rings(ramp(0.33, 0.99, p), fingertip, eye, 0.84 * fxSize)
@@ -321,7 +337,12 @@ export function stageProps(root, m, quiet) {
         p < 0.43
           ? lerp(R, shoe, ease(0.1, 0.415, p), 0.15 * s)
           : lerp(shoe, chest, ramp(0.43, 0.89, p), 1.03 * s)
-      const change = result || m.consumed ? ease(0.42, 0.5, p) : 0
+      const hinge = primary?.spokes && result
+      if (hinge)
+        primary.spokes.forEach(
+          (o, i) => (o.rotation.x = PI * (quiet ? 0.21 : 1) * ease(0.228 + i * 0.017, 0.534, p)),
+        )
+      const change = hinge ? ease(0.51, 0.591, p) : result || m.consumed ? ease(0.42, 0.5, p) : 0
       show(primary, at, 0.611 * s * k * (1 - change), propSpin + u * spinRate, 0.3, u * spinRate * 2)
       show(result, at, 0.611 * s * k * change, propSpin + u * spinRate, 0.3, u * spinRate * 2)
       dust(shoe, ramp(0.37, 0.8, p), 'sparks', 0.8 * fxSize)
@@ -341,7 +362,8 @@ export function stageProps(root, m, quiet) {
         primary.jaws.forEach((jaw, i) => (jaw.rotation.z = (i ? 1 : -1) * 0.624 * ease(0.276, 0.42, p)))
       }
       const contact = other && intercept ? intercept(p, palm, at) : at
-      if (m.response !== 'grab') streak(line, palm, contact, 0.018 * gain)
+      if (m.response !== 'grab' && m.response !== 'antenna') streak(line, palm, contact, 0.018 * gain)
+      tool?.(p, palm, contact, eye)
       dust(at, ramp(0.27, 0.86, p), 'sparks', 0.76 * fxSize)
       mark(palm, gain * 1.08)
       if (result && m.response === 'grab' && other) {
@@ -386,6 +408,7 @@ export function stageProps(root, m, quiet) {
         )
       }
       if (m.bad) mark(at, 0.79 * k)
+      if (feed) tool?.(p, from, end, eye)
       if (v === 'give' && m.k === undefined) mark(at, 0.58 * k)
       dust(end, ramp(hitAt - 0.11, 1, p), 'sparks', 0.71 * fxSize)
       if (feed && result) {

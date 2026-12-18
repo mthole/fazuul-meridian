@@ -49,7 +49,10 @@ try {
   await p.route('**/main.js', (r) => r.fulfill({ body: '', contentType: 'text/javascript' }))
   await p.goto(url)
   const count = await p.evaluate(async () => {
-    for (const el of [...document.body.children]) if (el.id !== 'scene' && el.id !== 'tags') el.remove()
+    // Keep the real game's status nodes connected for the renderer.
+    // Hide the HUD without deleting the targets of incoming events.
+    for (const el of document.body.children)
+      if (el.id !== 'scene' && el.id !== 'tags') el.style.setProperty('display', 'none', 'important')
     const art = await import('/view.js')
     const catalog = await fetch('/items.json').then((r) => r.json())
     const { cardinal } = await import('/layout.js')

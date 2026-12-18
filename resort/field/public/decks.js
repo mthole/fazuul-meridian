@@ -1,3 +1,5 @@
+import { goldRate, orbitRate, shellRate } from './acoustics.js'
+import { starColors, starPoints } from './fixtures.js'
 import { glyph } from './gates.js'
 import { marker, port } from './mechanisms.js'
 import * as T from './three.js'
@@ -147,12 +149,8 @@ function planetarium(p, moving, r, rand, live) {
     const loop = ring(orrery, light, 2.26, 5.37, -9.96, 2.82, 0.046, true)
     loop.rotation.z = 0.35
   }
-  const colors = ['#ff685b', '#4493ff', '#d1adff']
-  const points = [
-    [-5.88, 4.11, -10.2],
-    [0.3, 6.52, -10.2],
-    [5.11, 3.49, -10.2],
-  ]
+  const colors = starColors,
+    points = starPoints
   for (const [i, [x, y, z]] of points.entries()) {
     beacon(p, colors[i], x, y, z, 2.57)
     const q = group(moving, x, y, z)
@@ -192,7 +190,7 @@ export function tower(p, moving, r, rand, live) {
         box(q, i % 2 ? brass : light, 0, 0.07, 5, 0.08, 0.026, i % 4 ? 0.33 : 1.28)
       })
       const lightPool = pool(moving, 0, 0.097, 0, '#ffba37', 20, 20, 0.85)
-      live.push((t) => lightPool.scale.setScalar(17 + 3.5 * Math.cos(t * 1.6)))
+      live.push((t) => lightPool.scale.setScalar(17 + 3.5 * Math.cos(t * goldRate)))
       break
     }
     case 314: {
@@ -477,7 +475,7 @@ function sculpture(p, moving, live, y, flat) {
       const accent = ring(reflection, glass(c, 0.279, true), 0, 0, 0, 3.66, 0.051)
       accent.rotation.x = PI / 2
       accent.scale.y *= 0.42
-      live.push((t) => (reflection.rotation.y = 0.54 * t + (i * tau) / 5))
+      live.push((t) => (reflection.rotation.y = orbitRate * t + (i * tau) / 5))
     }
     batch(wave, false)
     live.push((t) => {
@@ -488,7 +486,7 @@ function sculpture(p, moving, live, y, flat) {
   halo(base, 0, 0, 0, pink, 7.4, 4.84, 0.33)
   pool(p, 0, 0.025, 0, '#e795ff', 10, 10, 0.36)
   live.push((t) => {
-    base.rotation.y = 0.54 * t
+    base.rotation.y = orbitRate * t
     if (!flat) base.position.y = y + 0.48 * Math.sin(t * 0.746)
   })
 }
@@ -605,6 +603,12 @@ function projection(p, moving, r, rand, live) {
       cyl(p, brass, side * (7.53 + j * 0.68), height - 0.081, -10.33 + j * 0.28, 0.47, 0.311)
       orb(p, amber, side * (7.53 + j * 0.68), height + 0.33, -10.33 + j * 0.28, 0.295)
     }
+    const censer = group(p, side * 7.63, 0, -8.44)
+    cyl(censer, brass, 0, 0.22, 0, 0.53, 0.398, 0.24, 8)
+    cyl(censer, ink, 0, 0.627, 0, 0.185, 0.689, 0.193)
+    cyl(censer, brass, 0, 1.048, 0, 0.253, 0.39, 0.532, 12)
+    cyl(censer, amber, 0, 1.25, 0, 0.442, 0.065, 0.41, 12)
+    halo(censer, 0, 1.37, 0, amber, 1.23, 1.28, 0.47)
     rod(p, light, [7.09 * side, 1.56, -10.51], [7.09 * side, 9.56, -10.51], 0.067)
     halo(p, side * 8, 3, -8.66, pink, 6, 5)
   }
@@ -760,6 +764,7 @@ function bubbleRoom(p, moving, r, rand, live) {
   // Keep their individual phase offsets while the whole school drifts toward
   // the nearest visitor. All the soft bodies share the translucent material.
   const swarm = group(moving)
+  swarm.name = 'school'
   swarm.userData.passThrough = true
   for (let i = 0; i < 17; i++) {
     const s = 0.18 + rand() * 0.481,
@@ -774,12 +779,24 @@ function bubbleRoom(p, moving, r, rand, live) {
     live.push((t, x, z, local) => {
       const dx = local ? x * 0.61 : 0,
         dz = local ? z * 0.61 : 0
-      const n = local ? 2.73 : 4.42
+      const n = local ? 2.73 - 0.47 * (swarm.userData.gather || 0) : 4.42
       q.position.set(
         dx + Math.sin(a + t * 0.139) * (n + Math.sin(t * 0.44 + a)),
         h + 0.4 * Math.cos(t * 0.79 + i),
         dz + Math.cos(a + t * 0.139) * (n + 0.54 * Math.sin(t * 0.72 + i)),
       )
+      if (local) {
+        const ox = q.position.x - x,
+          oz = q.position.z - z
+        const d = Math.hypot(ox, oz)
+        // No false contact at the edge of the school. Only a confirmed
+        // loss can send one of these bodies all the way to a pilot.
+        const limit = 1.01 + s
+        if (d < limit) {
+          q.position.x = x + (d > 0.001 ? ox / d : 1) * limit
+          q.position.z = z + (d > 0.001 ? oz / d : 0) * limit
+        }
+      }
     })
   }
 }
@@ -818,7 +835,7 @@ function pod(p, moving, r, live) {
   }
   ring(curtain, pink, 0, 6.42, 0, 7.31, 0.029, true)
   batch(curtain, false)
-  live.push((t) => curtain.scale.setScalar(0.987 + Math.sin(t * 1.41) * 0.022))
+  live.push((t) => curtain.scale.setScalar(0.987 + Math.sin(t * shellRate) * 0.022))
   for (let j = 0; j < 6; j++) {
     const a = (j * tau) / 6
     // Keep the glow on the shell. A billboard at the camera's shoulder
@@ -1006,6 +1023,17 @@ export function works(p, moving, r, rand, live) {
       box(g, chrome, 0, 1.861, 0.085, 2.46, 2.324, 0.688)
       box(g, ink, 0, 1.86, 0.441, 2.32, 2.197, 0.073)
       for (let i = -2; i <= 2; i++) box(g, i === 0 ? sky : steel, 0.318 * i, 1.92, 0.481, 0.081, 1.41, 0.064)
+      if (r.device.stage) {
+        const fins = frame(moving, r)
+        fins.name = 'coolingFins'
+        for (const s of [-1, 1])
+          for (let j = 0; j < 6; j++) {
+            const blade = group(fins, s * 1.52, 1.06 + 0.31 * j, 0.24)
+            box(blade, brass, 0, 0, 0.13, 0.443, 0.081, 0.36)
+            box(blade, amber, 0, 0, 0.32, 0.447, 0.061, 0.043)
+            blade.rotation.x = 1
+          }
+      }
       const door = group(g, -1.087, 1.86, 0.543)
       door.name = 'boxlid'
       box(door, steel, 1.087, 0, 0, 2.33, 2.207, 0.147)

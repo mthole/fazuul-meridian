@@ -277,6 +277,11 @@ function arch(p) {
     top = y + radius + 0.145
   box(a, ink, 0, top, 0.727, width + 0.22, 0.174 + width / 6.8, 0.25)
   textPlate(a, 'WEST  /  CITY', 0, top, 0.862, width, 6.8)
+  const board = group(a, radius + 0.98, 2.49, 1.758)
+  box(board, brass, 0, 0, 0, 2.51, 1.29, 0.23)
+  box(board, ink, 0, 0, 0.102, 2.39, 1.19, 0.16)
+  textPlate(board, 'Outbound', 0, 0.268, 0.193, 2.21, 5.3, '#162b31', '#b3f4dc')
+  textPlate(board, 'Suspended', 0, -0.228, 0.193, 2.21, 4.88, '#452a23', '#ffcb76')
   for (const s of [-1, 1]) beacon(a, s * 3.47, 1.8, 0.57)
 }
 function wall(p, door, field) {

@@ -217,7 +217,12 @@ const ui = menus({
     S.thought = { room: S.room.id, id: S.id, what: 'recall', vision }
     flash(S.thought)
   },
-  preview: (what, props) => flash({ room: S.room.id, id: S.id, what, ...props }),
+  preview: (what, props) =>
+    flash(
+      what === 'observe'
+        ? { t: 'moment', cue: 'reading', room: S.room.id, local: true }
+        : { room: S.room.id, id: S.id, what, ...props },
+    ),
   navigate: (target, start) => {
     walking = null
     S.target = target
@@ -240,7 +245,7 @@ function readVision(line) {
 }
 function inventory() {
   const bag = S.pack.bag,
-    key = bag.join()
+    key = bag.join() + '|' + (S.pack.warm?.join() || '')
   if (previousSlots === key) return
   previousSlots = key
   $('#pack').hidden = !bag.length
@@ -266,6 +271,8 @@ function inventory() {
     }
     el.title = el.ariaLabel =
       i + 1 + ' · ' + (item ? item.name + ' · ' + (item.tier ? 'Tier ' + item.tier : 'Special') : 'Empty')
+    const warm = S.pack.warm?.[i]
+    if (warm) el.title = el.ariaLabel = el.title + ' · Ready in ' + warm + (warm === 1 ? ' turn' : ' turns')
     el.insertAdjacentHTML('beforeend', '<em>' + (i + 1) + '</em>')
     if (item) el.onclick = () => ui.open('item', i)
     else el.disabled = true
@@ -643,7 +650,7 @@ function deliver(m) {
       break
     }
     case 'moment':
-      ui.outcome(m.cue)
+      ui.outcome(m.cue, m)
       flash(m)
       break
     case 'fx':
@@ -937,6 +944,11 @@ function interact() {
   if (a.type === 'take') cmd('take #' + (a.i + 1))
   if (a.type === 'go') travel(a.d)
   if (a.type === 'site') sceneClick({ kind: 'site' })
+  if (a.type === 'guess' && S.room.device.mask) ui.open('input', 'guess')
+  if (a.type === 'prize') {
+    const slot = S.pack.bag.indexOf(59)
+    if (slot >= 0) ui.open('item', slot)
+  }
 }
 $('#interact').onclick = interact
 $('#interact').setAttribute('aria-keyshortcuts', interactKey.toUpperCase() + ' Space')
@@ -985,7 +997,7 @@ function hint() {
             : 'Walking ' + cardinal[walking.d].label.toLowerCase()
           : cardinal[walking.d].label + ' · ' + destination
     }
-  } else if (n && n.r < 2.96) {
+  } else if (n && n.r < 2.96 && !(r.id === 291 && n.type === 'site')) {
     if (n.type === 'take') desc = 'Take ' + catalog[n.k].name
     if (n.type === 'go') {
       const dir = cardinal[n.d]
@@ -1005,7 +1017,21 @@ function hint() {
   } else if (r.id === 352) {
     a = { type: 'site' }
     desc = 'Set coordinates'
-  } else if (r.device.detail && !signal && [291, 298, 302, 310, 311, 312, 318, 332].includes(r.id))
+  } else if (r.id === 291) {
+    // Follow the shared board, then the winner's own pack. Inspecting
+    // the prize never spends it. Nearby objects and exits still win.
+    if (r.device.mask) {
+      signal ||= r.device.detail
+      desc = r.device.mask.includes('_') ? 'Yell a guess' : 'Yell the word'
+      a = { type: 'guess' }
+    } else if (S.pack.bag.includes(59)) {
+      desc = 'Inspect flungoon'
+      a = { type: 'prize' }
+    } else {
+      desc = S.pack.bag.includes(2) ? 'Play Umflungoo' : 'About Umflungoo'
+      a = { type: 'site' }
+    }
+  } else if (r.device.detail && !signal && [298, 302, 310, 311, 312, 318, 332].includes(r.id))
     signal = r.device.detail
   if ($('#intro').textContent !== signal) $('#intro').textContent = signal
   currentAction = desc ? { ...a, room: r.id } : null

@@ -179,7 +179,7 @@ function collapse({ root, spot, m, quiet }) {
   const parts = m.parts.map(({ k, index }) => {
     const at = spot(index).sub(root.position)
     const q = artifact(root, k)
-    const spark = halo(root, pearl, at.x, at.y, at.z, 1.77)
+    const spark = halo(root, at.x, at.y, at.z, pearl, 1.77)
     const stars = many(5, (i) => jewel(root, i % 2 ? mint : pearl, 0, 0, 0, 0.05, 0.147, 0.05))
     return { at, q, spark, stars }
   })
@@ -215,7 +215,7 @@ function collapse({ root, spot, m, quiet }) {
 function undergrowth({ root, m, site, room, spot, quiet }) {
   if (m.cue === 'breath') {
     const leaf = gem(site, '#c6f98d', 0, 0, 0, 0.102, 0.044, 0.198)
-    const mist = many(4, (i) => halo(site, '#a0e6d3', 0, 0, 0, 0.6, 0.61, 0.24))
+    const mist = many(4, (i) => halo(site, 0, 0, 0, '#a0e6d3', 0.6, 0.61, 0.24))
     return {
       draw(t) {
         const k = ease(1.35, 3.7, t)
@@ -230,8 +230,12 @@ function undergrowth({ root, m, site, room, spot, quiet }) {
       },
     }
   }
-  let carried
+  let carried, fallen
   const restore = () => {
+    if (fallen) {
+      fallen.position.set(0.23, 0.337, 0.28)
+      fallen.rotation.z = 0
+    }
     if (carried) {
       carried.q.scale.setScalar(1.2)
       carried.q.position.set(carried.x, carried.y, carried.z)
@@ -246,9 +250,14 @@ function undergrowth({ root, m, site, room, spot, quiet }) {
         const strand = art.stone.root.getObjectByName('root-' + i)
         if (strand) strand.scale.y = 1 - 0.85 * ease(0.183 + i * 0.11, 0.69 + i * 0.11, t)
       }
+      const leaf = (fallen = art.stone.root.getObjectByName('fallenLeaf'))
+      if (leaf) {
+        const u = ease(0.44, 2.24, t)
+        leaf.position.set(0.23 + (quiet ? 0 : 0.39 * Math.sin(PI * u)), 0.337 + 1.44 * (1 - u), 0.28)
+        leaf.rotation.z = (quiet ? 0.09 : 0.53) * Math.sin(u * 3 * PI)
+      }
       const o = art.parts.floats.find((o) => o.k === 117 && o.i === m.index)
-      if (!o) return
-      if (carried && o !== carried) return
+      if (!o || (carried && o !== carried)) return
       carried = o
       const along = ease(0.98, 2.23, t)
       const q = o.q
@@ -268,22 +277,29 @@ function gulp({ site, m, at, catalog, quiet }) {
   if (m.room !== 299) return {}
   const call = m.cue === 'hunger',
     reject = m.cue === 'groan'
-  const puffs = many(6, (i) => halo(site, reject ? red : mint, 0, 0, 0, 1.1))
+  const asleep = m.cue === 'doze'
+  const puffs = many(6, (i) => halo(site, 0, 0, 0, reject ? red : mint, 1.1))
   const lip = ring(site, reject ? red : pearl, 0, 0.235, 0, 1.913, 0.034, true)
   return {
     draw(t, beat, art) {
       const cap = art.stone.root.getObjectByName('osmotic')
       const strength = call
         ? swell(0.03, 2.76, t) * 0.184 + beat * 0.166
-        : reject
-          ? swell(0.64, 1.92, t) * (-0.24 + Math.cos(t * 21) * 0.109)
-          : -swell(0.31, 1.51, t) * 0.421
+        : asleep
+          ? -0.36 * swell(0, 1.94, t)
+          : reject
+            ? swell(0.64, 1.92, t) * (-0.24 + Math.cos(t * 21) * 0.109)
+            : -swell(0.31, 1.51, t) * 0.421
       if (cap) cap.scale.y = 1 + strength * (quiet ? 0.29 : 1)
       lip.scale.setScalar(1.913 * (1 + strength * 0.22))
       for (const [i, o] of puffs.entries()) {
         const k = swell(0.38 + i * 0.082, 1.98 + i * 0.089, t)
         const a = (i * tau) / 6 + t * 0.44
-        o.position.set(Math.cos(a) * 1.78, 0.19 + k * (reject ? 0.37 : 0.79), Math.sin(a) * 1.78)
+        o.position.set(
+          Math.cos(a) * 1.78,
+          asleep ? 0.24 + 0.83 * (1 - k) : 0.19 + k * (reject ? 0.37 : 0.79),
+          Math.sin(a) * 1.78,
+        )
         o.scale.set(1.14 * k, 1.51 * k, 1)
       }
       if (call && t > 0.22 && t < 3.42)
@@ -318,7 +334,7 @@ function word({ m, root, site, eye, quiet, local }) {
   const letters = [...m.word].map((c, i) =>
     lettering(q, c, (i - (m.word.length - 1) / 2) * 0.624, 0, 0, 0.582, 0.737, '#332445', win ? pearl : sky),
   )
-  const haze = halo(q, win ? amber : sky, 0, 0, 0.04, 6, 2, 0.36)
+  const haze = halo(q, 0, 0, 0.04, win ? amber : sky, 6, 2, 0.36)
   return {
     draw(t) {
       if (win) {
@@ -361,10 +377,10 @@ function court({ root, m, courtPoint, quiet }) {
       cyl(lamp, '#eb423c', 0, 0, 0, 0.612, 0.841, 0.281)
       ring(lamp, light, 0, -0.42, 0, 0.606, 0.063, true)
       orb(lamp, amber, 0, -0.527, 0, 0.126)
-      halo(lamp, red, 0, 0, 0, 3.4)
+      halo(lamp, 0, 0, 0, red, 3.4)
     } else {
       ring(lamp, pearl, 0, 0, 0, 0.837, 0.073)
-      halo(lamp, amber, 0, 0, 0, 3.21)
+      halo(lamp, 0, 0, 0, amber, 3.21)
     }
     const line = i > 0 && !bells ? cyl(root, pearl, 0, 0, 0, 1, 1) : null
     return { lamp, line }
@@ -484,6 +500,7 @@ export function sceneEffect(ctx) {
       return vacuum(ctx)
     case 'hunger':
     case 'groan':
+    case 'doze':
     case 'hatch':
       return gulp(ctx)
     case 'wordwin':

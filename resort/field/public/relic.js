@@ -124,7 +124,16 @@ export function artifact(p, id) {
     case 6:
     case 9:
     case 29:
-      orb(q, k === 6 ? bone : k === 9 ? blue : silver, 0, 0, 0, 0.45, 0.316, 0.27)
+      orb(
+        q,
+        k === 6 ? bone : k === 9 ? blue : silver,
+        0,
+        0,
+        0,
+        k === 6 ? 0.39 : k === 9 ? 0.46 : 0.551,
+        k === 6 ? 0.363 : k === 9 ? 0.298 : 0.211,
+        0.27,
+      )
       ring(q, light, 0, 0, 0.243, 0.14, 0.019).scale.y *= 1.24
       break
     case 7:
@@ -216,7 +225,17 @@ export function artifact(p, id) {
       if (k === 17) {
         cyl(q, brass, 0, 0.43, 0, 0.144, 0.346, 0.32)
         button(0, -0.643, 0, red, 0.084, PI)
-      } else box(q, k === 68 ? 0x9ce570 : red, 0, 0.237, 0, 0.46, 0.37, 0.37)
+      } else if (k === 60) {
+        // A short black tube, with the return side of the indicator rail
+        // left dark. The antenna and the grip distinguish the two ends.
+        box(q, steel, 0, 0, 0.118, 0.118, 0.916, 0.047)
+        box(q, ink, 0, 0, 0.152, 0.084, 0.894, 0.042)
+        rod(q, steel, [0, -0.378, 0.041], [0, -0.538, -0.399], 0.084, 0.11)
+        ring(q, brass, 0, -0.318, -0.158, 0.079, 0.023).rotation.y = PI / 2
+        rod(q, brass, [0, 0.58, 0], [0, 0.798, 0], 0.021, 0.016)
+        orb(q, red, 0, 0.797, 0, 0.038)
+        for (let j = -3; j <= 3; j++) orb(q, 0x9a2d2c, 0, j * 0.125, 0.175, 0.035, 0.027, 0.022)
+      } else box(q, 0x9ce570, 0, 0.237, 0, 0.46, 0.37, 0.37)
       if (k === 68) {
         q.jaws = [-1, 1].map((s) => {
           const jaw = group(q, s * 0.14, 0.39, 0)
@@ -239,8 +258,9 @@ export function artifact(p, id) {
       cyl(q, k === 19 ? steel : glass, 0, 0, 0, 0.3, 0.9, k === 19 ? 0.03 : 0.248)
       for (const x of [-0.324, 0.324]) ring(q, brass, x, -0.15, 0, 0.169, 0.039)
       if (k === 28) {
-        orb(q, ion, 0, 0.413, 0, 0.218)
-        ring(q, ink, 0, 0.413, 0, 0.254, 0.053, true)
+        q.focus = group(q, 0, 0.413, 0)
+        orb(q.focus, ion, 0, 0, 0, 0.218)
+        ring(q.focus, ink, 0, 0, 0, 0.254, 0.053, true)
       }
       break
     case 20:
@@ -251,9 +271,13 @@ export function artifact(p, id) {
       break
     case 21:
     case 34:
+      q.spokes = []
       polar(q, 5, (s) => {
-        cyl(s, k === 21 ? 0xafdfae : steel, 0, 0, 0.327, 0.1, 0.67)
-        orb(s, ion, 0, 0.32, 0.327, 0.097)
+        const pivot = group(s, 0, 0, 0.113)
+        q.spokes.push(pivot)
+        const leg = group(pivot, 0, 0, -0.113)
+        cyl(leg, k === 21 ? 0xafdfae : steel, 0, 0, 0.327, 0.1, 0.67)
+        orb(leg, ion, 0, 0.32, 0.327, 0.097)
       })
       orb(q, glass, 0, 0, 0, 0.268)
       break
@@ -355,7 +379,7 @@ export function artifact(p, id) {
       for (const s of [-1, 1]) orb(q, flame, 0.451 * s, 0, 0, 0.09, 0.178, 0.158)
       q.antenna = group(q, 0, 0.34, 0)
       rod(q.antenna, ink, [0, 0, 0], [0.167, 0.386, 0], 0.024)
-      orb(q.antenna, light, 0.167, 0.386, 0, 0.062)
+      q.lamp = orb(q.antenna, light, 0.167, 0.386, 0, 0.062)
       q.jaws = [-1, 1].map((s) => {
         const jaw = group(q, 0, -0.22, 0.305)
         box(jaw, brass, s * 0.082, 0, 0, 0.154, 0.069, 0.072)
