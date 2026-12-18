@@ -331,10 +331,10 @@ try {
           throw Error('Silent or missing ' + clip)
         lengths[clip] = take.buf.duration
       }
-      const aside = voices.play({ clip: 'pilot0think', delay: 0.25 }, 0, 0.55)
-      if (!aside) throw Error('Missing pilot voice')
+      const aside = voices.play({ clip: 'guest0think', delay: 0.25 }, 0, 0.55)
+      if (!aside) throw Error('Missing guest voice')
       voices.play({ clip: 'ruckus', delay: 1.37 }, 0.64, 0.47)
-      if (voices.play({ clip: 'pilot1think' }, 0, 0.55)) throw Error('Pilot interrupted another speaker')
+      if (voices.play({ clip: 'guest1think' }, 0, 0.55)) throw Error('Guest interrupted another speaker')
       await Promise.resolve()
       const output = await ctx.startRendering()
       const energy = (i, a, b) =>
@@ -355,17 +355,17 @@ try {
       ...Object.keys(roomTakes),
     ],
   )
-  assert.equal(Object.keys(takes).length, 78)
+  assert.equal(Object.keys(takes).length, 79)
   for (const [clip, seconds] of Object.entries({ ...recitals, ...roomTakes }))
     assert(Math.abs(takes[clip] - seconds) < 0.09, 'Check the duration of ' + clip)
-  console.log('Decoded all 78 local voice clips. Ruckus delay, setup, punchline and panning passed.')
+  console.log('Decoded all 79 local voice clips. Ruckus delay, setup, punchline and panning passed.')
   const space = await p.evaluate(async () => {
     const { soundstage } = await import('/soundstage.js')
     const result = {}
     // Send an impulse down each real voice path and a steady control
     // signal through the music fader on its own channel.
     for (const [name, clip, kind, zone] of [
-      ['visor', 'pilot0fit', 'pilot', 'city'],
+      ['visor', 'guest0fit', 'guest', 'city'],
       ['lift', 'closing', 'lift', 'lab'],
       ['hall', 'echo4', 'clue', 'city'],
       ['square', 'snuge', 'device', 'city'],
@@ -451,10 +451,10 @@ try {
     if (events.length !== ctx) throw Error('Playing while muted')
     await a.switchSound()
     a.tune(0, 'voices')
-    if (a.innerVoice('pilot1here')) throw Error('Voices mute leaked a thought')
+    if (a.innerVoice('guest1here')) throw Error('Voices mute leaked a thought')
     a.tune(0.41, 'voices')
     a.tune(0, 'effects')
-    if (!a.innerVoice('pilot1here')) throw Error('Effects mute hid the voice')
+    if (!a.innerVoice('guest1here')) throw Error('Effects mute hid the voice')
     const count = events.length
     a.playCue('win')
     if (events.length !== count) throw Error('Effects disabled')

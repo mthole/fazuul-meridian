@@ -171,7 +171,7 @@ function useDevice(g, p, verb, i, target, props) {
         n +
         ' crackers. You have ' +
         d.crackers +
-        '. Trade with nearby pilots for parts, clues or help. Keep one cracker.',
+        '. Trade with nearby guests for parts, clues or help. Keep one cracker.',
     )
   }
   if (k === 61) {

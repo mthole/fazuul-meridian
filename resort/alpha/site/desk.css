@@ -61,7 +61,7 @@
 }
 .actions,
 .heading,
-.pilot,
+.guest,
 .pass,
 .stats,
 .entry {
@@ -156,11 +156,11 @@
   cursor: pointer;
 }
 .heading,
-.pilot,
+.guest,
 .pass {
   justify-content: space-between;
 }
-.pilot,
+.guest,
 .pass {
   padding-top: 15px;
   margin-top: 15px;
@@ -176,12 +176,12 @@
 .desk small {
   word-break: break-word;
 }
-.desk .pilot button,
+.desk .guest button,
 .desk .pass button {
   font-size: 13px;
   padding: 8px 11px;
 }
-.desk .pilot .actions {
+.desk .guest .actions {
   margin: 0;
   gap: 6px;
 }

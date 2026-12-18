@@ -5,7 +5,7 @@ import { halo, cloud, tracer, streak } from './light.js'
 import { artifact } from './relic.js'
 
 // Recitals are separate from hand gestures. The loudness contour comes
-// from the decoded recording. Muted pilots get a softer, silent rhythm.
+// from the decoded recording. Muted guests get a softer, silent rhythm.
 const V = (x, y, z) => new T.Vector3(x, y, z)
 const ice = '#a1fbff',
   ivory = '#fff1ca'

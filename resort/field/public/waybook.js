@@ -1,3 +1,9 @@
+// Scripted writing on the flyleaf, never a guest post or a public event.
+export const flyleaf = [
+  ['Day 23 of a', 'seven-day holiday.', '', 'No sign of the staff.', 'Lovely sunsets.'],
+  ['The alien machines', 'still work.', '', 'Maybe together we', 'can build a way home.'],
+]
+
 // Never put a survey number or location in the player's call for company.
 export const plans = { explore: 'Go exploring', solve: 'Work on a puzzle', fly: 'Attempt a flight' }
 

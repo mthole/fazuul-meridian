@@ -1,5 +1,5 @@
 // Living island preview for the deterministic recording harness.
-// Test pilots, positions, completed flights and the pace of the rain front
+// Test guests, positions, completed flights and the pace of the rain front
 // are specific to this disposable save. Each action goes through the game.
 import { combinations } from '../catalog.js'
 

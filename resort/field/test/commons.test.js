@@ -187,7 +187,7 @@ test('a real use leaves a fading, anonymous trace, an inspection or a rejected p
   assert.deepEqual(returning.d.bag, [128])
   assert(!returning.room().trace)
 })
-test('crew radio is opt in, expires and contains no pilot location or save key', (t) => {
+test('crew radio is opt in, expires and contains no guest location or save key', (t) => {
   const { game, join, later } = scene(t)
   const host = join('Cass'),
     b = join('Alva'),

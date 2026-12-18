@@ -118,7 +118,7 @@ export function roomStage(world, renderer, eye, motion) {
     }
     countdown = releaseIn > 0 ? at + releaseIn / 1000 : null
     if (!countdown) timer.hidden = true
-    // The spout's progress is independent of the last pilot who drank.
+    // The spout's progress is independent of the last guest who drank.
     if (id === 108) session = flowing ? at + flowing / 1000 : 0
     recharge = flowing || room.device.cooling ? at + (flowing || room.device.cooling) / 1000 : 0
   }
@@ -221,7 +221,7 @@ export function roomStage(world, renderer, eye, motion) {
       active.set(key, job)
     }
     // The destination is installed while the crossing is still on screen.
-    // Let the arriving pilot hear the full prompt after the ride or Skip.
+    // Let the arriving guest hear the full prompt after the ride or Skip.
     if (arrival && live) {
       start(arrival)
       arrival = null

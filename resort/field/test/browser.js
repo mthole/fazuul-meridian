@@ -77,14 +77,17 @@ try {
       })
     await p.goto(url)
     await p.waitForSelector('#cover', { state: 'hidden' })
+    await p.waitForSelector('#beam')
+    assert.equal(await p.evaluate(() => window.loops.length), 0)
+    await act('#skipWelcome')
+    await p.waitForSelector('#pass')
     return { p, act, send, state, at }
   }
   const a = await guest()
   await a.at(1)
   await shot(a.p, 'Plaza')
   assert.equal(await a.p.getAttribute('#audio', 'aria-pressed'), 'true')
-  assert.equal(await a.p.evaluate(() => window.loops.length), 0)
-  await a.p.keyboard.press('Shift')
+  // Skip was the first gesture and must have unlocked music once.
   await a.p.waitForFunction(() => window.loops.length > 0)
   assert.ok((await a.p.evaluate(() => window.loops[0])) > 30)
   await a.p.keyboard.press('v')

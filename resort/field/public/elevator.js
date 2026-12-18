@@ -1,4 +1,4 @@
-import { group, box, cyl, ring, brass, ink, steel, batch, PI, pilot, pose, destroy } from './forms.js'
+import { group, box, cyl, ring, brass, ink, steel, batch, PI, makeGuest, pose, destroy } from './forms.js'
 import { glass, pool, halo, frame, painting } from './atelier.js'
 import { ease } from './acting.js'
 import {
@@ -236,7 +236,7 @@ export function landingArt(parent, room, reduced) {
   // cage for its last visible meters after the network room has changed.
   update.depart = (a) => {
     if (!a || a.p.afar) return
-    const guest = pilot(cage, a.color, a.zleen)
+    const guest = makeGuest(cage, a.color, a.zleen)
     const q = local(id, { x: a.p.x - room.center.x, z: a.p.z - room.center.z })
     guest.root.position.set(q.x, 0.11, q.z)
     guest.root.rotation.y = a.root.rotation.y + lookIn(id)

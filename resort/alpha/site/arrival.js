@@ -5,7 +5,7 @@ const notice = new URLSearchParams(location.search).get('notice')
 const messages = {
   4003: 'Sign in to continue your journey.',
   4004: 'Your host has paused the island.',
-  4005: 'The island has been reset. Start a new journey with your pilot ID.',
+  4005: 'The island has been reset. Start a new journey with your guest ID.',
   4006: 'Your host ended this session. Contact them for help.',
 }
 $('notice').textContent = messages[notice] || ''
@@ -63,7 +63,7 @@ async function refresh() {
     $('condition').textContent = s.paused
       ? 'Island paused'
       : s.account
-        ? 'Pilot ' + s.account
+        ? 'Guest · ' + s.account
         : code
           ? 'Invitation ready'
           : 'Invite required'
@@ -87,19 +87,19 @@ const show = (mode) => {
   const sign = mode === 'login'
   const signup = mode === 'join'
   const auth = sign || recover || signup
-  const pilot = status?.account
+  const guest = status?.account
   const headings = {
     login: 'Welcome back',
-    join: 'Create your pilot',
-    account: pilot,
+    join: 'Create your guest account',
+    account: guest,
     help: 'Your first flight',
     credits: 'Credits & source',
     recover: 'Reset password',
   }
   const guides = {
-    login: 'Use the same pilot ID on any device. Your progress travels with you.',
-    join: 'Choose a pilot ID and save it with your password. You’ll need both to play on another device.',
-    account: 'Your progress is saved on the island. Use this pilot ID and your password when you return.',
+    login: 'Use the same guest ID on any device. Your progress travels with you.',
+    join: 'Choose a guest ID and save it with your password. You’ll need both to play on another device.',
+    account: 'Your progress is saved on the island. Use this guest ID and your password when you return.',
     recover: 'Choose a new password. This signs you out on all devices.',
   }
   $('panelTitle').textContent = headings[mode]
@@ -117,12 +117,8 @@ const show = (mode) => {
   $('password').autocomplete = sign ? 'current-password' : 'new-password'
   $('problem').textContent = ''
   $('other').hidden = recover
-  $('other').textContent = sign ? 'Have an invite? Create a pilot' : 'Already a pilot? Sign in'
-  $('submit').textContent = sign
-    ? 'Sign in and play'
-    : recover
-      ? 'Save new password'
-      : 'Create pilot and play'
+  $('other').textContent = sign ? 'Have an invite? Create a guest account' : 'Already a guest? Sign in'
+  $('submit').textContent = sign ? 'Sign in and play' : recover ? 'Save new password' : 'Check in and play'
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
   if (auth && !recover && (!code || sign)) $(sign ? 'handle' : 'code').focus({ preventScroll: true })
@@ -156,7 +152,7 @@ $('access').onsubmit = async (e) => {
     code = ''
     if (result.recovered) {
       show('login')
-      $('guide').textContent = 'Password updated. Sign in with your pilot ID and new password.'
+      $('guide').textContent = 'Password updated. Sign in with your guest ID and new password.'
     } else location.assign('/play')
   } catch (error) {
     $('problem').textContent = error.message

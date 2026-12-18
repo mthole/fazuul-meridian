@@ -78,7 +78,8 @@ try {
       await page.tap('#retry')
     }
     await page.waitForSelector('#cover', { state: 'hidden' })
-    await page.waitForSelector('#online.connected')
+    await page.waitForSelector('#online.connected', { state: 'attached' })
+    await page.waitForSelector('#beam')
     if (branch !== 'retry') assert.equal(downloads, 1, branch)
     const measurements = await page.evaluate(async (points) => {
       const { island } = await import('/island.js')

@@ -109,7 +109,7 @@ export function leaveLanding(g, p) {
 }
 
 // A short walk follows a few timed points around the frame, pauses on
-// the lit apron, then crosses the open sill. The pilot is still in the
+// the lit apron, then crosses the open sill. The guest is still in the
 // same room and visible in the normal multiplayer movement stream.
 function walk(d, kind, start, slot) {
   const path = [{ x: d.x, z: d.z, t: start }]

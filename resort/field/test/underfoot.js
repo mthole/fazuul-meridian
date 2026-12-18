@@ -169,7 +169,7 @@ await session(
     })
     assert.deepEqual(limits, { max: 36, cleared: true, pavement: 0, indoor: 0, invisible: 0, teleported: 0 })
     console.log(
-      'Two pilots agree on tread and foliage. Stereo reversal, mute, reduced motion, ground contact, idle and fade passed.',
+      'Two guests agree on tread and foliage. Stereo reversal, mute, reduced motion, ground contact, idle and fade passed.',
     )
   },
 )

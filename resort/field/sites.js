@@ -16,7 +16,7 @@ const route = [
   298, 288, 295, 294, 296,
 ]
 // A catch belongs to the same room as the robot. The sweep begins and
-// ends halfway down the adjoining streets, just like a walking pilot.
+// ends halfway down the adjoining streets, just like a walking guest.
 export function patrol(g, id) {
   const bot = g.world.gwirg
   if (bot.at !== id) return
@@ -171,7 +171,7 @@ export function siteView(g, id) {
       stage = a.word ? 1 : 0
       detail = a.word
         ? wordMask(a.word) + ' · ' + timeLeft(a.word.end, now)
-        : 'Win a flungoon. Crack it open for crackers to trade with other pilots.'
+        : 'Win a flungoon. Crack it open for crackers to trade with other guests.'
       actions = a.word ? [['Yell a guess', ':guess']] : [['Drop mongoo to start', 'word']]
       break
     case 293:
@@ -769,7 +769,7 @@ function operate(g, p, verb, arg) {
       u = crew[0]
     if (crew.length !== 1 || u.d.bag.length !== 1 || u.d.bag[0] !== 117)
       return reject('load', 'The scale next door reports an incorrect load.')
-    if (w.ring !== 128) return reject('ring', 'The pilot light blinks blue. Check the ring in the hopper.')
+    if (w.ring !== 128) return reject('ring', 'The indicator light blinks blue. Check the ring in the hopper.')
     moment(g, [318, 319], 'transfer')
     w.coil = 0
     w.coils = false
@@ -799,7 +799,7 @@ function operate(g, p, verb, arg) {
     g.announce(d.name + ' is through! A flight has left the spaceport.')
     note(
       'Departure confirmed',
-      'The sky opened just long enough for one flight. You chose to return. The next crew will need a pilot.',
+      'The sky opened just long enough for one flight. You chose to return. The next crew could use your help.',
     )
     return p.send({ t: 'win' })
   }

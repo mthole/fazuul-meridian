@@ -103,7 +103,7 @@ export function performanceStage(world, players, eye, motion, score) {
       if (m.vision && m.what !== 'think' && m !== state.thought) continue
       const player = players.get(m.id)
       // Entry detectors can fire before the next visitor list, especially
-      // when a cloak expires on that step. Wait for this pilot in this room.
+      // when a cloak expires on that step. Wait for this guest in this room.
       // Never put their effect on the observer or a distant passerby.
       if (loss && m.id !== state.id) {
         if (m.waitUntil != null && t >= m.waitUntil) continue
@@ -196,7 +196,7 @@ export function performanceStage(world, players, eye, motion, score) {
         : 0
   }
   function perform(a, id, heading, self, dt, yaw) {
-    // Infer the step from the same world-space stride for both pilots.
+    // Infer the step from the same world-space stride for both guests.
     // Keep its direction through the brief easing at the end of a walk.
     if (Math.hypot(a.dx, a.dz) > 0.0001) a.stepAngle = Math.atan2(a.dx, -a.dz) - heading
     pose(a, time, a.run, a.phase, a.stepAngle)

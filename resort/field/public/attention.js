@@ -32,7 +32,7 @@ function notice(a, players, room, art, animals) {
   for (const other of players.values()) {
     if (other === a || other.ghost || other.obscured || other.p.afar) continue
     const u = other.root.position
-    weigh(u.x, u.y + (other.zleen ? 0.76 : 1.93), u.z, 6.41, -2.1, 'pilot')
+    weigh(u.x, u.y + (other.zleen ? 0.76 : 1.93), u.z, 6.41, -2.1, 'guest')
   }
   for (const ray of animals) {
     if (ray.mode === 'shelter' || ray.mode === 'rest') continue

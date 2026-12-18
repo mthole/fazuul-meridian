@@ -66,7 +66,7 @@ export function registers(S, { btn, esc, row, para, lab }) {
     const sub = port ? 'Spaceport · Arrivals' : 'Scratched into copper'
     if (page === 'writing') {
       const limit = limitFor(S.room.id)
-      const tip = port ? 'Leave a note for the next pilot' : 'Scratch a few words on the plate'
+      const tip = port ? 'Leave a note for the next guest' : 'Scratch a few words on the plate'
       return {
         h: mine ? 'Edit your note' : port ? 'Sign the book' : 'Leave a mark',
         sub,
@@ -91,7 +91,7 @@ export function registers(S, { btn, esc, row, para, lab }) {
           (mine ? 'Save changes' : port ? 'Sign guestbook' : 'Etch note') +
           '</button></div></form>' +
           para(
-            'Everyone who visits can read your callsign and message. Keep secrets and puzzle answers to yourself.',
+            'Everyone who visits can read your display name and message. Keep secrets and puzzle answers to yourself.',
           ),
       }
     }
@@ -104,7 +104,7 @@ export function registers(S, { btn, esc, row, para, lab }) {
           para(
             erase
               ? 'This removes your entry for all visitors.'
-              : 'Hide this pilot’s writing in the guestbook and on all trail plates. You can show hidden writers again later.',
+              : 'Hide this guest’s writing in the guestbook and on all trail plates. You can show hidden writers again later.',
           ) +
           row(
             btn(
@@ -121,9 +121,10 @@ export function registers(S, { btn, esc, row, para, lab }) {
     if (!entries.length)
       body += para(
         port
-          ? 'A book of blank pages lies open by the west gate.'
+          ? 'The pages after the first leaf are blank. What would you tell the next guest?'
           : 'A bare copper plate hangs beside the ruins. There’s room for a few words.',
       )
+    if (port) body += row(btn('flyleaf', 'Read the first page'), btn('welcome', 'Replay welcome'))
     if (!mine) body += row(btn('writing', port ? 'Sign guestbook' : 'Leave a mark', '', 'primary'))
     if (muted) body += row(btn('showNotes', 'Show hidden writers · ' + muted))
     const recent = mine ? [mine, ...entries.filter((n) => n !== mine)] : entries
@@ -137,7 +138,7 @@ export function registers(S, { btn, esc, row, para, lab }) {
     if (calls.some(belongs)) return 'Your crew'
     return calls.length ? 'Crew calls · ' + calls.length : 'Find a crew'
   }
-  function crewByPilot(id) {
+  function crewByGuest(id) {
     const calls = S.calls || []
     const c = calls.find((c) => c.id === id)
     if (!c) return ''
@@ -207,5 +208,5 @@ export function registers(S, { btn, esc, row, para, lab }) {
       if (t.textContent !== text) t.textContent = text
     }
   }
-  return { board, book, crew, crewByPilot, callLabel, clock }
+  return { board, book, crew, crewByGuest, callLabel, clock }
 }

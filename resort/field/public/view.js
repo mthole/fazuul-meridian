@@ -6,6 +6,7 @@ import { lightRig } from './illumination.js'
 import { canopy } from './sunlight.js'
 import { glider } from './glider.js'
 import { terminal } from './dispatch.js'
+import { holiday } from './holiday.js'
 import { standsFor } from './waybook.js'
 import { wardrobe, changeSuit, visibilityChange, costume, liftSuit, shimmer } from './suits.js'
 import { study } from './tactile.js'
@@ -26,7 +27,7 @@ import { thicket } from './thicket.js'
 import { footprints, stride } from './footing.js'
 import { forest } from './flora.js'
 import * as T from './three.js'
-import { group, add, pilot, destroy } from './forms.js'
+import { group, add, makeGuest, destroy } from './forms.js'
 import { meridian } from './meridian.js'
 import { relief } from './relief.js'
 import { ground, altitude, island } from './island.js'
@@ -46,6 +47,7 @@ const world = new T.Scene(),
 const sky = heavens(world)
 const landscape = group(world)
 const fly = glider(landscape)
+let opening
 const grove = thicket(engine, world, landscape, eye)
 let crossing
 const weather = canopy(landscape, eye)
@@ -190,7 +192,7 @@ function project(el, x, y, z) {
 }
 // A machine may be behind a player who has just walked in. Keep its
 // existing target at the near edge instead of adding a second HUD control.
-function projectSite(el, a, origin, pilot, yaw) {
+function projectSite(el, a, origin, guest, yaw) {
   const x = origin.x + a.x,
     z = origin.z + a.z
   project(el, x, altitude(origin, a.x, a.z) + Math.min(4.43, a.top + 0.32), z)
@@ -198,8 +200,8 @@ function projectSite(el, a, origin, pilot, yaw) {
     if (el.dataset.edge) delete el.dataset.edge
     return
   }
-  const dx = x - pilot.x,
-    dz = z - pilot.z
+  const dx = x - guest.x,
+    dz = z - guest.z
   if (Math.hypot(dx, dz) > 21) return
   const right = dx * Math.cos(yaw) + dz * Math.sin(yaw) > 0
   el.hidden = false
@@ -208,7 +210,7 @@ function projectSite(el, a, origin, pilot, yaw) {
   anchor(el, right ? w - 12 : 12, h * 0.42, 1)
 }
 // The active room only determines which interactions apply. Geometry is
-// keyed by fixed map coordinates and stays put when the pilot crosses a seam.
+// keyed by fixed map coordinates and stays put when the guest crosses a seam.
 const blocks = new Map()
 let visible = new Set(),
   pending = [],
@@ -533,7 +535,7 @@ export function sync(local, id, show, remote = []) {
   }
   for (const p of list) {
     if (!players.has(p.id)) {
-      const a = pilot(world, p.color, !!p.zleen)
+      const a = makeGuest(world, p.color, !!p.zleen)
       a.color = p.color
       a.zleen = !!p.zleen
       a.ghost = !!p.ghost
@@ -582,6 +584,9 @@ const raycaster = new T.Raycaster(),
   point = new T.Vector3()
 export function pick(x, y, room, allowTravel = false) {
   if (!sceneArt || roomId !== room?.id) return
+  // Until the next draw, the ray would still be for the welcome shot or
+  // the shifted view beside a panel that was just dismissed.
+  if (opening || (!panel?.open && (lastShift || lastRise || lastInset))) return
   raycaster.setFromCamera({ x: (2 * x) / w - 1, y: 1 - (2 * y) / h }, eye)
   const ray = raycaster.ray
   let best = Infinity,
@@ -741,6 +746,10 @@ function moveAngle(a, b, f) {
 export function draw(t, dt, state) {
   const { pos, id, pitch, zoom, first } = state
   if (!pos || !sceneArt) return
+  if (opening && eye.fov !== (w < h ? 68 : 58)) {
+    eye.fov = w < h ? 68 : 58
+    eye.updateProjectionMatrix()
+  }
   const flat = Math.hypot
   const twist = curvePosition(roomData, pos)
   if (state.straight && roomData.center.level === 'surface') grove.prepare()
@@ -751,20 +760,21 @@ export function draw(t, dt, state) {
     state.straight && !ride.active ? twist : null,
     twist && blocks.get(twist.road.id)?.room,
   )
-  const pilotAt = { ...pos, ...(crossing?.pilot ?? physical) }
+  const guestAt = { ...pos, ...(crossing?.guest ?? physical) }
   const localGround = crossing?.surface ?? surfaceY
   const sameStrip = crossing && previous?.road.arc === crossing.road.arc
   const enclosed = crossing?.enclosed
   theater.begin(t, state, roomData, sceneArt, panel?.open && active?.el.isConnected ? active : null)
   reframe(id)
-  const baseYaw = state.yaw + (pilotAt.turn || 0)
-  const yaw = baseYaw + focusOffset(pilotAt, baseYaw, dt, state)
+  const baseYaw = state.yaw + (guestAt.turn || 0)
+  const yaw = baseYaw + focusOffset(guestAt, baseYaw, dt, state)
   const live = !ride.active && !document.hidden
   suits.draw(t, roomId)
+  const closeUp = state.welcome && ['desk', 'board', 'leaf'].includes(state.welcome.stage)
   for (const [pid, a] of players) {
     costume(a, t, roomId, reduceMotion.matches)
     const self = pid === id,
-      p = self ? pilotAt : crossing ? { ...a.p, ...crossing.project(a.p) } : a.p,
+      p = self ? guestAt : crossing ? { ...a.p, ...crossing.project(a.p) } : a.p,
       r = a.root.position
     // The strip moves between survey origins under cover. Move the last
     // pose with it before measuring stride or interpolating a guest.
@@ -782,7 +792,8 @@ export function draw(t, dt, state) {
     r.z += dz
     const targetHeight = localGround(p.x, p.z)
     r.y += (targetHeight - r.y) * f
-    a.root.visible = (!self || !first) && !a.obscured
+    // A visitor crossing the desk cannot obscure another reader's page.
+    a.root.visible = !closeUp && (!self || !first || !!state.welcome) && !a.obscured
     stride(a, dx, dz, dt, live && !a.obscured)
     theater.perform(a, pid, p.angle + (p.turn || 0), self, dt, yaw)
     liftSuit(a, t, reduceMotion.matches)
@@ -806,17 +817,17 @@ export function draw(t, dt, state) {
     : crossing
       ? crossingBoom(crossing, twist.side, sn, cs, boom - dolly)
       : twist
-        ? trailBehind(pilotAt, twist, sn, cs, boom - dolly)
+        ? trailBehind(guestAt, twist, sn, cs, boom - dolly)
         : roomBehind(pos, sn, cs, boom - dolly)
   armLength =
     armLength == null || first || clear < armLength - 0.23
       ? clear
       : armLength + Math.max(-dt * 9, (clear - armLength) * (1 - Math.exp(-dt * (twist ? 5.2 : 9.5))))
   const arm = armLength
-  const foot = localGround(pilotAt.x, pilotAt.z)
+  const foot = localGround(guestAt.x, guestAt.z)
   const low = foot + (first ? 1.69 : 1.21),
     tilt = first ? pitch - 0.046 : pitch
-  const { x, z } = pilotAt
+  const { x, z } = guestAt
   const shoulder = first
     ? 0
     : nearCar
@@ -841,8 +852,15 @@ export function draw(t, dt, state) {
       (first ? 6 * Math.tan(tilt) : Math.tan(tilt) * 4.8),
     z - cs * 6 + shoulder * sn,
   )
+  if (state.welcome && roomId === 1) {
+    opening ??= holiday(landscape, sceneArt, eye)
+    opening.frame(state.welcome, players.get(id)?.root, w, h)
+  } else if (opening) {
+    opening.close()
+    opening = null
+  }
   eye.updateMatrixWorld()
-  if (arm < 1.58 && players.has(id)) players.get(id).root.visible = false
+  if (!opening && arm < 1.58 && players.has(id)) players.get(id).root.visible = false
   const ease = 1 - Math.exp(-dt * 1.49)
   lighting += (lightLevel - lighting) * ease
   mist += (density() - mist) * ease
@@ -885,7 +903,7 @@ export function draw(t, dt, state) {
   topography(t, roomData.center.level, gx, gz, lighting)
   cityLife(t, roomData.center.level, gx, gz)
   places(roomData.center.level, gx, gz)
-  tracks(t, roomData, players, blocks, pilotAt, live, crossing)
+  tracks(t, roomData, players, blocks, guestAt, live, crossing)
   trees(
     t,
     roomData.center.level,
@@ -924,7 +942,7 @@ export function draw(t, dt, state) {
     )
   }
   const origin = roomData.center
-  fly(t, dt, state, roomData, sceneArt, localGround, reduceMotion.matches, eye)
+  fly(t, dt, state, roomData, sceneArt, localGround, reduceMotion.matches, eye, opening)
   if (floors.includes(roomId)) {
     for (const a of players.values()) {
       const x = a.root.position.x - origin.x,
@@ -955,11 +973,11 @@ export function draw(t, dt, state) {
       const action = liftButtons(roomId, roomData.device.cab, state.pack)
       if (action.command === 'lift join') {
         if (sceneArt.el.textContent !== action.text) sceneArt.el.textContent = action.text
-        projectSite(sceneArt.el, a, origin, pilotAt, yaw)
+        projectSite(sceneArt.el, a, origin, guestAt, yaw)
       } else sceneArt.el.hidden = true
     } else {
       if (sceneArt.el.textContent !== roomData.site[0]) sceneArt.el.textContent = roomData.site[0]
-      projectSite(sceneArt.el, a, origin, pilotAt, yaw)
+      projectSite(sceneArt.el, a, origin, guestAt, yaw)
     }
   }
   for (const a of players.values()) {

@@ -31,16 +31,16 @@ const companion = (data = {}) => ({
   ...data,
 })
 
-test('lantern rays idle, approach once, startle and settle without moving a pilot', () => {
-  const pilot = companion()
-  const before = structuredClone(pilot)
+test('lantern rays idle, approach once, startle and settle without moving a guest', () => {
+  const guest = companion()
+  const before = structuredClone(guest)
   const ray = hatch(jungle)
   let time = 0
   const calls = []
   const modes = new Set()
   const step = (rain = 0, still = false) => {
     const { x, y, z } = ray
-    fly(ray, (time += 0.05), 0.05, [pilot], rain, flat, still)
+    fly(ray, (time += 0.05), 0.05, [guest], rain, flat, still)
     if (ray.sound) calls.push(ray.sound)
     for (const k of ['x', 'y', 'z', 'yaw', 'bank', 'pitch', 'beat']) assert.ok(Number.isFinite(ray[k]))
     modes.add(ray.mode)
@@ -49,10 +49,10 @@ test('lantern rays idle, approach once, startle and settle without moving a pilo
   for (let i = 0; i < 220; i++) step()
   assert(modes.has('greet'))
   assert.deepEqual(calls, ['greet'])
-  assert.deepEqual(pilot, before)
+  assert.deepEqual(guest, before)
   assert.equal(ray.mode, 'patrol')
-  pilot.root.position = { x: ray.x, y: 0, z: ray.z }
-  pilot.run = 0.77
+  guest.root.position = { x: ray.x, y: 0, z: ray.z }
+  guest.run = 0.77
   step()
   assert.equal(ray.mode, 'escape')
   for (let i = 0; i < 21; i++) step()
@@ -67,7 +67,7 @@ test('lantern rays idle, approach once, startle and settle without moving a pilo
   for (const k in paused) assert.equal(ray[k], paused[k])
 })
 
-test('a hidden, cloaked or changing pilot cannot attract or startle an animal', () => {
+test('a hidden, cloaked or changing guest cannot attract or startle an animal', () => {
   const a = hatch(jungle),
     b = hatch(jungle)
   for (let k = 0; k < 136; k++) {

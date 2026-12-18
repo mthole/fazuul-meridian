@@ -24,7 +24,7 @@ await session(
     const keys = [
       add('Reader', 277, [63, 47, 62, 30], 0, 2.2),
       add('Scout', 277, [42], -2, 0, 1),
-      add('Pilot', 336, [], 0, 2),
+      add('Guest', 336, [], 0, 2),
       add('Guest', 336, [], 1, 4, 2),
       add('Guide', 238, [32], 1.51, 1.24),
       add('Witness', 238, [], 2.2, 2, 3),
@@ -87,7 +87,7 @@ await session(
       assert.deepEqual([now.x, now.z], [original.x, original.z])
       await a.close()
       await b.close()
-      console.log('Single changing avatar and fixed position seen by two pilots')
+      console.log('Single changing avatar and fixed position seen by two guests')
     }
     {
       const a = await desk(4),
@@ -151,7 +151,7 @@ await session(
       await a.locator('#sealTimer').waitFor({ state: 'hidden' })
       await a.close()
       await b.close()
-      console.log('Both sides seal, only the enclosed pilot sees a timer, actual drops land')
+      console.log('Both sides seal, only the enclosed guest sees a timer, actual drops land')
     }
     {
       const a = await desk(12)

@@ -40,6 +40,9 @@ try {
     await page.goto(url)
     await page.waitForSelector('#cover', { state: 'hidden' })
     await page.waitForFunction(() => window.controls?.().room === 1)
+    await page.waitForSelector('#beam:visible, #pass:visible')
+    if (await page.isVisible('#beam')) await page.click('#skipWelcome')
+    await page.waitForSelector('#online.connected')
   }
   const { mouse } = page
   const down = (button) => mouse.down({ button }),
@@ -70,7 +73,7 @@ try {
     const after = await read()
     assert((after.yaw - before.yaw) * xsign > 0.23, 'Unexpected horizontal direction')
     assert((after.pitch - before.pitch) * ysign > 0.1, 'Unexpected vertical direction')
-    if (button === 'left') assert.equal(after.angle, before.angle, 'left drag turned a stationary pilot')
+    if (button === 'left') assert.equal(after.angle, before.angle, 'left drag turned a stationary guest')
     else assert(Math.cos(after.yaw - after.angle) > 0.9999, 'right drag did not face the view')
     await stop()
   }
@@ -163,7 +166,7 @@ try {
   await stop()
   console.log('Click-to-walk off by default, opt-in remembered, Escape and live toggle passed.')
 
-  // Watch the authoritative pilot from an independent browser, including
+  // Watch the authoritative guest from an independent browser, including
   // the point where it leaves our room and becomes a visible passer-by.
   const observer = await browser.newPage({ viewport: { width: 820, height: 600 } })
   const start = await read(),
@@ -172,8 +175,8 @@ try {
     ws.on('framereceived', ({ payload }) => {
       const m = JSON.parse(payload)
       if (m.t !== 'frame') return
-      const pilot = [...m.visitors, ...m.passers].find((p) => p.id === start.id)
-      if (pilot) seen.push(pilot)
+      const guest = [...m.visitors, ...m.passers].find((p) => p.id === start.id)
+      if (guest) seen.push(guest)
     }),
   )
   await observer.goto(url)
@@ -211,7 +214,7 @@ try {
     seen.every((p) => Math.abs(p.angle - start.angle) < 0.001),
     'a private camera turn was broadcast',
   )
-  console.log('Walked west across a room boundary looking sideways. Both pilots saw the same straight line.')
+  console.log('Walked west across a room boundary looking sideways. Both guests saw the same straight line.')
 
   await page.keyboard.press('v')
   await mouse.move(415, 334)
@@ -246,7 +249,7 @@ try {
   assert(Math.hypot(remote.x - faced.x, remote.z - faced.z) > 0.25, 'the other player missed the step')
   await observer.close()
   console.log(
-    'A first-person glance stayed private. A stationary right drag turned the pilot for both players.',
+    'A first-person glance stayed private. A stationary right drag turned the guest for both players.',
   )
 
   await mouse.move(500, 340)

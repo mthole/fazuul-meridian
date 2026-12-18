@@ -20,7 +20,7 @@ test('three empty packs to a successful departure through the command interface'
     time += n
     g.tick()
   }
-  function pilot() {
+  function guest() {
     let log = ''
     const p = g.join((m) => {
       if (m.t === 'line') log = m.text
@@ -56,9 +56,9 @@ test('three empty packs to a successful departure through the command interface'
       },
     }
   }
-  const a = pilot(),
-    b = pilot(),
-    c = pilot()
+  const a = guest(),
+    b = guest(),
+    c = guest()
   const supply = [27, 14, 5, 22, 17]
   const ground = () => g.world.floor[1]
   function collect(k) {

@@ -98,7 +98,7 @@ test('the two choices beside the wreck and the old headland self-return form sep
   assert.deepEqual(walk(81, 'NWSE'), [81, 88, 91, 82, 81])
 })
 
-test('legacy saves on replaced or missing paths keep the pilot, puzzle progress and loose parts', () => {
+test('legacy saves on replaced or missing paths keep the guest, puzzle progress and loose parts', () => {
   const db = new DatabaseSync(':memory:')
   const g = new Game(db, () => 10000)
   g.world.wall = true
@@ -142,9 +142,9 @@ test('legacy saves on replaced or missing paths keep the pilot, puzzle progress 
   }
   // A later disconnect on the new path should resume at the actual stride.
   const [key] = previous[0]
-  const pilot = game.join(() => {}, key)
-  pilot.d.z = 19
-  game.leave(pilot)
+  const guest = game.join(() => {}, key)
+  guest.d.z = 19
+  game.leave(guest)
   assert.equal(game.join(() => {}, key).d.z, 19)
   db.close()
 })

@@ -16,7 +16,7 @@ The [AGPLv3](../../../LICENSE) terms for the program, including the audio player
 
 Only `meridian.pack` holds recordings. The server sends individual cues when the game needs them. No external audio service, credentials or extra volume is required.
 
-To use your own recordings, run the following from `resort/field` with your seven MP3 scores at the input root and your 78 spoken cues in its `voice/` folder. The `cues` export in `audio/pack.js` lists the filenames. Match the dialogue timing in `outcomes.js` and the room and cinema voice durations in `public/speech.js`. The `pilot0` and `pilot1` clips are two performances of the six fixed lines in `asides`. Adjust their playback trims in `innerVoices` to match replacement takes. The game applies stereo reflections and position changes at playback.
+To use your own recordings, run the following from `resort/field` with your seven MP3 scores at the input root and your 79 spoken cues in its `voice/` folder. The `cues` export in `audio/pack.js` lists the filenames. Match the dialogue timing in `outcomes.js` and the room and cinema voice durations in `public/speech.js`. The `guest0` and `guest1` clips are two performances of the six fixed lines in `asides`. Adjust their playback trims in `innerVoices` to match replacement takes. The game applies stereo reflections and position changes at playback.
 
 ```sh
 node audio/pack.js /path/to/replacement-clips new.pack

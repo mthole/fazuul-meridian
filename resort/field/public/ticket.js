@@ -12,13 +12,14 @@ const mark = (id) =>
   '<svg class="seal" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="18.6"/><circle cx="20" cy="20" r="16" stroke-dasharray=".2 3" stroke-width="1.1"/><path d="' +
   seals[id][1] +
   '"/></svg>'
-const voice = () => localStorage.meridianPilotVoice || '0'
+// Keep the previous voice choice on this device, including captions or silence.
+export const guestVoice = () => localStorage.meridianGuestVoice || localStorage.meridianPilotVoice || '0'
 
 export function bindVoice($, tune) {
-  const select = $('#pilotVoice'),
-    sample = $('#pilotSample'),
-    line = $('#pilotLine')
-  select.value = voice()
+  const select = $('#guestVoice'),
+    sample = $('#guestSample'),
+    line = $('#guestLine')
+  select.value = guestVoice()
   let stop
   function end() {
     stop = undefined
@@ -33,11 +34,11 @@ export function bindVoice($, tune) {
   }
   select.onchange = () => {
     stop?.()
-    localStorage.meridianPilotVoice = select.value
+    localStorage.meridianGuestVoice = select.value
     end()
   }
   sample.onclick = () => {
-    stop = innerVoice('pilot' + select.value + 'wing', end)
+    stop = innerVoice('guest' + select.value + 'wing', end)
     if (!stop) return
     sample.disabled = true
     line.textContent = asides.wing
@@ -71,7 +72,7 @@ function direction(S, catalog) {
     const signs = {
       gate: [
         'Through the city gate',
-        'Your shuttle is grounded. The ticket in your pocket has other plans. Follow it into the city to find something you can build.',
+        'The return beam is offline. Your ticket has other plans. Follow the paper plane through the west gate to find loose parts.',
       ],
       seek:
         room.id === 291
@@ -90,7 +91,7 @@ function direction(S, catalog) {
       ],
       edge: [
         'Head for the jungle',
-        'The ticket can’t find a pair in town. Try trading with a pilot or looking for parts beyond the city gates.',
+        'The ticket can’t find a pair in town. Try trading with a guest or looking for parts beyond the city gates.',
       ],
       chart: [
         'Find the city map',
@@ -143,7 +144,7 @@ function direction(S, catalog) {
       return {
         label: 'All six slots full',
         title: 'Make room for a part',
-        info: 'Open a slot to give away or drop a spare. Anything you leave on the floor is fair game for other pilots.',
+        info: 'Open a slot to give away or drop a spare. Anything you leave on the floor is fair game for other guests.',
       }
   }
 }
@@ -156,7 +157,7 @@ export function flightDesk(S, catalog, { btn, esc, para, row }) {
   const route = (mode, label) => (ticket?.mode === mode ? '' : btn('guide', label, mode))
   const next = tip?.open
   const printed =
-    '<div class="paper"><small>Meridian Airways</small><b>' +
+    '<div class="paper"><small>Fazuul · Resort Transit</small><b>' +
     esc(S.pack.profile.name) +
     '</b><span>FAZ &nbsp;✈&nbsp; Home</span><div>' +
     stamps.map((id) => '<span title="' + seals[id][0] + '">' + mark(id) + '</span>').join('') +
@@ -167,7 +168,7 @@ export function flightDesk(S, catalog, { btn, esc, para, row }) {
     coils:
       'That number stayed with you. Your notebook keeps the whole vision, even if you give the device away.',
     voices:
-      'You can hear the words again in your notebook. Other pilots might recognize what they mean. It takes at least three to fly home.',
+      'You can hear the words again in your notebook. Other guests might recognize what they mean. It takes at least three to fly home.',
     chart:
       'The city map has seen better days. Your own map fills in as you walk. Open it from the compass to revisit a street.',
   }
@@ -190,7 +191,7 @@ export function flightDesk(S, catalog, { btn, esc, para, row }) {
   else
     directions = para(
       after[stamps.at(-1)] ||
-        'Your shuttle is grounded. Follow the paper plane to discover what the city knows. It waits here if you head into the jungle.',
+        'The resort can beam you in, but it can’t beam you home. Follow your paper plane into the city. It waits here if you head into the jungle.',
     )
   const leads = row(
     built === 2 ? '' : route('parts', built ? 'Build another device' : 'Build a device'),
@@ -201,12 +202,17 @@ export function flightDesk(S, catalog, { btn, esc, para, row }) {
   return {
     h: 'Standby pass',
     sub: 'Spaceport · Outbound',
-    body: printed + directions + '<small>Pick a lead</small>' + leads,
+    body:
+      printed +
+      directions +
+      '<small>Pick a lead</small>' +
+      leads +
+      row(btn('flyleaf', 'The first guestbook page')),
   }
 }
 
 // Private, optional cues follow confirmed actions. A reconnect, a resync
-// or a trip through History must never replay the pilot's inner monologue.
+// or a trip through History must never replay the guest's inner monologue.
 export function standby({ $, S, ui, send, catalog, toast }) {
   const pass = $('#pass'),
     stub = $('#stub'),
@@ -288,7 +294,7 @@ export function standby({ $, S, ui, send, catalog, toast }) {
     ui.refresh('ticket')
   }
   function speak(ms, visible, blocked) {
-    // Let one sentence finish as the pilot opens a slot. A clue or a
+    // Let one sentence finish as the guest opens a slot. A clue or a
     // voice preview still takes priority over the private line.
     if (!speaking && !pending) return
     const panel = $('dialog')
@@ -303,12 +309,12 @@ export function standby({ $, S, ui, send, catalog, toast }) {
     if (ms < pending.at || speaking || ms < lastEnd + 280) return
     heard.add(key)
     pending = null
-    const choice = voice()
+    const choice = guestVoice()
     if (choice === 'off') return
     const stop =
       choice === 'quiet'
         ? null
-        : innerVoice('pilot' + choice + key, () => {
+        : innerVoice('guest' + choice + key, () => {
             if (speaking?.key === key && aside.hidden) speaking.end = 0
           })
     const end = ms + Math.max(3200, asides[key].length * 81)
@@ -352,6 +358,11 @@ export function standby({ $, S, ui, send, catalog, toast }) {
     frame,
     update,
     change,
+    welcome() {
+      heard.add('wing')
+      pending = null
+      hush()
+    },
     hello(isNew) {
       S.ticket = null
       fresh = isNew

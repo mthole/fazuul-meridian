@@ -15,10 +15,10 @@ await session(
     return keys
   },
   async ({ open }) => {
-    const pilot = await open(0, 1230, 780)
+    const guest = await open(0, 1230, 780)
     const phone = await open(1, 390, 844, true)
     for (const [p, id] of [
-      [pilot, 335],
+      [guest, 335],
       [phone, 296],
     ]) {
       await p.at(id)
@@ -80,19 +80,19 @@ await session(
       await p.act('#close')
     }
     console.log('Desktop and phone show named places, charts, searchable districts, routes and notebook.')
-    await pilot.command('read #2')
-    await pilot
+    await guest.command('read #2')
+    await guest
       .locator('#transcript', { hasText: 'local station number, 335' })
       .waitFor({ state: 'attached' })
-    await pilot.act('#journal')
-    await pilot.locator('#notes', { hasText: 'local station number, 335' }).waitFor()
-    await pilot.act('#close')
-    await pilot.act('#pack button:first-child')
-    await pilot.act('[data-arg=teleport]')
-    await pilot.locator('[data-form=teleport]').waitFor()
-    for (const digit of '001') await pilot.act('[data-op=digit][data-arg="' + digit + '"]')
-    await pilot.act('[data-form=teleport] .primary')
-    await pilot.at(1)
+    await guest.act('#journal')
+    await guest.locator('#notes', { hasText: 'local station number, 335' }).waitFor()
+    await guest.act('#close')
+    await guest.act('#pack button:first-child')
+    await guest.act('[data-arg=teleport]')
+    await guest.locator('[data-form=teleport]').waitFor()
+    for (const digit of '001') await guest.act('[data-op=digit][data-arg="' + digit + '"]')
+    await guest.act('[data-form=teleport] .primary')
+    await guest.at(1)
     console.log('The Ceeveese still reads station codes and the Rebozo still accepts them.')
   },
 )

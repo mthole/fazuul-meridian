@@ -1,7 +1,7 @@
 import { lead, alongCurve } from './paths.js'
 import { ramp } from './terrain.js'
 
-// The server already stores each pilot in a straight strip: metres along
+// The server already stores each guest in a straight strip: metres along
 // the chosen exit and metres to the right. Only the view needs to change.
 // Keep both mouths fixed in the survey, and move the strip's origin only
 // while the old landscape is completely occluded by the forest.
@@ -47,7 +47,7 @@ export function crossingFrame(room, path, destination) {
       return { ...flat(along, right), along, turn: 0, arc: road.arc }
     }
     // A self-loop can reveal either side of the same clearing, never two
-    // copies. Distant pilots on unrelated paths stay behind the foliage.
+    // copies. Distant guests on unrelated paths stay behind the foliage.
     const outside = depth > 12 || (p.room ?? room.id) !== (leaving ? road.id : room.id) || p.arc != null
     const shift = move - Number(leaving)
     return { x: p.x + dx * shift, z: p.z + dz * shift, turn: p.turn, hidden: outside && weight > 0.97 }
@@ -72,6 +72,6 @@ export function crossingFrame(room, path, destination) {
     survey,
     at,
     project,
-    pilot: { ...flat(t, side), turn: 0, arc: road.arc, along: t },
+    guest: { ...flat(t, side), turn: 0, arc: road.arc, along: t },
   }
 }

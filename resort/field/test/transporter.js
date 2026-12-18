@@ -4,7 +4,7 @@ import { session } from './encounters.js'
 // A real cabin trip with both a keyboard rider and a phone waiting at a
 // different dock. Use player controls only after the initial placement.
 await session(
-  (_, add) => [add('Pilot', 346, [9, 29, 6, 4], 2.42, -9.62), add('Guest', 290, [4], 0, 1, 2)],
+  (_, add) => [add('Guest', 346, [9, 29, 6, 4], 2.42, -9.62), add('Guest', 290, [4], 0, 1, 2)],
   async ({ open }) => {
     const a = await open(0, 1060, 702),
       b = await open(1, 390, 844, true)

@@ -8,8 +8,8 @@ const bytes = readFileSync(new URL('../audio/meridian.pack', import.meta.url))
 
 test('the game bank round-trips losslessly and serves individual cues only', async () => {
   const clips = gameAudio(bytes)
-  assert.equal(cues.filter((k) => k.startsWith('voice/')).length, 78)
-  assert.equal(clips.size, 85)
+  assert.equal(cues.filter((k) => k.startsWith('voice/')).length, 79)
+  assert.equal(clips.size, 86)
   assert.equal(packAudio((key) => clips.get('/' + key)).compare(bytes), 0)
   const get = async (path) => {
     const response = {

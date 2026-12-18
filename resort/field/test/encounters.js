@@ -49,7 +49,7 @@ export async function session(prepare, run) {
         }),
       )
       await p.addInitScript((key) => {
-        sessionStorage.meridian = key
+        if (key) sessionStorage.meridian = key
         window.lines = []
         window.takes = []
         // Identify speech by the downloaded recording, even when a noise buffer has the same length.

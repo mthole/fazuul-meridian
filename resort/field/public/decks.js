@@ -790,7 +790,7 @@ function bubbleRoom(p, moving, r, rand, live) {
           oz = q.position.z - z
         const d = Math.hypot(ox, oz)
         // No false contact at the edge of the school. Only a confirmed
-        // loss can send one of these bodies all the way to a pilot.
+        // loss can send one of these bodies all the way to a guest.
         const limit = 1.01 + s
         if (d < limit) {
           q.position.x = x + (d > 0.001 ? ox / d : 1) * limit

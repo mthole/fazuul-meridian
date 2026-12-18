@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 await session(
   (game, add) => {
     return [
-      add('Pilot', 346, [9, 61, 116], 0, 2),
+      add('Guest', 346, [9, 61, 116], 0, 2),
       add('Friend', 346, [61, 64], -2, 4, 2),
       add('Signal', 330, [4], 0, 4, 1),
     ]

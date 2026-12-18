@@ -147,7 +147,7 @@ function pollen({ root, actor, quiet }) {
 }
 
 // These are reflections beside the helmet or sleeve, never extra copies of
-// the pilot. They follow the hand through a change of pose, suit or scale.
+// the guest. They follow the hand through a change of pose, suit or scale.
 // Anchor low-contrast reflections to the edge of a first-person visor.
 function visor(o, eye, root, x, y, w, h) {
   const d = 0.193

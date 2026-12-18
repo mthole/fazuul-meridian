@@ -57,7 +57,9 @@ export class Accounts {
     this.db.prepare('DELETE FROM passes WHERE expires<?').run(this.now() - 30 * DAY)
   }
   account(id) {
-    return this.db.prepare('SELECT id,handle,pilot,suspended,assisted FROM accounts WHERE id=?').get(id)
+    return this.db
+      .prepare('SELECT id,handle,pilot AS guest,suspended,assisted FROM accounts WHERE id=?')
+      .get(id)
   }
   get paused() {
     return this.db.prepare("SELECT value FROM settings WHERE name='paused'").get()?.value === '1'
@@ -69,7 +71,7 @@ export class Accounts {
     check(Number.isSafeInteger(seats) && seats > 0 && seats <= 32, 'Choose between 1 and 32 invitations.')
     check([1, 7, 14, 30].includes(days), 'Choose a valid expiry.')
     if (recovery !== null) {
-      check(!!this.account(recovery), 'Traveler not found.', 404)
+      check(!!this.account(recovery), 'Guest not found.', 404)
       this.db.prepare('UPDATE passes SET revoked=1 WHERE recovery=?').run(recovery)
       seats = 1
     }
@@ -138,7 +140,7 @@ export class Accounts {
     if (login) {
       const record = db.prepare('SELECT id,salt,verifier FROM accounts WHERE handle=?').get(handle)
       const result = await this.key(password, record?.salt ?? randomBytes(16).toString('hex'))
-      check(record && timingSafeEqual(result, record.verifier), 'Check your pilot ID and password.', 401)
+      check(record && timingSafeEqual(result, record.verifier), 'Check your guest ID and password.', 401)
       const current = db.prepare('SELECT id,suspended,salt FROM accounts WHERE id=?').get(record.id)
       check(
         current && record.salt === current.salt && !current.suspended,
@@ -159,7 +161,7 @@ export class Accounts {
       } else {
         check(
           !db.prepare('SELECT id FROM accounts WHERE handle=?').get(handle),
-          'That pilot ID is taken. Try another.',
+          'That guest ID is taken. Try another.',
           409,
         )
         id = db
@@ -184,7 +186,7 @@ export class Accounts {
     if (!/^[0-9a-f]{64}$/.test(token || '')) return
     return this.db
       .prepare(
-        'SELECT a.id,a.handle,a.pilot,a.assisted FROM accounts a JOIN sessions s ON a.id=s.account WHERE s.digest=? AND s.expires>? AND a.suspended=0',
+        'SELECT a.id,a.handle,a.pilot AS guest,a.assisted FROM accounts a JOIN sessions s ON a.id=s.account WHERE s.digest=? AND s.expires>? AND a.suspended=0',
       )
       .get(hash(token), this.now())
   }

@@ -1,3 +1,4 @@
+import { flyleaf } from './waybook.js'
 import { registers, evidence } from './ledger.js'
 import { bindVoice, flightDesk, stampLink } from './ticket.js'
 import { song, replayVoice } from './sound.js'
@@ -128,6 +129,7 @@ export function menus({
   recall,
   navigate,
   guide,
+  welcome,
 }) {
   const panel = $('#panel'),
     dlg = $('dialog')
@@ -400,7 +402,7 @@ export function menus({
           body += lab('Still warm · ' + pack.warm[payload] + (pack.warm[payload] === 1 ? ' turn' : ' turns'))
         if (k === 59)
           body += para(
-            'Crack it for 2, 5 or 12 crackers. Trade them with nearby pilots for parts, clues or help. You can escape without spending any.',
+            'Crack it for 2, 5 or 12 crackers. Trade them with nearby guests for parts, clues or help. You can escape without spending any.',
           )
         if (!personal) {
           const full = bag.length >= 6
@@ -554,7 +556,7 @@ export function menus({
           row(
             btn('experiment', 'The object itself', 'self'),
             ...others().map((u) => btn('focus', u.name, u.id)),
-          ) + formInput('Another traveler’s name', 'Think', 'focus')
+          ) + formInput('Another guest’s name', 'Think', 'focus')
         break
       case 'give':
         h = 'Give ' + name(bag[activeSlot])
@@ -594,7 +596,7 @@ export function menus({
           btn('whisper', 'Whisper', u.id),
           btn('cmd', 'Wave', 'wave at ' + u.id),
         )
-        body += '<div id="localCrew">' + register.crewByPilot(u.id) + '</div>'
+        body += '<div id="localCrew">' + register.crewByGuest(u.id) + '</div>'
         if (bag.includes(58))
           body += row(btn('cmd', 'Think of ' + u.name, 'think #' + (bag.indexOf(58) + 1) + ' at ' + u.id))
         if (bag.length) body += title('Give one object') + tiles(bag, 'present')
@@ -690,7 +692,7 @@ export function menus({
         if (room.id === 298) body += courtPanel(room.device)
         if (room.id === 291)
           body += para(
-            'Yell a guess to the room. Letters in the right places stay lit for everyone. The first pilot to yell the whole word wins.',
+            'Yell a guess to the room. Letters in the right places stay lit for everyone. The first guest to yell the whole word wins.',
           )
         if (room.id === 352) {
           body += para(
@@ -709,7 +711,7 @@ export function menus({
       case 'input': {
         h =
           payload === 'whisper'
-            ? 'Whisper to ' + (player(pending)?.name ?? 'traveler')
+            ? 'Whisper to ' + (player(pending)?.name ?? 'guest')
             : actions[payload] || 'Enter a command'
         sub = room.title
         if (payload === 'coordinates' || payload === 'teleport') {
@@ -772,10 +774,10 @@ export function menus({
         body =
           row(btn('crew', register.callLabel(), '', 'radioLink')) +
           '<form data-form="profile">' +
-          lab('Callsign') +
+          lab('Display name') +
           '<div class="row"><input type="text" name="alias" value="' +
           esc(a.name) +
-          '" aria-label="Callsign" minlength="3" maxlength="16" required></div>' +
+          '" aria-label="Display name" minlength="3" maxlength="16" required></div>' +
           lab('Suit color') +
           '<div class="row inks">' +
           colors
@@ -814,6 +816,17 @@ export function menus({
           S.log.map(logLine).join('') +
           '</div>' +
           formInput('Type a command…', 'Send', 'terminal')
+        break
+      case 'flyleaf':
+        h = 'The first page'
+        sub = 'Spaceport guestbook · Old handwriting'
+        body =
+          '<div class="flyleaf">' +
+          flyleaf.map((lines) => '<p>' + lines.join(' ').replace('  ', '<br />') + '</p>').join('') +
+          '</div>' +
+          (room.id === 1
+            ? row(btn('welcome', 'Replay welcome'), btn('book', 'Guestbook'))
+            : para('You can replay the resort welcome at the spaceport guestbook.'))
         break
       case 'ticket':
         ;({ h, sub, body } = flightDesk(S, catalog, { btn, esc, para, row }))
@@ -988,7 +1001,7 @@ export function menus({
           para(
             room.id === 352
               ? 'Bring the passenger back to the spaceport without finishing the flight. Your crew must power the lab and coils again for a new transfer.'
-              : 'Leave this room and bring your pack to the spaceport. Other travelers stay where they are.',
+              : 'Leave this room and bring your pack to the spaceport. Other guests stay where they are.',
           ) + row(btn('cmd', 'Return to port', 'return to port', 'primary'), btn('cancel', 'Cancel'))
         break
       case 'win':
@@ -1005,12 +1018,13 @@ export function menus({
         sub = 'Fazuul'
         body =
           para(
-            'Your shuttle is stranded. Explore the city, assemble strange devices and find a way home. You’ll need at least three players for the last flight.',
+            'You came to Fazuul for a holiday. The resort staff have vanished. Guests can beam in, but nobody can beam out. Try fitting alien parts together. It takes at least three guests to fly home.',
           ) +
           row(
             S.ticket?.mode || S.ticket?.stamps.length
               ? btn('ticket', 'Standby pass')
               : btn('guide', 'Follow my ticket', 'parts', 'primary'),
+            room.id === 1 ? btn('welcome', 'Replay welcome') : btn('flyleaf', 'The first guestbook page'),
             btn('tips', 'Get a hint'),
             btn('history', 'History and commands'),
           ) +
@@ -1029,8 +1043,8 @@ export function menus({
             .map(([key, label]) => '<option value="' + key + '">' + esc(label) + '</option>')
             .join('') +
           '</select></label>' +
-          '<div class="pilotMix"><label for="pilotVoice">Pilot</label><select id="pilotVoice" aria-label="Pilot thoughts"><option value="0">Bright voice</option><option value="1">Deep voice</option><option value="quiet">Captions only</option><option value="off">Thoughts off</option></select>' +
-          '<button type="button" id="pilotSample" aria-label="Preview pilot voice" title="Preview pilot voice"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3v18L21 12Z"/></svg></button></div><div id="pilotLine" role="status" hidden></div>' +
+          '<div class="guestMix"><label for="guestVoice">Guest</label><select id="guestVoice" aria-label="Guest thoughts"><option value="0">Bright voice</option><option value="1">Deep voice</option><option value="quiet">Captions only</option><option value="off">Thoughts off</option></select>' +
+          '<button type="button" id="guestSample" aria-label="Preview guest voice" title="Preview guest voice"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3v18L21 12Z"/></svg></button></div><div id="guestLine" role="status" hidden></div>' +
           '</div>' +
           ($('#audio').getAttribute('aria-pressed') === 'false'
             ? para('Sound is off. Close Help and tap the speaker to hear the game.')
@@ -1059,7 +1073,7 @@ export function menus({
               (touch
                 ? 'Tap a slot to inspect an item and try an action.'
                 : 'Click a slot or press 1–6 to inspect an item and try an action.') +
-              ' Drag a part onto another part, a machine or a traveler to see your options.',
+              ' Drag a part onto another part, a machine or a guest to see your options.',
           ) +
           para(
             'Pair two different parts of the same tier to build something new. Open your notebook for clues and recipes.',
@@ -1069,7 +1083,7 @@ export function menus({
           para(
             'Tap the online count to find a crew. Leave notes in the guestbook at the port or on copper plates in the jungle. ' +
               (touch ? 'Tap the speech bubble to talk.' : 'Click Talk or press T to speak nearby.') +
-              ' Yell reaches farther. Tap the hand to wave or dance. Choose a traveler to whisper or share a part. Drag a part onto someone to toss it.',
+              ' Yell reaches farther. Tap the hand to wave or dance. Choose a guest to whisper or share a part. Drag a part onto someone to toss it.',
           ) +
           '</details>' +
           '<details><summary>Shortcuts and classic commands</summary>' +
@@ -1117,7 +1131,7 @@ export function menus({
           ? 'floor'
           : page === 'player'
             ? 'guest'
-            : 'pilot'
+            : 'self'
     dlg.dataset.target = payload ?? ''
     panel.innerHTML =
       lab(sub) +
@@ -1298,6 +1312,11 @@ export function menus({
       }
       return
     }
+    if (op === 'welcome') {
+      dlg.close()
+      welcome()
+      return
+    }
     if (op === 'guide') {
       guide(a)
       dlg.close()
@@ -1391,7 +1410,7 @@ export function menus({
     for (const group of panel.querySelectorAll('#visited section')) {
       const district = group.getAttribute('aria-label')
       for (const b of group.querySelectorAll('button')) {
-        // Pilots who learned a code on the Ceeveese can still look it up.
+        // Guests who learned a code on the Ceeveese can still look it up.
         const code = /^\d{1,3}$/.test(query) && Number(b.dataset.arg) === Number(query)
         b.hidden = !code && !(b.textContent + ' ' + district).toLowerCase().includes(query)
       }
@@ -1570,7 +1589,7 @@ export function menus({
       if (view === 'ticket' && ['ticket', 'room', 'pack'].includes(type)) return open(view, arg, true)
       if (type === 'online') {
         if (view === 'crew') open(view, arg, true)
-        if (view === 'player' && $('#localCrew')) $('#localCrew').innerHTML = register.crewByPilot(arg)
+        if (view === 'player' && $('#localCrew')) $('#localCrew').innerHTML = register.crewByGuest(arg)
         if (view === 'profile') $('.radioLink').textContent = register.callLabel()
       }
       if (type === 'room') {
@@ -1593,7 +1612,7 @@ export function menus({
           (view === 'input' && arg === 'whisper' && !player(pending))
         ) {
           dlg.close()
-          toast('That traveler has left.')
+          toast('That guest has left.')
           return
         }
         if (['room', 'give', 'item', 'aim'].includes(view)) open(view, arg, true)

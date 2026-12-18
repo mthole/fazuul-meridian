@@ -8,8 +8,8 @@ import { concourse } from '../standby.js'
 await session(
   (game, add) => {
     const key = add('Archivist', 285, [], 3.2, 1)
-    const pilot = [...game.people.values()].find((p) => p.key === key)
-    delete pilot.d.ticket
+    const guest = [...game.people.values()].find((p) => p.key === key)
+    delete guest.d.ticket
     return [key]
   },
   async ({ open }) => {
@@ -23,7 +23,7 @@ await session(
     const take = async (k) => {
       await p.waitForSelector('#aside')
       assert.equal(await p.textContent('#aside'), asides[k])
-      await p.waitForFunction((clip) => takes.some((t) => t.clip === clip), 'pilot0' + k)
+      await p.waitForFunction((clip) => takes.some((t) => t.clip === clip), 'guest0' + k)
       await p.waitForTimeout(265)
       await clear()
       await p.snap('-' + k)
@@ -96,11 +96,38 @@ await session(
       await p.waitForTimeout(210)
       await clear()
     }
+    // The resort has to greet a visitor exactly once and then make
+    // way for the existing private thoughts and optional pass.
+    await p.waitForSelector('#beam')
+    assert.equal(await p.evaluate(() => takes.length), 0)
+    assert.equal(await p.isVisible('#pass'), false)
+    await p.snap('-holiday')
+    await p.act('#beam')
+    await p.waitForSelector('#arrivalWords:has-text("resort planet")')
+    await p.waitForSelector('#welcome[data-stage=desk]')
+    await p.waitForSelector('#welcome[data-stage=board]')
+    await p.waitForSelector('#welcome[data-stage=leaf]')
+    await p.snap('-leaf')
+    assert.match(await p.textContent('#arrivalWords'), /Day 23 of a seven-day holiday/)
+    if (touch) {
+      const left = await p.evaluate(() => displayAt('book').x)
+      await p.act('#turnPage')
+      // The caption changes immediately. Check that the 3D camera
+      // actually crossed the spine before inspecting the other page.
+      await p.waitForFunction((x) => displayAt('book').x < x - innerWidth * 0.56, left)
+      await p.waitForTimeout(240)
+      await p.snap('-second')
+    }
+    assert.match(await p.textContent('#arrivalWords'), /alien machines still work/)
+    await p.act('#turnPage')
+    await p.waitForSelector('#arrivalWords:has-text("my ticket can fly")')
+    assert.equal(await p.textContent('#arrivalWords'), asides.wing)
+    await p.snap('-wing')
     await pass('gate')
     await p.waitForFunction(() => onStage('Standby'))
-    assert.equal(await p.evaluate(() => takes.length), 0)
-    await p.wake()
-    await take('wing')
+    assert.deepEqual(await p.evaluate(() => takes.map((t) => t.clip)), ['welcome', 'guest0wing'])
+    assert.equal(await p.isVisible('#welcome'), false)
+    console.log('Private resort welcome, guestbook and return ticket passed')
     await walk(286, true)
     await pass('seek')
     await walk(291)
@@ -156,7 +183,7 @@ await session(
     await p.waitForSelector('#pass', { state: 'hidden' })
     assert(!witness.events.some((r) => r.text === line))
     assert.equal(await witness.isVisible('#pass'), false)
-    assert.equal(await witness.evaluate(() => takes.some((t) => t.clip.startsWith('pilot'))), false)
+    assert.equal(await witness.evaluate(() => takes.some((t) => t.clip.startsWith('guest'))), false)
     await p.act('#journal')
     await p.act('.postmark')
     await p.waitForTimeout(375)
@@ -171,8 +198,8 @@ await session(
     await pass('file')
     await take('here')
     assert.deepEqual(
-      await p.evaluate(() => takes.map((t) => t.clip).filter((c) => c.startsWith('pilot'))),
-      ['wing', 'button', 'fit', 'think', 'memory', 'here'].map((k) => 'pilot0' + k),
+      await p.evaluate(() => takes.map((t) => t.clip).filter((c) => c.startsWith('guest'))),
+      ['wing', 'button', 'fit', 'think', 'memory', 'here'].map((k) => 'guest0' + k),
     )
     await p.act('#stub')
     await p.act('.postmark')
@@ -181,10 +208,10 @@ await session(
     console.log('Six private thoughts, real assembly, replay, city survey and stamps passed')
     await witness.act('#help')
     await witness.waitForSelector('[data-op=guide][data-arg=parts]')
-    await witness.selectOption('#pilotVoice', '1')
-    await witness.act('#pilotSample')
-    await witness.waitForFunction(() => takes.some((t) => t.clip === 'pilot1wing'))
-    await witness.selectOption('#pilotVoice', 'quiet')
+    await witness.selectOption('#guestVoice', '1')
+    await witness.act('#guestSample')
+    await witness.waitForFunction(() => takes.some((t) => t.clip === 'guest1wing'))
+    await witness.selectOption('#guestVoice', 'quiet')
     await witness.act('[data-op=guide][data-arg=parts]')
     await witness.waitForSelector('#pass')
     await witness.waitForFunction(() => onStage('Standby'))
@@ -194,11 +221,11 @@ await session(
     await witness.reload()
     await witness.waitForSelector('#cover', { state: 'hidden' })
     await witness.act('#help')
-    assert.equal(await witness.inputValue('#pilotVoice'), 'quiet')
-    assert(await witness.isDisabled('#pilotSample'))
+    assert.equal(await witness.inputValue('#guestVoice'), 'quiet')
+    assert(await witness.isDisabled('#guestSample'))
     await witness.act('#close')
     assert.equal(await witness.isVisible('#pass'), false)
-    console.log('Returning pilot, deep voice, opt-in, stow and remembered captions passed')
+    console.log('Returning guest, deep voice, opt-in, stow and remembered captions passed')
   },
 )
 
@@ -219,8 +246,9 @@ await session(
         await p.locator('#interact', { hasText: 'Stop walking' }).waitFor({ state: 'hidden' })
       }
     }
-    await p.wake()
-    await p.waitForFunction(() => takes.some((t) => t.clip === 'pilot0wing'))
+    await p.act('#skipWelcome')
+    await p.waitForSelector('#pass')
+    assert.deepEqual(await p.evaluate(() => takes.map((t) => t.clip)), [])
     await follow('voices', [286, 296, 297, 298, 300, 301, 303])
     await p.act('#stub')
     await p.waitForSelector('.verse')

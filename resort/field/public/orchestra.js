@@ -1,6 +1,6 @@
 import { durations, ambientScore } from './acoustics.js'
 import { spin, letterAt } from './arcade.js'
-// Durations are in wall-clock seconds. Voices play independently of the pilot's
+// Durations are in wall-clock seconds. Voices play independently of the guest's
 // hands, and all the sounds of a room can be stopped on a single boundary.
 export const lifetime = {
   ...durations,

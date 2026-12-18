@@ -58,7 +58,7 @@ try {
     const { cardinal } = await import('/layout.js')
     const keys = [...Array.from({ length: 69 }, (_, i) => i), 116, 117, 128, 129, 130]
     for (const k of keys) if (art.thumbnail(k).length < 1250) throw Error('Empty icon ' + k)
-    const pose = { id: 'test', x: 0, z: 4.1, name: 'Pilot', color: 0, angle: 0 }
+    const pose = { id: 'test', x: 0, z: 4.1, name: 'Guest', color: 0, angle: 0 }
     art.sync([pose], pose.id, () => {})
     const surface = document.querySelector('#scene')
     const sample = document.createElement('canvas')

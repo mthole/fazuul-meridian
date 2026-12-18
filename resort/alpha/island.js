@@ -41,7 +41,7 @@ export class Island {
     if (!playing && game.people.size >= capacity) return ws.close(1013, 'Full')
     const send = (message) => {
       if (ws.readyState !== 1 || ws.bufferedAmount >= 262144) return false
-      // Account binding and the pilot lookup key stay server-side.
+      // Account binding and the guest lookup key stay server-side.
       const frame = JSON.stringify(
         message.t === 'hello' ? { t: 'hello', id: message.id, fresh: message.fresh } : message,
       )
@@ -49,7 +49,7 @@ export class Island {
       ws.send(frame)
       return true
     }
-    const p = game.join(send, account.pilot, playing?.p.id, account.handle)
+    const p = game.join(send, account.guest, playing?.p.id, account.handle)
     p.retire = () => ws.close(4001, 'Moved to another device')
     const entry = { p, ws, game }
     this.current.set(account.id, entry)
@@ -87,13 +87,13 @@ export class Island {
     const now = Date.now()
     const rows = this.db
       .prepare(
-        'SELECT id,handle,pilot,joined,visits,lastPlay,suspended,assisted FROM accounts ORDER BY lastPlay DESC,joined DESC',
+        'SELECT id,handle,pilot AS guest,joined,visits,lastPlay,suspended,assisted FROM accounts ORDER BY lastPlay DESC,joined DESC',
       )
       .all()
     const users = rows
-      .map(({ pilot, ...account }) => {
+      .map(({ guest, ...account }) => {
         const active = this.current.get(account.id)
-        const d = active?.p.d || (pilot && this.game.load(pilot))
+        const d = active?.p.d || (guest && this.game.load(guest))
         return { ...account, online: !!active, alias: d?.name, location: d ? rooms[d.room]?.title : null }
       })
       .sort((a, b) => Number(b.online) - Number(a.online))
@@ -144,7 +144,7 @@ export class Island {
       return { name }
     }
     const { id } = data
-    check(Number.isSafeInteger(id) && a.account(id), 'Traveler not found.', 404)
+    check(Number.isSafeInteger(id) && a.account(id), 'Guest not found.', 404)
     if (action === 'rescue') return this.rescue(id)
     if (action === 'recover') return a.issue(1, 1, id)
     if (['suspend', 'reinstate', 'disconnect'].includes(action)) {

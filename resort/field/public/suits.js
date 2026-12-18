@@ -1,12 +1,12 @@
-import { pilot, destroy, ring, ion, light, PI } from './forms.js'
+import { makeGuest, destroy, ring, ion, light, PI } from './forms.js'
 import { ease, envelope } from './acting.js'
 
 // Keep a single animated skeleton. Replace it at the narrowest point of
-// the column and keep this pilot's world position and input throughout.
+// the column and keep this guest's world position and input throughout.
 function replace(a) {
   const old = a.root,
     small = !!a.p.zleen
-  const next = pilot(old.parent, a.color, small)
+  const next = makeGuest(old.parent, a.color, small)
   next.root.position.copy(old.position)
   next.root.quaternion.copy(old.quaternion)
   next.root.visible = old.visible
@@ -153,7 +153,7 @@ export function wardrobe(players) {
   }
   function draw(t, room) {
     for (const [k, a] of fading) {
-      // A fast reconnect gets a new socket id. Never show that pilot twice.
+      // A fast reconnect gets a new socket id. Never show that guest twice.
       const back =
         a.disconnected &&
         [...players.values()].some((v) => !v.p.afar && v.p.name === a.p.name && v.color === a.color)

@@ -17,6 +17,7 @@ const compressed = new Map([[mapPath, gzipSync(surface, { level: 3 })]])
 const audio = gameAudio()
 const content = {
   '/': 'public/index.html',
+  '/mark.svg': '../alpha/site/mark.svg',
   '/three.js': '../node_modules/three/build/three.module.js',
   '/three.core.js': '../node_modules/three/build/three.core.js',
   '/body.woff2': '../node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2',

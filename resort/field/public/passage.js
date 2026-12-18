@@ -10,7 +10,7 @@ import {
   batch,
   seeded,
   destroy,
-  pilot,
+  makeGuest,
   pose,
   brass,
   ink,
@@ -399,7 +399,7 @@ export function passages(engine, eye, players, reduced) {
     for (const key of [id, ...party.filter((k) => k !== id).slice(0, 8)]) {
       const a = players.get(key)
       if (!a || a.p.afar) continue
-      const visitor = pilot(actors, a.color, a.zleen)
+      const visitor = makeGuest(actors, a.color, a.zleen)
       visitor.key = key
       if (a.ghost) ring(visitor.root, '#76ffed', 0, 1.368, 0, 0.67, 0.014, true)
       const j = guests.length

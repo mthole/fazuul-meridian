@@ -59,17 +59,17 @@ export function fly(a, clock, dt, players, rain, ground, still = false) {
     threat = null,
     danger = 4.07
   if (!still && rain < 0.38)
-    for (const pilot of players.values()) {
-      if (pilot.ghost || pilot.obscured || pilot.shift) continue
-      const pos = pilot.root.position
+    for (const guest of players.values()) {
+      if (guest.ghost || guest.obscured || guest.shift) continue
+      const pos = guest.root.position
       const d = Math.hypot(a.x - pos.x, a.z - pos.z)
       const u = Math.hypot(a.homeX - pos.x, a.homeZ - pos.z)
-      if (pilot.run > 0.32 && d < danger) {
+      if (guest.run > 0.32 && d < danger) {
         threat = pos
         danger = d
-      } else if (pilot.run < 0.155 && u < range) {
+      } else if (guest.run < 0.155 && u < range) {
         range = u
-        target = pilot
+        target = guest
       }
     }
   a.sound = null
@@ -94,7 +94,7 @@ export function fly(a, clock, dt, players, rain, ground, still = false) {
     a.visitor = target?.p.id
   }
   a.patience = target ? a.patience + dt : 0
-  // Come close once, then circle back to the stand, even if the pilot
+  // Come close once, then circle back to the stand, even if the guest
   // leaves the tab open. A new arrival or fresh approach can invite it back.
   const inspecting = target && a.patience > 1.28 && a.patience < 8.13
   const startled = !still && a.alarm > 1.64
@@ -144,16 +144,16 @@ export function fly(a, clock, dt, players, rain, ground, still = false) {
   a.x = still ? x : a.x + dx
   a.z = still ? z : a.z + dz
   // Raise the whole arc ahead of fixed objects, then the wing tips clear
-  // the rim even at full extension. A concealed pilot leaves no updraft.
+  // the rim even at full extension. A concealed guest leaves no updraft.
   for (const o of a.obstacles) {
     const gap = Math.hypot(a.x - o.x, a.z - o.z) - o.r
     const safety = clamp((2.76 - gap) / 1.67)
     lift = Math.max(lift, (o.top + 1.03) * safety)
   }
   if (!still)
-    for (const pilot of players.values()) {
-      if (pilot.ghost || pilot.obscured || pilot.shift || pilot.zleen) continue
-      const pos = pilot.root.position
+    for (const guest of players.values()) {
+      if (guest.ghost || guest.obscured || guest.shift || guest.zleen) continue
+      const pos = guest.root.position
       const gap = Math.hypot(a.x - pos.x, a.z - pos.z)
       lift = Math.max(lift, 3.22 * clamp((2.84 - gap) / 1.26))
     }

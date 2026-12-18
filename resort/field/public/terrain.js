@@ -283,7 +283,7 @@ export function bakeLand(plan) {
   }
   // The paths in the old maze sometimes wind back to their own clearing.
   // Carve all of them at bake time, including the return side. No geometry
-  // is attached to the active room or to the movements of another pilot.
+  // is attached to the active room or to the movements of another guest.
   // Only wear the soil lightly in the middle of a bend so that crossings
   // read as a patch of undergrowth instead of a paved junction.
   for (const road of plan.arcs) {

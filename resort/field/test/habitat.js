@@ -19,7 +19,7 @@ async function probe(p) {
     (s) =>
       s +
       `
-    window.pilot=S
+    window.guest=S
     window.dial=phase=>{
       const {x,z}=S.room.center
       S.sunrise=phase+.45*x+.19*z-performance.now()/1000
@@ -33,15 +33,15 @@ async function probe(p) {
       s +
       `
     window.inspectSky=()=>{
-      const own=players.get(window.pilot.id)
+      const own=players.get(window.guest.id)
       const ray=flock?.find(a=>a.id===roomData.id)
       const seen=name=>!!world.getObjectByName(name)?.visible
       const beams=world.getObjectByName('Light through leaves')
       const rain=world.getObjectByName('Passing shower')
       const cast=Array.from(players.values()).filter(a=>!a.p.afar)
       return {
-        time:window.pilot.sunrise+performance.now()/1000,
-        yaw:window.pilot.yaw,heading:window.pilot.heading,
+        time:window.guest.sunrise+performance.now()/1000,
+        yaw:window.guest.yaw,heading:window.guest.heading,
         beams:seen(beams.name),pollen:seen('Windborne pollen'),
         shower:rain.visible,wet:rain.material.uniforms.strength.value,
         ripple:seen('Rain on the path'),mode:ray?.mode,
@@ -88,7 +88,7 @@ await session(
     })
     await scene(b, () => inspectSky().beams && inspectSky().bird)
     const early = await a.evaluate(() => inspectSky())
-    await scene(a, () => inspectSky().focus === 'pilot' && Math.abs(inspectSky().neck) > 0.16)
+    await scene(a, () => inspectSky().focus === 'guest' && Math.abs(inspectSky().neck) > 0.16)
     await a.snap('-company')
     await a.command('combine 1 2')
     await Promise.all(
@@ -132,7 +132,7 @@ await session(
     await a.snap('-bank')
     assert(!(await a.evaluate(() => inspectSky().lost)))
     console.log(
-      'Shared sky, rain, shelter, two-pilot gaze, public assembly reaction, wildlife and reduced motion passed.',
+      'Shared sky, rain, shelter, two-guest gaze, public assembly reaction, wildlife and reduced motion passed.',
     )
   },
 )

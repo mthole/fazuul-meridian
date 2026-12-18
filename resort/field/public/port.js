@@ -211,7 +211,7 @@ function tables(root) {
     for (const j of [-1, 1]) jewel(rim, shell, side * 0.644, j * 0.312, 0.07, 0.021)
   }
   // Three groups of four partially illuminated numeral cells, then a
-  // wedge inscription. The pilot never resolves a readable address.
+  // wedge inscription. The guest never resolves a readable address.
   const rows = []
   for (let r = 0; r < 3; r++) {
     const y = (1 - r) * 0.184

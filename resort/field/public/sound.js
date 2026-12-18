@@ -22,7 +22,7 @@ let ctx,
   on = false
 let volume = setting('meridianVolume', 0.45),
   level = setting('meridianEffects', 0.69),
-  // Older pilots had a single effects fader. Carry its balance (including
+  // Older guests had a single effects fader. Carry its balance (including
   // silence) into their first visit, then remember each channel separately.
   voices = setting('meridianVoices', Math.round(level * 80) / 100)
 // The mastered tracks are much louder than a short synthesized click.
@@ -164,16 +164,16 @@ export function replayVoice(clip, end) {
   lastRecital = dialogue.play({ clip, delay: 0 }, 0, 1, end)
   return lastRecital?.stop
 }
-export function announce(clip, delay = 0) {
+export function announce(clip, delay = 0, seek) {
   if (!on || !voices || document.hidden || !clip) return
   lastAnnouncement?.stop()
-  const voice = (lastAnnouncement = dialogue.play({ clip, delay }, 0, 1))
+  const voice = (lastAnnouncement = dialogue.play({ clip, delay, seek }, 0, 1))
   return voice.stop
 }
-// No networked action or dialogue history for a pilot thinking aloud.
-export function innerVoice(clip, onEnd) {
+// No networked action or dialogue history for a guest thinking aloud.
+export function innerVoice(clip, onEnd, seek) {
   if (!on || !voices || document.hidden) return
-  return dialogue?.play({ clip }, 0, 0.55, onEnd)?.stop
+  return dialogue?.play({ clip, seek }, 0, 0.55, onEnd)?.stop
 }
 export function playCue(what) {
   if (on && level > 0) return mix.play(typeof what === 'string' ? { what } : what)
@@ -287,7 +287,7 @@ export function score(m, origin, target, listener, eye) {
   else mix.play(m, { pan: a.pan, gain, cutoff })
 }
 
-// Room cues are not gestures. They can keep playing while a pilot works,
+// Room cues are not gestures. They can keep playing while a guest works,
 // but must stop when the listener crosses the boundary.
 export const soundEpoch = () => (on && (level || voices) && !document.hidden ? epoch : -1)
 export function roomSound(m, origin, target, listener, eye, points) {

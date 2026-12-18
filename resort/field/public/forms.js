@@ -268,7 +268,7 @@ function tailor(root, signal) {
     }
   }
 }
-export function pilot(p, tint = 0, zleen = false) {
+export function makeGuest(p, tint = 0, zleen = false) {
   const c = new T.Color(colors[tint]).getHex()
   const root = group(p),
     body = group(root, 0, 1.02),

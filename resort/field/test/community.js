@@ -143,5 +143,5 @@ await session(
   },
 )
 console.log(
-  'Two pilots, tap targets, signed pages, draft safety, crew calls, etched ruins and anonymous traces passed.',
+  'Two guests, tap targets, signed pages, draft safety, crew calls, etched ruins and anonymous traces passed.',
 )

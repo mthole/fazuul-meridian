@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#071c25" />
     <meta
       name="description"
-      content="Explore an alien island with friends in Fazuul, a multiplayer 3D puzzle adventure that runs in your browser."
+      content="Stranded on a luxury resort planet, put alien machines back together with other guests to find a way home. A multiplayer 3D puzzle adventure in your browser."
     />
     <title>Fazuul · Meridian</title>
     <link rel="icon" href="/sun.svg" />
@@ -31,8 +31,8 @@
         <div class="kicker"><i></i>Multiplayer puzzle adventure</div>
         <h1><img src="/mark.svg" alt="Fazuul" width="654" height="125" /></h1>
         <p>
-          Flights are grounded. Explore an alien island, piece together strange machines and find a way home
-          with friends.
+          You’ve booked seven days on Fazuul, a luxury resort planet built around an ancient alien city.
+          Return travel included.
         </p>
         <div class="enter">
           <button class="go" id="play">
@@ -63,7 +63,7 @@
         ><a href="/source.tar.gz" download>Source code <span aria-hidden="true">↓</span></a>
       </div>
       <div class="location">
-        <span>001 &nbsp; / &nbsp; Spaceport Tarmac</span>
+        <span>Spaceport Tarmac</span>
         <button class="control" id="motion" aria-label="Pause scene" title="Pause scene" hidden>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
             <path d="M3 2h3v12H3zm7 0h3v12h-3z" />
@@ -91,7 +91,7 @@
             placeholder="Enter your code"
         /></label>
         <label id="handleLabel"
-          >Pilot ID<input
+          >Guest ID<input
             id="handle"
             name="handle"
             minlength="3"
@@ -115,8 +115,8 @@
             placeholder="At least 12 characters"
         /></label>
         <p id="problem" role="alert"></p>
-        <button class="go" id="submit">Create pilot</button>
-        <button class="switch" type="button" id="other">Already a pilot? Sign in</button>
+        <button class="go" id="submit">Create guest account</button>
+        <button class="switch" type="button" id="other">Already a guest? Sign in</button>
       </form>
       <section id="account" hidden>
         <button class="go" id="resume">Return to game</button
@@ -130,8 +130,8 @@
           Technologies.
         </p>
         <p>
-          Built with Three.js, Space Grotesk and IBM Plex Mono.
-          Music and voices created with ElevenLabs for use only with Fazuul · Meridian.
+          Built with Three.js, Space Grotesk and IBM Plex Mono. Music and voices created with ElevenLabs for
+          use only with Fazuul · Meridian.
         </p>
         <p>
           The game code is free software under
@@ -144,35 +144,36 @@
         </p>
         <h3>Your data</h3>
         <p>
-          Use a nickname. The host stores your pilot ID, password hash, sign-in sessions, play times
-          and game progress on the server and in backups. The host can see your in-game location.
-          Cloudflare carries the connection. Contact your host for recovery or removal.
+          Use a nickname. The host stores your guest ID, password hash, sign-in sessions, play times and game
+          progress on the server and in backups. The host can see your in-game location. Cloudflare carries
+          the connection. Contact your host for recovery or removal.
         </p>
         <p>
-          Visitors can read your signed guestbook notes and trail marks. You can erase your entries,
-          and the host can remove them. Departures shows the last ten pilots to make it home.
-          Chat and crew calls stay out of the save.
+          Visitors can read your signed guestbook notes and trail marks. You can erase your entries, and the
+          host can remove them. Departures shows the last ten guests to make it home. Chat and crew calls stay
+          out of the save.
         </p>
       </section>
       <section id="instructions" hidden>
         <p>
-          <strong>Start at the spaceport.</strong> Follow the paper plane west through the circular gate.
-          Tap your ticket for a lead or tuck it away and explore. Try fitting loose parts together
-          in your pack. Your notebook remembers clues.
+          <strong>Beam down to the spaceport.</strong> The staff have vanished and the return beam is offline.
+          Find the first guest’s note or follow your paper plane west through the circular gate. Tap your
+          ticket for a lead or tuck it away and explore. Try fitting loose parts together in your pack. Your
+          notebook remembers clues.
         </p>
         <p>
           <strong>On a phone</strong> use the left stick to walk and drag the view to look around. Tap signs,
-          objects and travelers to interact.
+          objects and guests to interact.
         </p>
         <p>
-          <strong>On a computer</strong> walk with WASD or both mouse buttons. Turn left with Q and right
-          with E. Left-drag to look around or right-drag to steer. Press F or Space to interact and H for help.
+          <strong>On a computer</strong> walk with WASD or both mouse buttons. Turn left with Q and right with
+          E. Left-drag to look around or right-drag to steer. Press F or Space to interact and H for help.
         </p>
         <p>
-          Sign the guestbook by the west gate or tap the player count to find a crew, change your suit
-          or return to your account. Crews meet on the tarmac. Bring two friends for the final escape.
-          Tap the speaker to mute or resume the sound. Open Help to find your ticket, adjust music,
-          effects and voices, or switch your pilot’s thoughts to captions.
+          Sign the guestbook by the west gate or tap the player count to find a crew, change your suit or
+          return to your account. Crews meet on the tarmac. Bring two friends for the final escape. Tap the
+          speaker to mute or resume the sound. Open Help to find your ticket, adjust music, effects and
+          voices, or switch your thoughts to captions.
         </p>
       </section>
     </dialog>

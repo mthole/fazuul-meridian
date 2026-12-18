@@ -166,7 +166,7 @@ export async function startAlpha({
         return json(res, { ok: true })
       }
       check(['/api/join', '/api/login', '/api/recover'].includes(path), 'Not found.', 404)
-      check(!user, 'Sign out before changing travelers.', 409)
+      check(!user, 'Sign out before switching guest accounts.', 409)
       const mode = path.slice(5)
       const id = await accounts.authenticate(mode, data)
       if (mode === 'recover') {

@@ -68,7 +68,7 @@ test('Static plays once on a new landing, never on resync or reconnect', (t) => 
       other.log.findIndex((e) => e.t === 'frame' && !e.visitors.some((u) => u.id === back.id)),
   )
 })
-test('Only locally visible pilots dissolve on disconnect', (t) => {
+test('Only locally visible guests dissolve on disconnect', (t) => {
   const { g, add, reset } = scene(t)
   const near = add(12),
     detector = add(12, [42]),
@@ -337,7 +337,7 @@ test('Only completed words are revealed. Payout is private and supports a trade 
   const n = a.d.crackers
   assert.equal(a.cue('payout').count, n)
   assert.equal(b.cue('payout'), undefined)
-  assert(a.log.find((m) => m.text?.includes('Trade with nearby pilots')))
+  assert(a.log.find((m) => m.text?.includes('Trade with nearby guests')))
   a.say('give ' + (n - 1) + ' crackers to Buddy')
   assert.equal(a.d.crackers, 1)
   assert.equal(b.d.crackers, n - 1)
@@ -490,7 +490,7 @@ test('Automatic opening, consent and switch state share a timer across both lock
   assert.equal(a.cue('flood').on, false)
   assert.deepEqual([a.d.x, a.d.z], [x, z])
 })
-test('Hopper, console, coils, failed transfer and release agree across rooms. A bad address never leaves the pilot', (t) => {
+test('Hopper, console, coils, failed transfer and release agree across rooms. A bad address never leaves the guest', (t) => {
   const { g, w, add, reset } = scene(t)
   const seat = add(320, [129, 128]),
     console = add(321),

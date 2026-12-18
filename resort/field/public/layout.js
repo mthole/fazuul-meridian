@@ -159,7 +159,7 @@ export function constrain(p, room, prior) {
   const long = p.x * c.x + p.z * c.z,
     across = p.x * c.z - p.z * c.x
   if (road?.curve && long > lead) {
-    // Slot the walkway between the trees only after the pilot has lined up.
+    // Slot the walkway between the trees only after the guest has lined up.
     // Outside the mouth, slide along the edge without a sideways snap.
     const on = Math.abs(across) <= road.width || (prior && prior.x * c.x + prior.z * c.z > lead + 0.001)
     const n = on ? Math.min(boundary(road) + 2.48, long) : lead

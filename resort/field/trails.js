@@ -135,7 +135,7 @@ export function physicalTrails(rooms, sites) {
     sites[id] = coords
   }
   for (const walk of walks) for (let i = 1; i < walk.length; i++) link(walk[i - 1], walk[i])
-  // The tarmac's force field lets pilots enter but never leave. All
+  // The tarmac's force field lets guests enter but never leave. All
   // three historical approaches now meet at the same visible opening.
   graph.get(199).W = 1
   for (const r of wild) {

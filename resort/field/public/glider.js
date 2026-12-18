@@ -69,8 +69,10 @@ export function glider(landscape) {
   )
   shadow.rotation.x = -Math.PI * 0.5
   shadow.visible = false
-  return function fly(t, dt, state, room, art, surface, still, eye) {
-    const next = state.flight
+  return function fly(t, dt, state, room, art, surface, still, eye, opening) {
+    const folding = opening && state.welcome.stage === 'fold'
+    const next = folding ? { dir: 'W' } : state.flight
+    left.scale.y = right.scale.y = 1
     const part = next?.goal === 'take' && art.parts.floats.find((o) => o.k === next.k && o.q.visible)
     const site = next && !next.dir && (next.goal === 'chart' || next.goal === 'voices')
     const tag = part?.el || (site && art.el)
@@ -112,8 +114,8 @@ export function glider(landscape) {
     aim.x += room.center.x
     aim.z += room.center.z
     aim.y = surface(aim.x, aim.z) + height + (still ? 0 : Math.sin(t * 2.58) * 0.12)
-    if (!plane.visible || plane.position.distanceToSquared(aim) > 24 * 24) {
-      appeared = t
+    if (folding || !plane.visible || plane.position.distanceToSquared(aim) > 24 * 24) {
+      appeared = folding ? t - 1 : t
       plane.position.copy(aim)
       heading = yaw
     }
@@ -143,5 +145,6 @@ export function glider(landscape) {
     shadow.scale.set(size * 0.44, size * 0.235, 1)
     shadow.rotation.z = heading
     plane.visible = shadow.visible = true
+    if (folding) opening.launch(state.welcome, plane, shadow)
   }
 }

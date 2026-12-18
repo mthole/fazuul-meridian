@@ -43,7 +43,7 @@ try {
    const one=players.get(id)
    if(one)window.walkFrames.push({
     room:roomId, time:t,
-    pilot:one.root.position.toArray(),eye:eye.position.toArray(),
+    guest:one.root.position.toArray(),eye:eye.position.toArray(),
     yaw, first, instance:sceneArt.root.id,
     neighbors:[...blocks.values()].filter(v=>v.root.visible).map(v=>[v.room.id,v.root.id]),
     guests:[...players.values()].filter(v=>v!==one).map(v=>[v.root.id,...v.root.position.toArray()])
@@ -55,6 +55,9 @@ try {
       await route.fulfill({ response, body })
     })
     await p.goto(url)
+    await p.waitForSelector('#beam')
+    await p.keyboard.press('Escape')
+    await p.waitForSelector('#online.connected')
     await p.waitForFunction(() => window.walkFrames?.length > 12)
     return p
   }
@@ -81,7 +84,7 @@ try {
   )
   await a.keyboard.down('Shift')
   await a.keyboard.down('w')
-  await a.waitForFunction(() => window.walkFrames.at(-1).pilot[0] < 21)
+  await a.waitForFunction(() => window.walkFrames.at(-1).guest[0] < 21)
   await photo(b, 'Waiting')
   await at(a, 286)
   await photo(a, 'Arrival')
@@ -102,7 +105,7 @@ try {
       prev.neighbors.some(([id, key]) => id === here.room && key === here.instance),
       'next block remained resident',
     )
-    const gap = prev.pilot[0] - here.pilot[0]
+    const gap = prev.guest[0] - here.guest[0]
     const eyeGap = prev.eye[0] - here.eye[0]
     assert.ok(gap >= 0 && gap < 1.3, 'no step skipped at a boundary')
     assert.ok(Math.abs(eyeGap - gap) < 0.02, 'camera retains distance')
@@ -130,7 +133,7 @@ try {
   await b.tap('#rose .S')
   await at(b, 289)
   await b.tap('#rose .W')
-  await b.waitForFunction(() => window.walkFrames.at(-1).pilot[0] < -16)
+  await b.waitForFunction(() => window.walkFrames.at(-1).guest[0] < -16)
   await b.tap('#interact')
   await b.waitForTimeout(300)
   const parked = (await sample(b)).at(-1)
@@ -140,7 +143,7 @@ try {
   await b.waitForFunction(() => window.walkFrames?.length > 10)
   const resumed = (await sample(b)).at(-1)
   assert.equal(resumed.room, parked.room)
-  assert.ok(Math.abs(parked.pilot[0] - resumed.pilot[0]) < 0.55)
+  assert.ok(Math.abs(parked.guest[0] - resumed.guest[0]) < 0.55)
   await b.tap('#rose .W')
   await at(b, 285)
   await b.locator('#interact', { hasText: 'Stop walking' }).waitFor({ state: 'hidden' })

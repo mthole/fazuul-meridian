@@ -147,6 +147,49 @@ export function foley(ctx, bus) {
     const pitch = pitches[m.tone] ?? [392, 440, 493.88, 587.33, 659.26][(m.k ?? 0) % 5]
     const failed = m.bad
     switch (v) {
+      case 'holiday':
+        bell(0, 587.33, 0.052, 1.35)
+        bell(0.2 / len, 880, 0.043, 1.17)
+        break
+      case 'resortBeam':
+        air(0, 410, 2450, 0.92, 0.072, 0.36, 0.71)
+        for (const f of [162, 324, 486]) tone(0, f, f * 2.26, 0.92, 0.016, 0.44)
+        thump(0.47 / len, 0.33)
+        bell(0.52 / len, 1174.66, 0.021, 0.87)
+        break
+      case 'deskBell':
+        snap(0, 1.23, 0.193)
+        bell(0.016, 1107.6, 0.048, 1.93)
+        tone(0.018, 1111, 1111, 1.45, 0.014)
+        break
+      case 'flaps':
+        snap(0, 0.56, 0.38)
+        for (let i = 0; i < 19; i++) {
+          const at = (0.06 + i * 0.045 + 0.006 * Math.cos(i * 1.7)) / len
+          const f = 1 + 0.24 * Math.sin(i * 12.1)
+          air(at, 3100 * f, 1100, 0.069, 0.071, 0.0018, 0.69)
+          tone(at, 580 * f, 276, 0.061, 0.031, 0.0017, 'triangle')
+        }
+        snap(0.916 / len, 0.48, 0.51)
+        bell(0.982 / len, 329.63, 0.043, 0.93)
+        bell(1.196 / len, 220, 0.04, 1.19)
+        break
+      case 'paper':
+      case 'crease':
+        for (const at of [0, 0.166, 0.288]) {
+          air(at / len, 4100, 1690, 0.244, 0.044, 0.074, 0.71)
+          air(at / len, 758, 432, 0.219, 0.079, 0.069, 0.62)
+        }
+        if (v === 'crease') {
+          snap(0.351 / len, 1.49, 0.18)
+          air(0.42 / len, 488, 1497, 1.18, 0.054, 0.345, 0.63)
+        }
+        break
+      case 'paperFlight':
+        bell(0, 587.33, 0.03, 1.22)
+        bell(0.24 / len, 880, 0.026, 1.14)
+        bell(0.51 / len, 1174.66, 0.015, 1.11)
+        break
       case 'room':
         roomScore(m, {
           tone,

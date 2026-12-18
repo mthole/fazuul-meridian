@@ -1,6 +1,6 @@
 // A miniature 3D set filmed into the north wall. Everything (including
 // lip movement, cuts and caption placement) is sampled from the room clock.
-// No pilot or room objects are copied into the miniature.
+// No guest or room objects are copied into the miniature.
 import * as T from './three.js'
 import {
   group,

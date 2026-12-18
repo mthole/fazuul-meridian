@@ -33,7 +33,9 @@ try {
       const msg = JSON.parse(data)
       if (!guest && msg.t === 'join') {
         guest = game.join((m) => {
-          socket.send(JSON.stringify(m))
+          // The landing page shows two returning guests with their tickets stowed.
+          if (m.t === 'ticket') return true
+          socket.send(JSON.stringify(m.t === 'hello' ? { ...m, fresh: false } : m))
           return true
         })
         friend = game.join(() => true)

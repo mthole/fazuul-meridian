@@ -11,7 +11,7 @@ const probe = `
   if(suit)window.steps.push({
     room:roomId,first,yaw,straight:state.straight,physical:state.physicalJungle,
     suit:suit.id,turn:physical.turn??0,fold:!!crossing,
-    x:pilotAt.x,z:pilotAt.z,dx:pos.x,dz:pos.z,arm,
+    x:guestAt.x,z:guestAt.z,dx:pos.x,dz:pos.z,arm,
     label:document.querySelector('#district').textContent,
     others:[...players.values()].filter(a=>a.root!==suit && a.root.visible).map(a=>a.p.name)
   })
@@ -77,7 +77,7 @@ async function check(p, route, first = false, straight = false) {
 await session(
   (game, add) => {
     const key = add('Fable', 262, [], 0, 0, 1)
-    for (const pilot of game.people.values()) pilot.d.angle = Math.PI
+    for (const guest of game.people.values()) guest.d.angle = Math.PI
     return [key, add('Amber', 259, [], 2.4, -7, 3), add('Sable', 81, [], 0, 0, 4)]
   },
   async ({ open }) => {
@@ -91,11 +91,11 @@ await session(
     const walk = await check(p, [262, 259], false, true)
     assert(
       walk.some((s) => s.others.includes('Amber')),
-      'other pilot never visible',
+      'other guest never visible',
     )
     await observer.close()
     await p.snap('PhysicalForest')
-    console.log('Held forward from the derelict, crossed into the forest and met another pilot.')
+    console.log('Held forward from the derelict, crossed into the forest and met another guest.')
     await begin(p)
     for (const [d, n] of [
       ['E', 269],

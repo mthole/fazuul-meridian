@@ -24,7 +24,7 @@ function crew() {
   let time = 100
   const db = new DatabaseSync(':memory:')
   const g = new Game(db, () => time)
-  const pilot = () => {
+  const guest = () => {
     const last = {}
     const p = g.join((m) => {
       if (m.t === 'district') {
@@ -45,7 +45,7 @@ function crew() {
   }
   return {
     g,
-    pilot,
+    guest,
     db,
     tick: (ms) => {
       time += ms
@@ -54,8 +54,8 @@ function crew() {
   }
 }
 test('the custodian crosses every street in a full patrol without jumping', () => {
-  const { g, pilot, db, tick } = crew()
-  pilot()
+  const { g, guest, db, tick } = crew()
+  guest()
   const route = new Set()
   for (let n = 0; n < 54; n++) {
     const old = rooms[g.world.gwirg.at],
@@ -73,8 +73,8 @@ test('the custodian crosses every street in a full patrol without jumping', () =
   db.close()
 })
 test('streets align to both neighboring origins and cross every seam without a jump', () => {
-  const { g, pilot, db } = crew(),
-    { p, d, last, move } = pilot()
+  const { g, guest, db } = crew(),
+    { p, d, last, move } = guest()
   g.world.wall = true
   let count = 0
   for (const r of rooms) {
@@ -103,8 +103,8 @@ test('streets align to both neighboring origins and cross every seam without a j
   db.close()
 })
 test('walls, oblique collisions and closed doors stop walkers on either side', () => {
-  const { g, pilot, db } = crew(),
-    { p, d, move } = pilot()
+  const { g, guest, db } = crew(),
+    { p, d, move } = guest()
   g.enter(p, 299)
   d.z = 0
   for (let i = 0; i < 42; i++) move(d.x + 0.81, 0)
@@ -125,9 +125,9 @@ test('walls, oblique collisions and closed doors stop walkers on either side', (
   db.close()
 })
 test('a second guest sees one walker at the same world position across the boundary', () => {
-  const { g, pilot, db } = crew(),
-    a = pilot(),
-    b = pilot()
+  const { g, guest, db } = crew(),
+    a = guest(),
+    b = guest()
   g.enter(b.p, 286)
   g.flush()
   assert.ok(b.last.frame.passers.some((v) => v.id === a.p.id))
@@ -148,8 +148,8 @@ test('a second guest sees one walker at the same world position across the bound
 })
 
 test('the four-crossing cache streams deltas and forgets a closing passage', () => {
-  const { g, pilot, db } = crew()
-  const { p, last } = pilot()
+  const { g, guest, db } = crew()
+  const { p, last } = guest()
   assert.ok(last.area.some((b) => b.id === 289))
   assert.ok(last.area.length > 6)
   const keep = last.area.find((b) => b.id === 286)
@@ -199,8 +199,8 @@ if (!physicalJungle) {
   })
 
   test('resuming on a retired ramp cannot cross a shortened trail by standing still', () => {
-    const { g, pilot, db } = crew()
-    const { p, d } = pilot()
+    const { g, guest, db } = crew()
+    const { p, d } = guest()
     g.enter(p, 141)
     const road = rooms[141].roads.E
     d.x = road.length + 10
@@ -247,7 +247,7 @@ if (!physicalJungle) {
     assert.equal(bends, 327)
   })
 
-  test('derelict south and west paths stop at the verge until the pilot turns', () => {
+  test('derelict south and west paths stop at the verge until the guest turns', () => {
     const r = rooms[262]
     for (const d of ['S', 'W']) {
       const c = cardinal[d]
@@ -266,7 +266,7 @@ if (!physicalJungle) {
     }
   })
 
-  test('straight crossings keep both mouths, offsets and other pilots on the original route', () => {
+  test('straight crossings keep both mouths, offsets and other guests on the original route', () => {
     let count = 0,
       returns = 0,
       paired = 0
@@ -291,21 +291,21 @@ if (!physicalJungle) {
           assert(dist(p, position(t, 0.66)) < 0.0001, label)
           const path = curvePosition(r, p)
           const f = crossingFrame(r, path, dest)
-          assert.equal(f.pilot.turn, 0, label)
-          const step = f.local(f.pilot.x, f.pilot.z)
+          assert.equal(f.guest.turn, 0, label)
+          const step = f.local(f.guest.x, f.guest.z)
           assert(Math.abs(step.along - t) < 0.0001 && Math.abs(step.right - 0.66) < 0.0001, label)
-          assert(dist(f.at(f.pilot.x, f.pilot.z), worldPoint(r, p)) < 0.0001, label)
+          assert(dist(f.at(f.guest.x, f.guest.z), worldPoint(r, p)) < 0.0001, label)
           if (f.weight < 1) {
             // The world origin can shift only between the two banks of mist.
             const aligned =
               t < length / 2
                 ? { x: r.center.x + p.x, z: r.center.z + p.z }
                 : { x: dest.center.x + p.x - c.x * length, z: dest.center.z + p.z - c.z * length }
-            assert(dist(f.pilot, aligned) < 0.0001, label)
+            assert(dist(f.guest, aligned) < 0.0001, label)
           }
           if (t >= end) {
             assert.equal(f.weight, 0, label)
-            assert(dist(f.pilot, worldPoint(dest, position(t - length, 0.66))) < 0.0001, label)
+            assert(dist(f.guest, worldPoint(dest, position(t - length, 0.66))) < 0.0001, label)
             break
           }
           const across = f.flat(t, -0.58)

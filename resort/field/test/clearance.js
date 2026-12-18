@@ -1,5 +1,5 @@
 // Test the physical meshes, independently of navigation and server collision.
-// Intersect pilot-sized boxes down each centre line with world-space triangles.
+// Intersect guest-sized boxes down each centre line with world-space triangles.
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'

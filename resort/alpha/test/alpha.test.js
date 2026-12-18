@@ -29,7 +29,7 @@ test('simultaneous redemptions, duplicates, expiry, password recovery and revoca
   const first = accounts.issue()
   const creds = { password: pass(), code: first.code, handle: 'Skyglow' }
   const uses = await Promise.allSettled(
-    ['PilotOne', 'PilotTwo'].map((handle) => accounts.authenticate('join', { ...creds, handle })),
+    ['GuestOne', 'GuestTwo'].map((handle) => accounts.authenticate('join', { ...creds, handle })),
   )
   assert.equal(uses.filter((r) => r.status === 'fulfilled').length, 1)
   const id = uses.find((r) => r.status === 'fulfilled').value
@@ -214,14 +214,14 @@ test('manual, daily, reset and restart snapshots preserve the expected accounts 
   verifyBackup(join(dir, 'backups', name))
   island.shutdown()
   island = new Island(dir)
-  assert.equal(island.accounts.account(id).pilot, guest.key)
+  assert.equal(island.accounts.account(id).guest, guest.key)
   assert.deepEqual(island.game.load(guest.key).bag, [0, 1])
   assert.throws(() => island.control('reset', { confirm: '' }), /RESET ISLAND/)
   assert.equal(island.game.load(guest.key).room, 285)
   const before = island.control('reset', { confirm: 'RESET ISLAND' })
   assert(!island.game.load(guest.key))
   assert.equal(island.accounts.account(id).handle, 'Swimmer')
-  assert.equal(island.accounts.account(id).pilot, null)
+  assert.equal(island.accounts.account(id).guest, null)
   const saved = new DatabaseSync(join(dir, 'backups', before.name), { readOnly: true })
   assert.equal(JSON.parse(saved.prepare('SELECT value FROM field WHERE id=?').get(guest.key).value).room, 285)
   saved.close()

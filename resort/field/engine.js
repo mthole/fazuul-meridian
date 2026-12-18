@@ -184,7 +184,7 @@ export class Game {
       const n = this.inRoom(this.spawn?.room ?? 1).length
       d = {
         room: 1,
-        x: 3.75,
+        x: 0,
         z: n ? (n % 2 ? -1 : 1) * (1 + (n % 4) * 0.55) : 0,
         angle: -Math.PI / 2,
         ...this.spawn,
@@ -195,14 +195,14 @@ export class Game {
         timers: {},
         visits: 0,
         crackers: 0,
-        name: initialName || 'Pilot ' + randomInt(100, 1000),
+        name: initialName || 'Guest ' + randomInt(100, 1000),
         color: this.people.size % colors.length,
         consent: false,
         wins: 0,
       }
       if (d.room === 1) d.ticket = { mode: 'parts' }
     }
-    // Restore only inscriptions this pilot previously read on the prototype.
+    // Restore only inscriptions this guest previously read on the prototype.
     for (const n of d.notes) {
       if (
         (n.room === 202 && n.title === 'Emergency checklist') ||
@@ -225,14 +225,14 @@ export class Game {
     }
     if (this.named(d.name))
       do {
-        d.name = 'Pilot ' + randomInt(100, 1000)
+        d.name = 'Guest ' + randomInt(100, 1000)
       } while (this.named(d.name))
     if (!d.seen.includes(d.room)) d.seen.push(d.room)
     if (!resumeLift(this, d, key)) {
       const layout = this.layout(d.room)
       // Pre-trial saves have no layout flag. A retired trail may now
       // lead somewhere else or end in trees. Resume at its old mouth,
-      // keeping the pilot's clearing, facing and lateral offset.
+      // keeping the guest's clearing, facing and lateral offset.
       if (Boolean(d.physicalJungle) !== physicalJungle && d.room < 285 && d.room !== 1) {
         const dir = blockSide(d.x, d.z),
           road = layout.roads[dir]
@@ -264,7 +264,16 @@ export class Game {
     this.touch(d.room)
     this.online()
     if (!d.timers[62]) this.say(d.room, d.name + ' arrives in a shimmer of static.', p)
-    this.tell(p, fresh ? 'Transit failed. Outbound flights suspended.' : 'Welcome back, ' + d.name + '.')
+    if (fresh && d.room === 1)
+      this.tell(
+        p,
+        'You arrived on Fazuul for a seven-day holiday. The resort staff are missing. Guests can beam in, but the return beam is offline.',
+        'info',
+        undefined,
+        undefined,
+        true,
+      )
+    else if (!fresh) this.tell(p, 'Welcome back, ' + d.name + '.')
     this.flush()
     if (fresh && d.room === 1) privateMoment(p, 'arrivalStatic')
     this.save()
@@ -526,7 +535,7 @@ export class Game {
   }
   sendFrames() {
     if (!this.frames.size) return
-    const pilots = [...this.people.values()]
+    const guests = [...this.people.values()]
     const portrait = ({ id, d }) => ({
       id,
       x: d.x,
@@ -536,14 +545,14 @@ export class Game {
       ghost: !!d.timers[62],
     })
     const neighborhoods = new Map()
-    for (const p of pilots) {
+    for (const p of guests) {
       const room = p.d.room
       if (!neighborhoods.has(room)) neighborhoods.set(room, new Set(this.surroundings(room)))
       const near = neighborhoods.get(room)
       if (!this.frames.has(room) && ![...near].some((n) => this.frames.has(n))) continue
       const visitors = [],
         passers = []
-      for (const u of pilots) {
+      for (const u of guests) {
         if (!this.visible(p, u)) continue
         if (u.d.room === room) visitors.push(portrait(u))
         else if (near.has(u.d.room))
@@ -727,7 +736,7 @@ export class Game {
       )
         return this.tell(p, 'Use a name with 3–16 letters, spaces or numbers.', 'error')
       const other = this.named(s)
-      if (other && other !== p) return this.tell(p, 'That callsign is taken.', 'error')
+      if (other && other !== p) return this.tell(p, 'That display name is taken.', 'error')
       Object.assign(p.d, { name: s, color: m.color, consent: m.consent === true })
       this.touch(p.d.room)
       if (p.call || p.answer) this.online()
@@ -853,7 +862,7 @@ export class Game {
     raw = raw.toLowerCase()
     let verb = Object.hasOwn(aliases, raw) ? aliases[raw] : raw
     let arg = normalize(words.join(' '))
-    // A callsign can contain an article, such as The Red Queen.
+    // A display name can contain an article, such as The Red Queen.
     if (verb === 'think' || verb === 'aim') {
       const to = words.join(' ').match(/^(.+?)\s+at\s+(.+)$/i)
       if (to && this.named(to[2])) arg = normalize(to[1]) + ' at ' + this.named(to[2]).id

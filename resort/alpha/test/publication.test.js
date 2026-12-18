@@ -77,7 +77,7 @@ test('fixed hosting accepts one exact HTTPS origin and requires private socket p
   assert.throws(() => publication(origin, '/run/' + 'x'.repeat(110)))
 })
 
-test('fixed tunnel isolates host controls, checks origins and resumes a secure pilot over WebSockets', async (t) => {
+test('fixed tunnel isolates host controls, checks origins and resumes a secure guest over WebSockets', async (t) => {
   const p = fixture(t)
   let service = await p.start()
   t.after(() => service.close())

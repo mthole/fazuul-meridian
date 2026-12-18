@@ -1,5 +1,5 @@
-// Watch one patch of pavement as a pilot walks past. Moving the camera
-// with the pilot would mix changes in the shadows with parallax.
+// Watch one patch of pavement as a guest walks past. Moving the camera
+// with the guest would mix changes in the shadows with parallax.
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'

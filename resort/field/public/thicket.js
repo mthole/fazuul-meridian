@@ -178,7 +178,7 @@ function plants(frame, index) {
 
 // Banks of mist sit at different depths between the branches. They move
 // gently across the trail, never with the camera. Depth testing keeps
-// nearer silhouettes and the backs of both pilots crisp.
+// nearer silhouettes and the backs of both guests crisp.
 function mistBanks(frame, first, material) {
   const positions = [],
     uv = [],
@@ -392,7 +392,7 @@ export function thicket(engine, world, landscape, eye) {
     }
   }
   // Request the additional framebuffer shaders before the first stride.
-  // This also covers a saved pilot loading in the middle of a crossing.
+  // This also covers a saved guest loading in the middle of a crossing.
   function prepare() {
     if (stage) return
     stage = create()
@@ -482,8 +482,8 @@ export function thicket(engine, world, landscape, eye) {
       t,
       stage.cells,
       frame.weight >= 0.5 ? players : null,
-      frame.pilot.x,
-      frame.pilot.z,
+      frame.guest.x,
+      frame.guest.z,
       quiet,
       frame,
     )
@@ -522,7 +522,7 @@ export function thicket(engine, world, landscape, eye) {
     u.timer.value = quiet ? 0 : t
     u.cloud.value.copy(fog.color)
     u.fromClip.value.multiplyMatrices(eye.matrixWorld, eye.projectionMatrixInverse)
-    u.focus.value.set(frame.pilot.x, frame.surface(frame.pilot.x, frame.pilot.z) + 1.12, frame.pilot.z)
+    u.focus.value.set(frame.guest.x, frame.surface(frame.guest.x, frame.guest.z) + 1.12, frame.guest.z)
     engine.render(flat, screen)
     const { near } = stage
     const at = frame.t < frame.road.length / 2 ? 10 : frame.road.length - 10

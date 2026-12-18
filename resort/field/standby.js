@@ -1,4 +1,4 @@
-// A boarding pass can point to a nearby street. It never moves a pilot,
+// A boarding pass can point to a nearby street. It never moves a guest,
 // reserves an object, records a recipe or opens a puzzle on their behalf.
 import { objects, rooms } from './catalog.js'
 
@@ -19,7 +19,7 @@ const visions = [11, 8]
 const marks = { 11: 'tower', 8: 'coils' }
 
 // Called only by the game's private notebook writer. A forged ticket
-// message, another pilot's broadcast or replaying a note earns nothing.
+// message, another guest's broadcast or replaying a note earns nothing.
 export function stamp(p, title, thought) {
   const { ticket, room } = p.d
   if (!ticket?.mode || ticket.mode === 'file' || !concourse(room)) return

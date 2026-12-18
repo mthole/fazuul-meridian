@@ -1,4 +1,4 @@
-// Drive real site controls on an isolated server. Two pilots can see and
+// Drive real site controls on an isolated server. Two guests can see and
 // hear different parts of the same machine, even several rooms apart.
 import { session } from './encounters.js'
 import assert from 'node:assert/strict'
@@ -50,14 +50,14 @@ await session(
     ]
   },
   async ({ open }) => {
-    const pilot = async (i, mobile = false) => {
+    const guest = async (i, mobile = false) => {
       const p = await open(i, mobile ? 390 : 1180, mobile ? 844 : 735, mobile)
       await p.wake()
       return p
     }
     {
-      const a = await pilot(0),
-        b = await pilot(1)
+      const a = await guest(0),
+        b = await guest(1)
       await a.locator('#interact', { hasText: 'Yell a guess' }).waitFor()
       await a.act('#interact')
       const send = async (text) => {
@@ -114,17 +114,17 @@ await session(
       await a.act('#online')
       await a.locator('#panel', { hasText: /1 cracker/ }).waitFor()
       await close(a, b)
-      console.log('Shared word, full guess, private payout, reserve and transfer to a second pilot passed')
+      console.log('Shared word, full guess, private payout, reserve and transfer to a second guest passed')
     }
     {
-      const a = await pilot(2),
-        view = await pilot(3)
+      const a = await guest(2),
+        view = await guest(3)
       await acted(a, 'feed #1', 'clamp')
       await see(view, 'globes')
       await shot(a, 'Exchange', 752)
       assert.deepEqual(view.events.find((m) => m.cue === 'globes').colors, ['green', 'blue'])
       await a.close()
-      const keys = await pilot(4)
+      const keys = await guest(4)
       await keys.site()
       for (const [i, color] of ['blue', 'green', 'purple', 'red', 'yellow'].entries()) {
         await keys.act('[data-arg="press ' + color + '"]')
@@ -134,22 +134,22 @@ await session(
       }
       assert.equal(view.events.filter((m) => m.cue === 'globes').length, 6)
       await keys.close()
-      const consoleRoom = await pilot(5)
+      const consoleRoom = await guest(5)
       await acted(consoleRoom, 'press button', 'circuit')
       await see(view, 'circuit')
       await shot(view, 'Five', 716)
       await close(consoleRoom, view)
       console.log('Exchange, retraction, all five colored keys, lens movement and circuit passed')
     }
-    const panel = await pilot(6)
+    const panel = await guest(6)
     await panel.site()
     await panel.act('[data-arg="press panel"]')
     await see(panel, 'refused')
     assert.equal(panel.events.find((m) => m.cue === 'refused').fault, 'channels')
     await shot(panel, 'NotReady', 543)
     {
-      const feeder = await pilot(7),
-        starter = await pilot(8)
+      const feeder = await guest(7),
+        starter = await guest(8)
       await acted(feeder, 'feed #1', 'contour')
       await shot(feeder, 'Rejected', 891)
       await starter.site()
@@ -169,8 +169,8 @@ await session(
       console.log('Private outline, remote copper sockets and real panel activation passed')
     }
     {
-      const dome = await pilot(9),
-        hall = await pilot(10)
+      const dome = await guest(9),
+        hall = await guest(10)
       await acted(dome, 'think violet', 'leaves')
       assert(!hall.events.some((m) => m.cue === 'leaves'))
       await shot(dome, 'Leaves', 587)
@@ -195,7 +195,7 @@ await session(
       await close(hall, dome)
     }
     {
-      const scale = await pilot(11, true)
+      const scale = await guest(11, true)
       await panel.act('[data-arg="press panel"]')
       await see(panel, 'transfer')
       await scale.at(352)
@@ -209,19 +209,19 @@ await session(
       console.log('Private leaves, counts, no resync chime, load failure and transfer to a phone passed')
     }
     {
-      const p = await pilot(12)
+      const p = await guest(12)
       await see(p, 'idle')
       await acted(p, 'feed #1', 'granfalloon')
       await shot(p, 'Granfalloon', 621)
       await p.close()
-      const box = await pilot(13),
-        orb = await pilot(14)
+      const box = await guest(13),
+        orb = await guest(14)
       await acted(box, 'open box', 'lid')
       await see(orb, 'lid')
       await box.waitForTimeout(788)
       await Promise.all([box.snap('Open'), orb.snap('Reply')])
       await close(box, orb)
-      const hall = await pilot(15)
+      const hall = await guest(15)
       await see(hall, 'tapping')
       await hall.close()
       console.log('Idle pitch, charged lid, distant answer and hall tapping passed')

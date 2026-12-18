@@ -133,7 +133,7 @@ function observatory(p, site, x, z) {
   jewel(rotunda, light, 0, 20.6, 0, 0.55, 1.866, 0.55)
   const globes = group(site, x, 11.14, z)
   // The original calls for a pearly 50-foot orb. The survey road passes
-  // through the atrium, so the bottom clears even a tall pilot.
+  // through the atrium, so the bottom clears even a tall guest.
   const pearl = new T.MeshStandardMaterial({
     color: 0xfffce6,
     emissive: 0x888158,

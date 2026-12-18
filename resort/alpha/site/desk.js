@@ -41,7 +41,7 @@ const actions = {
   ],
   invite: [
     'Create invite',
-    'Choose how many new pilots can use this link. Returning pilots sign in without a code.',
+    'Choose how many new guests can use this link. Returning guests sign in without a code.',
     'Generate link',
   ],
   recover: [
@@ -51,21 +51,21 @@ const actions = {
   ],
   revoke: [
     'Revoke invite',
-    'Unused places on this link will stop working. Existing travelers keep their accounts.',
+    'Unused places on this link will stop working. Existing guests keep their accounts.',
     'Revoke link',
   ],
   rescue: [
     'Return to port',
-    'Move this pilot to the spaceport with their pack. Offline pilots move when they next join.',
+    'Move this guest to the spaceport with their pack. Offline guests move when they next join.',
     'Return to port',
   ],
-  disconnect: ['Sign out pilot', 'This ends all of their sessions. They can sign back in.', 'Sign out pilot'],
+  disconnect: ['Sign out guest', 'This ends all of their sessions. They can sign back in.', 'Sign out guest'],
   suspend: [
     'Suspend access',
     'End all sessions and prevent sign-in. You can restore access later.',
     'Suspend',
   ],
-  reinstate: ['Restore access', 'Allow this pilot to sign in again.', 'Restore'],
+  reinstate: ['Restore access', 'Allow this guest to sign in again.', 'Restore'],
   reset: [
     'Reset the island',
     'This clears every pack, location, puzzle and discovery. Accounts stay. A verified save will be made first.',
@@ -115,7 +115,7 @@ function displayList(container, rows, empty) {
   container.replaceChildren()
   if (!rows.length) container.append(el('p', empty))
   for (const row of rows) {
-    const line = el('div', null, container === $('crew') ? 'pilot' : 'pass')
+    const line = el('div', null, container === $('crew') ? 'guest' : 'pass')
     const data = el('div', null, 'entry')
     if (container === $('crew')) {
       const title = row.alias && row.alias !== row.handle ? row.alias + ' (' + row.handle + ')' : row.handle
@@ -192,9 +192,9 @@ async function refresh() {
     $('state').dataset.online = String(s.connected)
     $('link').textContent = publicReady ? s.link : s.enabled ? 'Waiting for a verified address' : s.play
     $('tip').textContent = s.fixed
-      ? 'Open the game to check public access. New pilots need an invitation.'
+      ? 'Open the game to check public access. New guests need an invitation.'
       : publicReady
-        ? 'Share an invitation with new pilots. Returning pilots only need this address.'
+        ? 'Share an invitation with new guests. Returning guests only need this address.'
         : s.enabled
           ? 'Cloudflare may take several minutes to publish the address. The game is available on the host.'
           : 'The game is only available on this computer.'
@@ -224,7 +224,7 @@ async function refresh() {
         el('small', date(f.created) + ' · ' + size(f.bytes) + ' · ' + f.name.split('-')[0]),
       ),
     )
-    displayList($('crew'), s.users, 'No pilots yet. Create an invite to get started.')
+    displayList($('crew'), s.users, 'No guests yet. Create an invite to get started.')
     displayList($('passes'), s.passes, 'No unused invites or recovery links.')
     $('postCount').textContent = '· ' + (s.posts || []).length
     displayList($('posts'), s.posts || [], 'No messages on this island yet.')

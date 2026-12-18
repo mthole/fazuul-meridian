@@ -272,7 +272,7 @@ try {
         console.error(e.text().slice(0, 188))
       }
     })
-    // The car and both pilots share the same game clock as each captured
+    // The car and both guests share the same game clock as each captured
     // frame. The live server has no replay mode, test guests or clock API.
     if (synced)
       await p.routeWebSocket('**/*', (socket) => {

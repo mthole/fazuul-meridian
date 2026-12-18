@@ -1,9 +1,14 @@
 import { soundstage } from './soundstage.js'
 // Recordings are small, local, fixed takes. The live game never needs a
 // credential or a round trip to a speech service. Never read player text.
-// The cab and transporter only announce their own state. The names are
+// Only the resort and its machines can make announcements. The names are
 // also the allowlist for the server and the input to the offline renderer.
+export const greeting = [
+  'Welcome to Fazuul, the galaxy’s favorite resort planet.',
+  'Our friendly staff will be waiting to greet you at the gate!',
+]
 export const announcements = {
+  welcome: greeting.join(' '),
   arriving: 'Lift arriving.',
   closing: 'Doors closing.',
   citydeck: 'City level.',
@@ -33,7 +38,7 @@ export const recitals = {
   echo9: 3.14,
 }
 // Cinema tracks include the lead-in. Seek in seconds on the server's scene clock.
-// The recordings contain scripted game dialogue only. No pilot names or guesses.
+// The recordings contain scripted game dialogue only. No guest names or guesses.
 export const roomTakes = {
   reel835: 13.959,
   reel836: 13.813,
@@ -109,7 +114,7 @@ export function recital(clip) {
   const delay = clip.startsWith('echo') ? 0.64 : clip === 'oracle' ? 0.86 : 0.62
   return { clip, delay, end: delay + recitals[clip] + 1.6 }
 }
-// The pilot's private asides are short, fixed performances. The index
+// The guest's private asides are short, fixed performances. The index
 // pairs two readings of each line with their measured playback trims.
 export const asides = {
   wing: 'No flights home. And yet, somehow, my ticket can fly.',
@@ -120,18 +125,18 @@ export const asides = {
   here: "You are here. Well, that's half the mystery solved.",
 }
 export const innerVoices = {
-  pilot0button: 0.427,
-  pilot1button: 0.881,
-  pilot0fit: 0.525,
-  pilot1fit: 1.035,
-  pilot0here: 0.442,
-  pilot1here: 1,
-  pilot0memory: 0.398,
-  pilot1memory: 0.989,
-  pilot0think: 0.442,
-  pilot1think: 1.059,
-  pilot0wing: 0.452,
-  pilot1wing: 0.977,
+  guest0button: 0.427,
+  guest1button: 0.881,
+  guest0fit: 0.525,
+  guest1fit: 1.035,
+  guest0here: 0.442,
+  guest1here: 1,
+  guest0memory: 0.398,
+  guest1memory: 0.989,
+  guest0think: 0.442,
+  guest1think: 1.059,
+  guest0wing: 0.452,
+  guest1wing: 0.977,
 }
 const gainFor = {
   ...innerVoices,
@@ -223,7 +228,7 @@ export function speakers(ctx, bus, duck) {
         src = ctx.createBufferSource()
         src.buffer = take.buf
         const kind = thought
-          ? 'pilot'
+          ? 'guest'
           : Object.hasOwn(announcements, clip)
             ? 'lift'
             : Object.hasOwn(recitals, clip)

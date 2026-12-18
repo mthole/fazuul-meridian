@@ -13,6 +13,7 @@
     "trails": "FAZUUL_JUNGLE=physical node test/trails.js",
     "startup": "node test/startup.js",
     "first": "node test/first.js",
+    "welcome": "node test/welcome.js",
     "mouse": "node test/mouse.js",
     "passage": "node test/passage.js",
     "lift": "node test/lift.js",

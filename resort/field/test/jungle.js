@@ -11,8 +11,8 @@ const probe = `
      id:suit.id,room:roomId,token:state.token,dt,first,yaw,
      feet:suit.position.toArray(),eye:eye.position.toArray(),
      ground:ground(suit.position.x,suit.position.z),
-     along:pilotAt.along??null,
-     arm:Math.hypot(eye.position.x-pilotAt.x,eye.position.z-pilotAt.z),
+     along:guestAt.along??null,
+     arm:Math.hypot(eye.position.x-guestAt.x,eye.position.z-guestAt.z),
      label:document.querySelector('#district').textContent
    })
 `
@@ -119,7 +119,7 @@ await session(
     }
     await q.close()
     // A step backwards toward the south exit of the derelict used to
-    // slew both pilot and camera by nearly 140° in the first 23 metres.
+    // slew both guest and camera by nearly 140° in the first 23 metres.
     const h = await open(2, 1040, 662)
     await observe(h)
     await h.keyboard.down('s')

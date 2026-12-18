@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="/screen.css" />
     <link rel="stylesheet" href="/controls.css" />
     <link rel="stylesheet" href="/ticket.css" />
+    <link rel="stylesheet" href="/welcome.css" />
   </head>
   <body>
     <canvas id="scene" aria-label="Explore the planet. Drag to look around."></canvas>
@@ -18,13 +19,10 @@
     <header>
       <button id="look" class="glass" aria-label="Look around" title="Look around (L)">
         <img src="/sun.svg" alt="" />
-        <span id="place"
-          ><small id="district">Meridian</small
-          ><b id="title">Spaceport Tarmac</b></span
-        >
+        <span id="place"><small id="district">Meridian</small><b id="title">Spaceport Tarmac</b></span>
         <span data-icon="eye" aria-hidden="true"></span>
       </button>
-      <nav class="glass" aria-label="Traveler controls">
+      <nav class="glass" aria-label="Guest controls">
         <button id="online" title="Players and profile (P)"><i></i><span>Linking</span></button>
         <button id="journal" data-icon="book" title="Notebook (G)" aria-label="Notebook"></button>
         <button id="view" data-icon="view" title="Change camera (V)" aria-label="Change camera"></button>
@@ -136,6 +134,21 @@
       </div>
       <div id="panel"></div>
     </dialog>
+    <section id="welcome" hidden aria-label="Welcome to Fazuul">
+      <div id="holiday">
+        <small><i aria-hidden="true"></i>A Guest’s Holiday</small>
+        <h1><img src="/mark.svg" alt="Fazuul" width="654" height="125" /></h1>
+        <p>Seven days in an<br />ancient alien city.</p>
+        <button type="button" id="beam">Beam down <span aria-hidden="true">↓</span></button>
+      </div>
+      <div id="arrivalWords" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+      <div id="arrivalTools">
+        <button type="button" id="skipWelcome" aria-label="Skip welcome">
+          Skip <span aria-hidden="true">›</span>
+        </button>
+      </div>
+      <button type="button" id="turnPage" hidden>Take my ticket</button>
+    </section>
     <div id="cover">
       <img src="/sun.svg" alt="" />
       <b>FAZUUL</b>

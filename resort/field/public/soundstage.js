@@ -13,7 +13,8 @@ const surface = (zone) => (forest(zone) ? 'leaves' : zone === 'city' || zone ===
 // The spoken takes are already matched within each family. The ancient
 // stones in particular have a long decay printed into the recording.
 function voice(clip, zone, kind) {
-  if (kind === 'pilot') return { level: 0.704, room: 'visor', send: 0.115, low: 94, high: 9700, dip: 0.91 }
+  if (clip === 'welcome') return { level: 0.261, room: 'plaza', send: 0.33, low: 219, high: 5260, dip: 0.8 }
+  if (kind === 'guest') return { level: 0.704, room: 'visor', send: 0.115, low: 94, high: 9700, dip: 0.91 }
   if (kind === 'lift') return { level: 0.368, room: 'cabin', send: 0.33, low: 211, high: 4750, dip: 0.86 }
   if (clip.startsWith('echo'))
     return { level: 0.339, room: 'stone', send: 0.143, low: 110, high: 7900, dip: 0.81 }

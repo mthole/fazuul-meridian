@@ -1,5 +1,5 @@
-// A left drag orbits the camera without changing the pilot's course.
-// Right drag and two-button walking turn the pilot toward the view.
+// A left drag orbits the camera without changing the guest's course.
+// Right drag and two-button walking turn the guest toward the view.
 let clickToWalk = localStorage.meridianClickWalk === 'true'
 const inverted = {
   X: localStorage.meridianInvertX === 'true',

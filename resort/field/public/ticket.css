@@ -235,7 +235,7 @@ body.vision #aside {
   }
 }
 /* On phones the conversation log moves to the top. Reserve space
-   for both the ticket and the pilot's line before placing game text. */
+   for both the ticket and the guest's line before placing game text. */
 @media (max-width: 870px), (pointer: coarse) {
   body:has(#pass:not([hidden])) {
     --stub-space: 115px;
@@ -276,24 +276,24 @@ body.vision #aside {
   }
 }
 
-#panel .pilotMix {
+#panel .guestMix {
   display: grid;
   grid-template-columns: 3.6em 1fr auto;
   gap: 12px;
   align-items: center;
 }
-#panel .pilotMix label {
+#panel .guestMix label {
   display: block;
 }
-#panel .pilotMix select {
+#panel .guestMix select {
   grid-column: 2;
 }
-#panel #pilotSample {
+#panel #guestSample {
   width: 42px;
   padding: 0;
   color: var(--aqua);
 }
-#pilotLine {
+#guestLine {
   font-size: 14px;
   font-style: italic;
   color: var(--paper);

@@ -11,16 +11,16 @@ const file = join(mkdtempSync(join(tmpdir(), 'fa-scene-')), 'world.sqlite')
 const db = new DatabaseSync(file),
   g = new Game(db)
 const parts = []
-function pilot(room, bag = [], more = {}) {
+function guest(room, bag = [], more = {}) {
   const p = g.join(() => {})
   g.enter(p, room)
   Object.assign(p.d, { bag, ...more })
   parts.push(p)
   return p
 }
-pilot(290, [0, 2, 5, 58, 61], { name: 'Juniper' })
-pilot(290, [12], { name: 'The Red Queen' })
-pilot(290, [42], { name: 'Sol' })
+guest(290, [0, 2, 5, 58, 61], { name: 'Juniper' })
+guest(290, [12], { name: 'The Red Queen' })
+guest(290, [42], { name: 'Sol' })
 g.world.floor[290] = [3, 1]
 g.save()
 db.close()

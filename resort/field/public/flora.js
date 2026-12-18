@@ -468,7 +468,7 @@ export function brushwood() {
     if (a.ghost || a.obscured || travel < 0.012 || a.run < 0.15) return
     const ux = dx / travel,
       uz = dz / travel
-    // Sweep the last step so even a fast pilot between two frames can
+    // Sweep the last step so even a fast guest between two frames can
     // brush a leaf. Include crowns rooted on the other side of a tile seam.
     const radius = 2.6 + travel
     for (let i = Math.floor((x - radius) / meters); i <= Math.floor((x + radius) / meters); i++)

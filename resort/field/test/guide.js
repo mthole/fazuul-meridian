@@ -39,7 +39,7 @@ const notes = {
   293: 'Oval openings frame the lift. Cab, floor selector and waiting state are shared by all three landings.',
   294: 'The worn map has only a little red mark and a scrap of lettering left. Inspection records exactly what survived.',
   295: 'Each of the four cases can be tapped. The collection is scenery, so no pickup labels compete with loose parts.',
-  296: 'The 50-foot pearl hangs over the walkway. Its lower edge clears the pilot. Look up to see the rings and open ribs of the atrium.',
+  296: 'The 50-foot pearl hangs over the walkway. Its lower edge clears the guest. Look up to see the rings and open ribs of the atrium.',
   297: 'Low purple gates and flower beds border the little court. The pearl is visible through the southern entrance.',
   298: 'The seven lights make a figure eight. A gwingus starts a round and the last three positions govern the result of a slap.',
   299: 'The osmotic hovers low over reflected blue light. A thin discharge picks out the east seam. Opening this wall also changes the corridor on the other side.',

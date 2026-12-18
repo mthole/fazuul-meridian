@@ -91,7 +91,7 @@ test('a pass guides a real combination, then a private clue, map and chorus', ()
   db.close()
 })
 
-test('city floors change under two pilots and a missing pair has another solution', () => {
+test('city floors change under two guests and a missing pair has another solution', () => {
   const g = new Game(new DatabaseSync(':memory:'))
   const a = board(g),
     b = board(g)

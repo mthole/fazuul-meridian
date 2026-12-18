@@ -41,6 +41,7 @@ import { spokenWords } from './speech.js'
 import { lostSlots } from './response.js'
 import { menus } from './menus.js'
 import { standby } from './ticket.js'
+import { resortWelcome } from './welcome.js'
 
 const $ = (s) => document.querySelector(s),
   dlg = $('dialog'),
@@ -77,7 +78,7 @@ const S = {
   pack: null,
   token: 0,
   pos: null,
-  // Ground movement and the pilot use heading. Only the camera and
+  // Ground movement and the guest use heading. Only the camera and
   // view-relative UI see the extra yaw from a left-button drag.
   heading: 0,
   orbit: 0,
@@ -109,7 +110,7 @@ let ws,
 const hosted = location.pathname === '/play'
 let key = hosted ? undefined : sessionStorage.meridian || localStorage.meridian
 let previous
-// Keep R as a secondary binding for returning pilots. Each turn direction
+// Keep R as a secondary binding for returning guests. Each turn direction
 // counts once, even when both keys for the same direction are held.
 const rightTurn = ['e', 'r']
 const turns = ['q', ...rightTurn]
@@ -162,7 +163,7 @@ function log(text, kind = 'info', from, quiet = false, voice, replace) {
   copy.append(document.createTextNode(spoken))
   line.append(copy)
   line.className = kind
-  if (!from && /^(Transit failed\.|Taken · |Assembled · )/.test(text)) line.classList.add('receipt')
+  if (!from && /^(Taken · |Assembled · )/.test(text)) line.classList.add('receipt')
   if (voice) line.classList.add('recited')
   line.entry = entry
   if (kind === 'discovery' && text.length > 130) line.classList.add('passage')
@@ -213,6 +214,7 @@ const ui = menus({
   inspect,
   tune,
   guide: (op) => pass.change(op),
+  welcome: () => welcome.replay(),
   sample: (what = 'ready') => playCue(what),
   recall: (note) => {
     // Replaying a memory stays entirely on this device. No new turn,
@@ -246,6 +248,16 @@ const ui = menus({
   close: () => dlg.close(),
 })
 const pass = standby({ $, S, ui, send, catalog, toast })
+const welcome = resortWelcome({
+  $,
+  S,
+  pass,
+  steeringKeys,
+  stopWalking() {
+    walking = null
+    resetControls()
+  },
+})
 const clearDrag = directManipulation({ pack: $('#pack'), ui, S, pick, toast })
 function readVision(line) {
   walking = null
@@ -369,6 +381,7 @@ function rose() {
   }
 }
 function sceneClick(o) {
+  if (S.welcome) return
   if (o.kind === 'register') ui.open(o.page)
   else if (o.kind === 'gate') travel(o.d)
   else if (o.kind === 'guest') ui.open('player', o.pid)
@@ -509,6 +522,7 @@ function connect() {
     if (ws !== socket) return
     clearLanding()
     finishTrip(true)
+    welcome.end()
     S.id = null
     leaving = false
     walking = null
@@ -518,9 +532,7 @@ function connect() {
     $('#online span').textContent = e.code === 1013 ? 'Full' : 'Offline'
     cover.hidden = false
     $('#loading').textContent =
-      e.code === 4001
-        ? 'This traveler moved to another window. Reload to join again.'
-        : 'Trying to reconnect…'
+      e.code === 4001 ? 'This guest moved to another window. Reload to join again.' : 'Trying to reconnect…'
     if (hosted) {
       if ([4003, 4004, 4005, 4006].includes(e.code)) return location.replace('/?notice=' + e.code)
       if (e.code === 1006)
@@ -544,6 +556,7 @@ function deliver(m) {
       break
     case 'hello':
       pass.hello(m.fresh)
+      welcome.hello(m.fresh)
       S.id = previous = m.id
       if (!hosted) {
         key = m.key
@@ -637,7 +650,7 @@ function deliver(m) {
     }
     case 'room': {
       const entered = S.room?.id !== m.id
-      // The custodian or another pilot can refresh this street between
+      // The custodian or another guest can refresh this street between
       // pointerdown and click. Leave an unchanged compass under the finger.
       const exitsChanged =
         entered || Object.keys(cardinal).some((d) => S.room.exits[d]?.id !== m.exits[d]?.id)
@@ -696,7 +709,10 @@ function deliver(m) {
       S.visitors = m.visitors
       if (changedRoster) ui.refresh('visitors')
       sync(m.visitors, S.id, (pid) => ui.open('player', pid), m.passers)
-      if (!landing) cover.hidden = true
+      if (!landing) {
+        welcome.ready()
+        cover.hidden = true
+      }
       break
     }
     case 'moment':
@@ -866,7 +882,7 @@ stick.onlostpointercapture = () => {
   joyX = joyY = 0
   $('#stick div').style.transform = ''
 }
-const pilotAngle = () => Math.atan2(Math.sin(S.heading), Math.cos(S.heading))
+const guestAngle = () => Math.atan2(Math.sin(S.heading), Math.cos(S.heading))
 const look = lookControls({
   canvas,
   tags: $('#tags'),
@@ -876,13 +892,14 @@ const look = lookControls({
   toast,
   start: () => promptVisible(false),
   turn: (mode) => {
+    welcome.end()
     if (mode === 'face') {
       walking = null
       // A deliberate mouse turn takes over from a held keyboard turn.
       // Preserve the movement keys, including a strafe or backstep.
       for (const key of turns) keys.delete(key)
       // Commit even a quick stationary drag between animation frames.
-      if (S.pos && !S.pack?.guide) S.pos.angle = pilotAngle()
+      if (S.pos && !S.pack?.guide) S.pos.angle = guestAngle()
     } else if (mode === 'touch' && walking) walking.freeLook = true
     if (S.pack?.guide) S.freeLook = true
     S.faceDoor = false
@@ -903,6 +920,7 @@ let keyboardFocus = false
 window.addEventListener('pointerdown', () => (keyboardFocus = false), true)
 window.onkeyup = (e) => keys.delete(e.key.toLowerCase())
 window.onkeydown = (e) => {
+  if (welcome.key(e)) return
   if (ride.active) {
     if (e.key === 'Escape' && !e.repeat) {
       e.preventDefault()
@@ -1064,7 +1082,7 @@ function hint() {
     if (n.type === 'take') desc = 'Take ' + catalog[n.k].name
     if (n.type === 'go') {
       const dir = cardinal[n.d]
-      // Crossing the halfway point mustn't immediately invite the pilot
+      // Crossing the halfway point mustn't immediately invite the guest
       // to turn around and re-enter the clearing they've just left.
       if (!S.physicalJungle || !wilderness(r.id) || Math.cos(S.yaw - dir.angle) > 0.3)
         desc = r.roads?.[n.d]?.curve && p.x * dir.x + p.z * dir.z > lead ? 'Follow trail' : bearing(r, n.d)
@@ -1147,6 +1165,15 @@ function frame(ms) {
       console.warn('Finishing interrupted trip', e)
       finishTrip()
     }
+  } else if (S.welcome) {
+    // The welcome is optional. A failure in its art must never strand
+    // someone on the postcard or break the next normal frame.
+    try {
+      renderFrame(ms)
+    } catch (e) {
+      console.warn('Leaving interrupted welcome', e)
+      welcome.end()
+    }
   } else renderFrame(ms)
   requestAnimationFrame(frame)
 }
@@ -1194,7 +1221,7 @@ function renderFrame(ms) {
         const [dx, dz] = delta
         // A/D strafe and S backs up. Facing stays the same when either
         // mouse button comes up. Guided walks and the stick face the path.
-        p.angle = walking || padId !== undefined ? Math.atan2(dx, -dz) : pilotAngle()
+        p.angle = walking || padId !== undefined ? Math.atan2(dx, -dz) : guestAngle()
         const next =
           walking || S.straight
             ? constrain({ x: p.x + dx, z: p.z + dz }, S.room, p)
@@ -1215,7 +1242,7 @@ function renderFrame(ms) {
         } else if (walking) walking.stuck = 0
         p.x = next.x
         p.z = next.z
-      } else if ((S.first || turn) && !S.pack.guide) p.angle = pilotAngle()
+      } else if ((S.first || turn) && !S.pack.guide) p.angle = guestAngle()
       look.follow(dt, !!delta || !!turn)
       if (!S.pack.guide && ms - lastSent > 48) {
         const pose = [p.x, p.z, p.angle].join(',')
@@ -1235,9 +1262,11 @@ function renderFrame(ms) {
       Math.hypot(joyX, joyY) > 0.07 ||
       steeringKeys.some((key) => keys.has(key))
     )
-    pass.frame(ms, dlg.open || leaving || ride.active || !!landing || !promptBar.hidden || !cover.hidden)
+    const blocked = dlg.open || leaving || ride.active || !!landing || !promptBar.hidden || !cover.hidden
+    welcome.frame(ms, blocked)
+    pass.frame(ms, blocked || !!S.welcome)
     draw(ms / 1000, dt, S)
-    if (!dlg.open) track(S, ms, walking?.from === S.room.id ? walking.d : lastRoute?.next?.[0])
+    if (!dlg.open && !S.welcome) track(S, ms, walking?.from === S.room.id ? walking.d : lastRoute?.next?.[0])
   }
 }
 connect()

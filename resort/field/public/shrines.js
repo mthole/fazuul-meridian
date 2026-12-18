@@ -531,7 +531,7 @@ function roots(g, q, r, live, rand) {
 // A deep, moving volume seen through a sphere. Its angular currents
 // and speed distinguish the three fields even without colour.
 // All three fields have a gold corona. Give them separate profiles even
-// when the pilot is far enough away to miss the pattern inside the sphere.
+// when the guest is far enough away to miss the pattern inside the sphere.
 // The ribbons wrap in world space so they pass in front of and behind it.
 function corona(q, type, height, size) {
   const edges = group(q, 0, height, 0)

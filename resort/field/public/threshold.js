@@ -1,4 +1,4 @@
-import { group, ring, cyl, box, orb, brass, ivory, ink, steel, tau, batch, pilot, pose } from './forms.js'
+import { group, ring, cyl, box, orb, brass, ivory, ink, steel, tau, batch, makeGuest, pose } from './forms.js'
 import { glass, halo, pool } from './atelier.js'
 import { ease, envelope } from './acting.js'
 import { landingArt } from './elevator.js'
@@ -111,7 +111,7 @@ export function passageMark(root, m, quiet) {
   }
   batch(rays, false)
   const foot = pool(field, 0, -1.164, 0, hue, 3.91, 3.91, 0.89)
-  const shade = m.departing && !quiet ? pilot(root, m.departing.color, m.departing.zleen) : null
+  const shade = m.departing && !quiet ? makeGuest(root, m.departing.color, m.departing.zleen) : null
   return (origin, u, t) => {
     const energy = envelope(u, 0.21, 0.677)
     field.position.copy(origin)
